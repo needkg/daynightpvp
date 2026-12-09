@@ -8,7 +8,7 @@
 
 [Spigot](https://www.spigotmc.org/resources/daynightpvp-dynamic-pvp-for-day-night.102250/) | 
 [Modrinth](https://modrinth.com/plugin/daynightpvp) | 
-[Discord](https://discord.gg/FpzhnnCN3H)
+[Discord](https://discord.gg/GCtT4wEXBu)
 
 </div>
 
