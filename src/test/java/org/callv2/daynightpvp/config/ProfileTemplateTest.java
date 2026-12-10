@@ -20,11 +20,22 @@ class ProfileTemplateTest {
     }
 
     @Test
-    void everySettingRoundTripsToItsDefault() {
+    void everyProfileSettingRoundTripsToItsDefault() {
         YamlConfiguration y = parse(RENDERED);
         for (Setting s : Settings.ALL) {
+            if (Settings.WORLD_ONLY.contains(s.key())) continue;
             assertEquals(s.def(), y.get(s.key()), s.key());
         }
+    }
+
+    @Test
+    void worldOnlySettingsAreNotListed() {
+        YamlConfiguration y = parse(RENDERED);
+        for (String key : Settings.WORLD_ONLY) {
+            assertFalse(y.contains(key), key);
+            assertFalse(RENDERED.contains(key.substring(key.lastIndexOf('.') + 1) + ":"), key);
+        }
+        assertTrue(y.contains("time.night-starts-at"));
     }
 
     @Test
@@ -50,7 +61,8 @@ class ProfileTemplateTest {
     void everyDescriptionAppearsAndRemovedKeysDoNot() {
         String text = RENDERED;
         for (Setting s : Settings.ALL) {
-            assertTrue(text.contains(ProfileTemplate.describe(s)), s.key());
+            if (Settings.WORLD_ONLY.contains(s.key())) continue;
+            for (String line : ProfileTemplate.describe(s)) assertTrue(text.contains("# " + line), s.key());
         }
         assertFalse(text.contains("rewards"));
     }

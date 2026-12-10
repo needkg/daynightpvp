@@ -15,14 +15,18 @@ import java.util.function.Function;
 public final class Lang {
 
     public static final String FALLBACK = "en-US";
+    private static final String PREFIX = "prefix";
 
-    // colors are applied once at load; only {n} arguments are substituted per message
+    // colors and the <prefix> marker are applied once at load; only {n} arguments are substituted per message
     private final Map<String, String> primary;
     private final Map<String, String> fallback;
 
     Lang(YamlConfiguration primary, YamlConfiguration fallback) {
         this.fallback = colorized(fallback);
         this.primary = primary == fallback ? this.fallback : colorized(primary);
+        String prefix = this.primary.getOrDefault(PREFIX, this.fallback.getOrDefault(PREFIX, ""));
+        expandPrefix(this.fallback, prefix);
+        if (this.primary != this.fallback) expandPrefix(this.primary, prefix);
     }
 
     /**
@@ -53,6 +57,11 @@ public final class Lang {
             if (y.isString(key)) out.put(key, Colors.colorize(y.getString(key)));
         }
         return out;
+    }
+
+    // the marker never reaches a player raw: no prefix anywhere means it vanishes
+    private static void expandPrefix(Map<String, String> messages, String prefix) {
+        messages.replaceAll((key, text) -> key.equals(PREFIX) ? text : text.replace("<prefix>", prefix));
     }
 
     private static YamlConfiguration fromFile(File f) {

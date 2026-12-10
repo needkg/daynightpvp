@@ -16,6 +16,8 @@ public final class Settings {
     /** The only keys a rank file may set: the ones that depend on who the player is, not on the world. */
     public static final Set<String> PER_PLAYER = Set.of("pvp.keep.hotbar", "pvp.keep.inventory", "pvp.keep.armor",
             "pvp.keep.offhand", "pvp.keep.split-stacks", "protection.respawn-seconds");
+    /** Keys that belong in a world file only: in a shared profile, every world would follow the same world, itself included. */
+    public static final Set<String> WORLD_ONLY = Set.of("time.follow-world");
     private static final Map<String, Setting> BY_KEY = new LinkedHashMap<>();
     /** Every dotted prefix of a setting key ("notify", "notify.chat"...), used to tell sections from unknown keys. */
     private static final Set<String> SECTIONS = new TreeSet<>();
@@ -26,51 +28,53 @@ public final class Settings {
         List<String> barColors = List.of("PINK", "BLUE", "RED", "GREEN", "YELLOW", "PURPLE", "WHITE");
         List<String> barStyles = List.of("SOLID", "SEGMENTED_6", "SEGMENTED_10", "SEGMENTED_12", "SEGMENTED_20");
 
-        l.add(str("time.follow-world", "", "Copy the day/night phase of another managed world (required for worlds without a clock, e.g. the Nether)"));
-        l.add(num("time.night-starts-at", Type.INT, 12000, 1, 23999, "World tick at which the day ends and night starts"));
-        l.add(bool("time.custom-cycle.enabled", false, "Use custom real-time durations for day and night"));
-        l.add(num("time.custom-cycle.day-seconds", Type.INT, 600, 1, 86400, "Real seconds the day lasts"));
-        l.add(num("time.custom-cycle.night-seconds", Type.INT, 600, 1, 86400, "Real seconds the night lasts"));
+        l.add(str("time.follow-world", "", "Makes this world use the same day and night as another managed world. This is required for worlds without a clock of their own, such as the Nether."));
+        l.add(num("time.night-starts-at", Type.INT, 12000, 1, 23999, "Sets the time of day when night starts. The value 0 is sunrise, 6000 is noon, 12000 is sunset and 18000 is midnight."));
+        l.add(bool("time.custom-cycle.enabled", false, "When true, day and night last the number of real seconds set below instead of the normal Minecraft duration."));
+        l.add(num("time.custom-cycle.day-seconds", Type.INT, 600, 1, 86400, "How many real seconds the day lasts when the custom cycle is enabled."));
+        l.add(num("time.custom-cycle.night-seconds", Type.INT, 600, 1, 86400, "How many real seconds the night lasts when the custom cycle is enabled."));
 
-        l.add(opt("pvp.mode", "cycle", List.of("cycle", "always", "never"), "PvP rule: follow the day/night cycle, always on, or always off"));
-        l.add(num("pvp.keep.hotbar", Type.INT, 0, 0, 100, "Percent of hotbar stacks kept when killed by a player"));
-        l.add(num("pvp.keep.inventory", Type.INT, 0, 0, 100, "Percent of main inventory stacks kept when killed by a player"));
-        l.add(num("pvp.keep.armor", Type.INT, 0, 0, 100, "Percent of armor pieces kept when killed by a player"));
-        l.add(num("pvp.keep.offhand", Type.INT, 0, 0, 100, "Percent of the offhand item kept when killed by a player"));
-        l.add(bool("pvp.keep.split-stacks", false, "Apply the keep percent to the items inside each stack instead of keeping or losing whole stacks"));
+        l.add(opt("pvp.mode", "cycle", List.of("cycle", "always", "never"), "Sets when players can fight each other. The value cycle allows combat only at night, the value always allows it at any time and the value never forbids it."));
+        l.add(num("pvp.keep.hotbar", Type.INT, 0, 0, 100, "The percentage of hotbar stacks a player keeps when killed by another player. The other stacks drop where the player died."));
+        l.add(num("pvp.keep.inventory", Type.INT, 0, 0, 100, "The percentage of main inventory stacks a player keeps when killed by another player. The other stacks drop where the player died."));
+        l.add(num("pvp.keep.armor", Type.INT, 0, 0, 100, "The percentage of armor pieces a player keeps when killed by another player. The other pieces drop where the player died."));
+        l.add(num("pvp.keep.offhand", Type.INT, 0, 0, 100, "The percentage of the offhand item a player keeps when killed by another player. The offhand holds a single stack, so the item is usually kept whole or dropped whole."));
+        l.add(bool("pvp.keep.split-stacks", false, "When true, the percentage applies to the items inside each stack, so a player can keep part of a stack. When false, each stack is kept whole or dropped whole."));
 
-        l.add(num("protection.newbie-seconds", Type.INT, 0, 0, 604800, "Seconds of online protection after the first join (0 = off)"));
-        l.add(num("protection.respawn-seconds", Type.INT, 0, 0, 3600, "Seconds of protection after respawning (0 = off)"));
-        l.add(bool("protection.allow-pvp-in-claims", false, "Allow PvP inside GriefPrevention claims at night"));
+        l.add(num("protection.newbie-seconds", Type.INT, 0, 0, 604800, "How many seconds of protection from combat a player gets after joining the server for the first time. The time only counts while the player is online. Use 0 to turn it off."));
+        l.add(num("protection.respawn-seconds", Type.INT, 0, 0, 3600, "How many seconds of protection from combat a player gets after respawning. Use 0 to turn it off."));
+        l.add(bool("protection.allow-pvp-in-claims", false, "When true, players can fight inside GriefPrevention claims whenever combat is allowed in the world. When false, those claims are protected from combat."));
 
-        l.add(bool("difficulty.enabled", false, "Change the world difficulty at day/night"));
-        l.add(opt("difficulty.day", "NORMAL", difficulties, "Difficulty during the day"));
-        l.add(opt("difficulty.night", "HARD", difficulties, "Difficulty during the night"));
+        l.add(bool("difficulty.enabled", false, "When true, the world uses the day difficulty from sunrise and the night difficulty from sunset."));
+        l.add(opt("difficulty.day", "NORMAL", difficulties, "The difficulty the world uses during the day. It only applies when the difficulty change is enabled."));
+        l.add(opt("difficulty.night", "HARD", difficulties, "The difficulty the world uses during the night. It only applies when the difficulty change is enabled."));
 
-        l.add(bool("notify.chat.phase-change", true, "Chat message when day or night starts"));
-        l.add(bool("notify.chat.pvp-blocked", true, "Tell players that combat is disabled when they hit during the day"));
-        l.add(bool("notify.title.enabled", true, "Title when day or night starts"));
-        l.add(num("notify.title.fade-in", Type.INT, 20, 0, 600, "Title fade-in (ticks)"));
-        l.add(num("notify.title.stay", Type.INT, 20, 0, 600, "Title stay (ticks)"));
-        l.add(num("notify.title.fade-out", Type.INT, 20, 0, 600, "Title fade-out (ticks)"));
-        l.add(bool("notify.sound.enabled", true, "Play a sound when day or night starts"));
-        l.add(str("notify.sound.day.name", "minecraft:entity.chicken.ambient", "Sound key played at daybreak"));
-        l.add(num("notify.sound.day.volume", Type.DOUBLE, 1.0, 0.0, 1.0, "Daybreak sound volume"));
-        l.add(str("notify.sound.night.name", "minecraft:entity.ghast.ambient", "Sound key played at nightfall"));
-        l.add(num("notify.sound.night.volume", Type.DOUBLE, 1.0, 0.0, 1.0, "Nightfall sound volume"));
-        l.add(bool("notify.countdown.enabled", false, "Chat countdown before day/night changes"));
-        l.add(new Setting("notify.countdown.seconds", Type.INT_LIST, List.of(60, 30, 10, 5, 4, 3, 2, 1), 1, 86400, List.of(), "Seconds before the change at which to announce"));
-        l.add(bool("notify.boss-bar.enabled", false, "Show a boss bar with the time remaining"));
-        l.add(opt("notify.boss-bar.style", "SOLID", barStyles, "Boss bar style"));
-        l.add(opt("notify.boss-bar.color.day", "YELLOW", barColors, "Boss bar color during the day"));
-        l.add(opt("notify.boss-bar.color.night", "PURPLE", barColors, "Boss bar color during the night"));
+        l.add(bool("notify.chat.phase-change", true, "When true, players in the world receive a chat message when day or night starts."));
+        l.add(bool("notify.chat.pvp-blocked", true, "When true, a player is told in the chat that combat is not allowed when their hit on another player is blocked."));
+        l.add(bool("notify.title.enabled", true, "When true, players in the world see a large title on the screen when day or night starts."));
+        l.add(num("notify.title.fade-in", Type.DOUBLE, 1.0, 0.0, 30.0, "How many seconds the title takes to appear."));
+        l.add(num("notify.title.stay", Type.DOUBLE, 1.0, 0.0, 30.0, "How many seconds the title stays fully visible."));
+        l.add(num("notify.title.fade-out", Type.DOUBLE, 1.0, 0.0, 30.0, "How many seconds the title takes to disappear."));
+        l.add(bool("notify.sound.enabled", true, "When true, players in the world hear a sound when day or night starts."));
+        l.add(str("notify.sound.day.name", "minecraft:entity.chicken.ambient", "The sound played when the day starts."));
+        l.add(num("notify.sound.day.volume", Type.DOUBLE, 1.0, 0.0, 1.0, "How loud the daybreak sound is."));
+        l.add(num("notify.sound.day.pitch", Type.DOUBLE, 1.0, 0.5, 2.0, "How low or high the daybreak sound is. The value 1 is the normal pitch."));
+        l.add(str("notify.sound.night.name", "minecraft:entity.ghast.ambient", "The sound played when the night starts."));
+        l.add(num("notify.sound.night.volume", Type.DOUBLE, 1.0, 0.0, 1.0, "How loud the nightfall sound is."));
+        l.add(num("notify.sound.night.pitch", Type.DOUBLE, 1.0, 0.5, 2.0, "How low or high the nightfall sound is. The value 1 is the normal pitch."));
+        l.add(bool("notify.countdown.enabled", false, "When true, countdown messages are sent in the chat before day or night starts, at the moments listed in notify.countdown.seconds."));
+        l.add(new Setting("notify.countdown.seconds", Type.INT_LIST, List.of(60, 30, 10, 5, 4, 3, 2, 1), 1, 86400, List.of(), "The numbers of seconds before the change at which a countdown message is sent. For example, 60 and 10 send one message one minute before the change and another ten seconds before it."));
+        l.add(bool("notify.boss-bar.enabled", false, "When true, a bar at the top of the screen shows the time left until day or night starts."));
+        l.add(opt("notify.boss-bar.style", "SOLID", barStyles, "Whether the boss bar is solid or divided into segments."));
+        l.add(opt("notify.boss-bar.color.day", "YELLOW", barColors, "The color of the boss bar during the day."));
+        l.add(opt("notify.boss-bar.color.night", "PURPLE", barColors, "The color of the boss bar during the night."));
 
-        l.add(bool("death-penalty.enabled", false, "Players with dnp.losemoney.<1-100> lose that percent of their money when killed by a player"));
-        l.add(bool("death-penalty.only-at-night", true, "Only lose money at night"));
-        l.add(bool("death-penalty.killer-gets-money", true, "The killer receives the lost money"));
-        l.add(num("death-penalty.max-amount", Type.DOUBLE, 0.0, 0.0, null, "Maximum amount lost per death (0 = no limit)"));
+        l.add(bool("death-penalty.enabled", false, "When true, a player killed by another player loses a percentage of their money. This needs a money plugin that works with Vault. The percentage comes from the permission dnp.losemoney.<percentage>, for example dnp.losemoney.10 for ten percent."));
+        l.add(bool("death-penalty.only-at-night", true, "When true, money is only lost if the death happens at night. When false, it is lost at any time of the day."));
+        l.add(bool("death-penalty.killer-gets-money", true, "When true, the money lost by the player who died is given to the player who killed them. When false, that money simply disappears."));
+        l.add(num("death-penalty.max-amount", Type.DOUBLE, 0.0, 0.0, null, "The most money a player can lose in a single death, however high the percentage is. Use 0 for no limit."));
 
-        l.add(bool("ranks.enabled", true, "Apply the ranks in ranks/ (permission dnp.rank.<name>) in this world"));
+        l.add(bool("ranks.enabled", true, "When true, players who have the permission of a rank (dnp.rank.<name>) receive its benefits in this world. When false, ranks are ignored here and every player uses the values of the world itself."));
 
         ALL = List.copyOf(l);
         for (Setting s : ALL) {

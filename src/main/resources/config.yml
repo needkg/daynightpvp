@@ -1,11 +1,11 @@
 # DayNightPvP - global settings.
-# Per-world settings live in worlds/<world>.yml; reusable groups of settings live in profiles/<name>.yml.
+# Per-world settings live in worlds/<world>.yml, and reusable groups of settings live in profiles/<name>.yml.
 
-# Internal marker. Do not modify.
+# The version of this file's layout. Please do not change it.
 config-version: 2
 
-# Notify admins about new versions.
+# When true, administrators are told when they join if a newer version of the plugin is available.
 update-checker: true
 
-# Plugin language: en-US, pt-BR, or any file you add to lang/<code>.yml
+# The language of the plugin's messages. Use en-US, pt-BR or the name of any file you add to lang/<code>.yml.
 language: en-US

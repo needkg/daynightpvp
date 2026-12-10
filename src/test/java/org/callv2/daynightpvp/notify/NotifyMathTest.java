@@ -25,6 +25,15 @@ class NotifyMathTest {
     }
 
     @Test
+    void ticksRoundSecondsToTwentiethsOfASecond() {
+        assertEquals(20, NotifyMath.ticks(1.0));
+        assertEquals(10, NotifyMath.ticks(0.5));
+        assertEquals(0, NotifyMath.ticks(0));
+        assertEquals(1, NotifyMath.ticks(0.04));
+        assertEquals(600, NotifyMath.ticks(30));
+    }
+
+    @Test
     void clockFormatsAndRoundsUp() {
         assertEquals("00:00", NotifyMath.clock(Duration.ZERO));
         assertEquals("00:01", NotifyMath.clock(Duration.ofMillis(100)));

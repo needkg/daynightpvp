@@ -23,6 +23,7 @@ public final class UpdateChecker implements Listener {
     private static final String API = "https://api.modrinth.com/v2/project/daynightpvp/version";
     private static final String PAGE = "https://modrinth.com/plugin/daynightpvp";
     private static final long PERIOD_TICKS = 12L * 60 * 60 * 20;
+    private static final long JOIN_DELAY_TICKS = 5L * 20;
 
     private final DayNightPvP plugin;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
@@ -81,6 +82,13 @@ public final class UpdateChecker implements Listener {
         String found = latest;
         Player p = e.getPlayer();
         if (found == null || !p.hasPermission("dnp.admin")) return;
+        // Delayed so the notice is not buried under the other join messages.
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            if (p.isOnline()) sendNotice(p, found);
+        }, JOIN_DELAY_TICKS);
+    }
+
+    private void sendNotice(Player p, String found) {
         var lang = plugin.lang();
         p.sendMessage(lang.get("update.available"));
         p.sendMessage(lang.get("update.current-version", plugin.getDescription().getVersion()));

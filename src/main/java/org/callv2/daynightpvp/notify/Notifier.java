@@ -81,13 +81,15 @@ public final class Notifier implements Listener {
         boolean title = s.bool("notify.title.enabled");
         Sound sound = s.bool("notify.sound.enabled") ? sound(s, p) : null;
         float volume = (float) s.dbl("notify.sound." + p + ".volume");
+        float pitch = (float) s.dbl("notify.sound." + p + ".pitch");
         for (Player pl : world.getPlayers()) {
             if (chat) pl.sendMessage(plugin.lang().get("phase." + p + ".chat"));
             if (title) {
                 pl.sendTitle(plugin.lang().get("phase." + p + ".title"), plugin.lang().get("phase." + p + ".subtitle"),
-                        s.integer("notify.title.fade-in"), s.integer("notify.title.stay"), s.integer("notify.title.fade-out"));
+                        NotifyMath.ticks(s.dbl("notify.title.fade-in")), NotifyMath.ticks(s.dbl("notify.title.stay")),
+                        NotifyMath.ticks(s.dbl("notify.title.fade-out")));
             }
-            if (sound != null) pl.playSound(pl.getLocation(), sound, volume, 1f);
+            if (sound != null) pl.playSound(pl.getLocation(), sound, volume, pitch);
         }
     }
 

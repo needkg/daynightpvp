@@ -11,6 +11,7 @@ import org.callv2.daynightpvp.config.ConfigStore;
 import org.callv2.daynightpvp.command.DnpCommand;
 import org.callv2.daynightpvp.config.Rank;
 import org.callv2.daynightpvp.config.WorldSettings;
+import org.callv2.daynightpvp.gui.Gui;
 import org.callv2.daynightpvp.integration.Integrations;
 import org.callv2.daynightpvp.lang.Lang;
 import org.callv2.daynightpvp.notify.Notifier;
@@ -33,6 +34,7 @@ public final class DayNightPvP extends JavaPlugin {
     private PhaseService phases;
     private Notifier notifier;
     private UpdateChecker updates;
+    private Gui gui;
 
     @Override
     public void onLoad() {
@@ -56,6 +58,8 @@ public final class DayNightPvP extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new DamageListener(this, gate), this);
         getServer().getServicesManager().register(DayNightPvPApi.class, new ApiImpl(this, gate), this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(new DeathListener(this), this);
+        gui = new Gui(this);
+        gui.register();
         getCommand("dnp").setExecutor(new DnpCommand(this));
         reloadAll();
         updates = new UpdateChecker(this);
@@ -83,6 +87,7 @@ public final class DayNightPvP extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (gui != null) gui.closeAll();
         if (updates != null) updates.stop();
         if (notifier != null) notifier.stop();
         if (protection != null) protection.stop();
@@ -99,6 +104,10 @@ public final class DayNightPvP extends JavaPlugin {
 
     public PhaseService phases() {
         return phases;
+    }
+
+    public Gui gui() {
+        return gui;
     }
 
     /** Settings of a managed world, or null when the world is not managed. */

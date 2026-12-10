@@ -26,6 +26,10 @@ public final class NotifyMath {
         return (d.toMillis() + 999) / 1000;
     }
 
+    public static int ticks(double seconds) {
+        return (int) Math.round(seconds * 20);
+    }
+
     /** {@code mm:ss}, or {@code h:mm:ss} from one hour up; rounds up so it never shows 00:00 before the change. */
     public static String clock(Duration remaining) {
         long secs = ceilSeconds(remaining);

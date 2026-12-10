@@ -93,4 +93,25 @@ class LangTest {
         Lang lang = Lang.load(dir.toFile(), "xx-XX", LangTest::bundled);
         assertEquals("§a§lDAYBREAK", lang.get("phase.day.title"));
     }
+
+    @Test
+    void prefixMarkerIsExpandedFromTheLangFile() throws IOException {
+        Files.writeString(dir.resolve("xx-XX.yml"), "prefix: \"&8[&bX&8]\"\nmsg: \"<prefix> hi\"\n");
+        Lang lang = Lang.load(dir.toFile(), "xx-XX", LangTest::bundled);
+        assertEquals("§8[§bX§8] hi", lang.get("msg"));
+    }
+
+    @Test
+    void prefixFallsBackToEnglishWhenTheLanguageHasNone() throws IOException {
+        Files.writeString(dir.resolve("xx-XX.yml"), "msg: \"<prefix> hi\"\n");
+        Lang lang = Lang.load(dir.toFile(), "xx-XX", LangTest::bundled);
+        assertEquals("§8[§b§lDayNightPvP§8] hi", lang.get("msg"));
+    }
+
+    @Test
+    void markerWithoutAnyPrefixDisappears() {
+        YamlConfiguration y = new YamlConfiguration();
+        y.set("msg", "<prefix>x");
+        assertEquals("x", new Lang(y, y).get("msg"));
+    }
 }
