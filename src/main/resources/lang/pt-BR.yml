@@ -1,65 +1,104 @@
 # DayNightPvP Language File
 # DO NOT MODIFY
-version: 17
+lang-version: 2
 
 # =====================
 #     Notifications
 # =====================
-notify-day-chat: "§8[§a§l!§8] §7Combate foi §aDesativado §8(§7Amanheceu§8)"
-notify-night-chat: "§8[§c§l!§8] §7Combate foi §cAtivado §8(§7Anoiteceu§8)"
-notify-day-title: "§a§lAMANHECER"
-notify-day-subtitle: "§7Combate foi §aDesativado"
-notify-night-title: "§c§lANOITECER"
-notify-night-subtitle: "§7Combate foi §cAtivado"
-notify-pvp-disabled: "§8[§c§l!§8] §7Combate §cnão é permitido §7durante o dia"
-notify-player-immune: "§8[§c§l!§8] §7Este jogador está §cimune §7ao combate"
-notify-self-immune: "§8[§c§l!§8] §7Você está §cimune §7ao combate"
+notify-day-chat: "&8[&a&l!&8] &7Combate foi &aDesativado &8(&7Amanheceu&8)"
+notify-night-chat: "&8[&c&l!&8] &7Combate foi &cAtivado &8(&7Anoiteceu&8)"
+notify-day-title: "&a&lAMANHECER"
+notify-day-subtitle: "&7Combate foi &aDesativado"
+notify-night-title: "&c&lANOITECER"
+notify-night-subtitle: "&7Combate foi &cAtivado"
+notify-pvp-disabled: "&8[&c&l!&8] &7Combate &cnão é permitido &7durante o dia"
+notify-player-immune: "&8[&c&l!&8] &7Este jogador está &cimune &7ao combate"
+notify-self-immune: "&8[&c&l!&8] &7Você está &cimune &7ao combate"
 
 # =====================
 #      Feedback
 # =====================
-feedback-lose-money: "§8[§c§l!§8] §7Derrotado por §b{0} §8» §cPerdeu ${1}"
-feedback-win-money: "§8[§a§l!§8] §7Derrotou §b{0} §8» §aGanhou ${1}"
-feedback-added-world: "§8[§a§l!§8] §7Mundo §b{0} §7foi §aadicionado"
-feedback-deleted-world: "§8[§c§l!§8] §7Mundo §b{0} §7foi §cremovido"
-feedback-world-is-not-in-settings: "§8[§c§l!§8] §7Mundo §b{0} §7não está §cconfigurado"
-feedback-world-already-exists: "§8[§c§l!§8] §7Mundo §b{0} §7já está §cconfigurado"
-feedback-world-does-not-exist: "§8[§c§l!§8] §7Mundo §b{0} §7não §cexiste"
-feedback-editworld-current-value: "§8[§b§l!§8] §7Valor de '§b{0}§7' é §b{1}"
-feedback-editworld-invalid-setting: "§8[§c§l!§8] §7Configuração '§b{0}§7' não §cexiste"
-feedback-editworld-invalid-value: "§8[§c§l!§8] §7Valor '§b{0}§7' é §cinválido §7para '§b{1}§7'"
-feedback-editworld-success: "§8[§a§l!§8] §7Configuração '§b{0}§7' alterada para §b{1}"
-feedback-editworld-usage: "§8[§b§l!§8] §7Uso: §b/dnp editworld <mundo> <config> [valor]"
-feedback-editworld-available-settings: "§8[§b§l!§8] §7Configurações: §b{0}"
-feedback-editworld-same-value: "§8[§e§l!§8] §7Configuração §b{0} §7já está §b{1}"
-feedback-editworld-title: "§a§lConfigurações disponíveis"
-feedback-editworld-setting-details-title: "§8[§b§l!§8] §7Configuração: §b{0}"
-feedback-editworld-setting-description: "§8[§7§l!§8] §7Descrição: §7{0}"
-feedback-editworld-setting-current-value: "§8[§7§l!§8] §7Atual: §b{0}"
-feedback-editworld-setting-type: "§8[§7§l!§8] §7Tipo: §7{0}"
-feedback-editworld-setting-range: "§8[§7§l!§8] §7Intervalo: §7{0} §8até §7{1}"
-feedback-editworld-setting-suggestions: "§8[§7§l!§8] §7Sugestões: §b{0}"
-feedback-incorrect-command: "§8[§c§l!§8] §7Comando incorreto §8» §b{0}"
-feedback-non-existent-command: "§8[§c§l!§8] §7Comando não encontrado"
-feedback-error-no-permission: "§8[§c§l!§8] §7Você não tem §cpermissão"
-feedback-error-language-in-use: "§8[§e§l!§8] §7Este idioma já está em uso"
-feedback-lang-changed: "§8[§a§l!§8] §7Idioma alterado para §b{0}"
-feedback-update-available: "§8[§e§lDayNightPvP§8] §7Nova atualização disponível"
-feedback-update-check-failed: "§8[§c§l!§8] §7Falha ao verificar atualizações"
-feedback-update-current-version: "§8[§7§l!§8] §7Atual: §c{0}"
-feedback-update-latest-version: "§8[§7§l!§8] §7Nova: §b{0}"
-feedback-reload-plugin: "§8[§a§l!§8] §7Plugin recarregado com sucesso"
-feedback-error: "§c§lERRO"
-feedback-boss-bar-sunset: "§7{0} até o §cAnoitecer"
-feedback-boss-bar-sunrise: "§7{0} até o §aAmanhecer"
+feedback-lose-money: "&8[&c&l!&8] &7Derrotado por &b{0} &8» &cPerdeu ${1}"
+feedback-win-money: "&8[&a&l!&8] &7Derrotou &b{0} &8» &aGanhou ${1}"
+feedback-added-world: "&8[&a&l!&8] &7Mundo &b{0} &7foi &aadicionado"
+feedback-deleted-world: "&8[&c&l!&8] &7Mundo &b{0} &7foi &cremovido"
+feedback-world-is-not-in-settings: "&8[&c&l!&8] &7Mundo &b{0} &7não está &cconfigurado"
+feedback-world-already-exists: "&8[&c&l!&8] &7Mundo &b{0} &7já está &cconfigurado"
+feedback-world-does-not-exist: "&8[&c&l!&8] &7Mundo &b{0} &7não &cexiste"
+feedback-editworld-current-value: "&8[&b&l!&8] &7Valor de '&b{0}&7' é &b{1}"
+feedback-editworld-invalid-setting: "&8[&c&l!&8] &7Configuração '&b{0}&7' não &cexiste"
+feedback-editworld-invalid-value: "&8[&c&l!&8] &7Valor '&b{0}&7' é &cinválido &7para '&b{1}&7'"
+feedback-editworld-success: "&8[&a&l!&8] &7Configuração '&b{0}&7' alterada para &b{1}"
+feedback-editworld-usage: "&8[&b&l!&8] &7Uso: &b/dnp editworld <mundo> <config> [valor]"
+feedback-editworld-available-settings: "&8[&b&l!&8] &7Configurações: &b{0}"
+feedback-editworld-same-value: "&8[&e&l!&8] &7Configuração &b{0} &7já está &b{1}"
+feedback-editworld-title: "&a&lConfigurações disponíveis"
+feedback-editworld-setting-details-title: "&8[&b&l!&8] &7Configuração: &b{0}"
+feedback-editworld-setting-description: "&8[&7&l!&8] &7Descrição: &7{0}"
+feedback-editworld-setting-current-value: "&8[&7&l!&8] &7Atual: &b{0}"
+feedback-editworld-setting-type: "&8[&7&l!&8] &7Tipo: &7{0}"
+feedback-editworld-setting-range: "&8[&7&l!&8] &7Intervalo: &7{0} &8até &7{1}"
+feedback-editworld-setting-suggestions: "&8[&7&l!&8] &7Sugestões: &b{0}"
+feedback-incorrect-command: "&8[&c&l!&8] &7Comando incorreto &8» &b{0}"
+feedback-non-existent-command: "&8[&c&l!&8] &7Comando não encontrado"
+feedback-error-no-permission: "&8[&c&l!&8] &7Você não tem &cpermissão"
+feedback-error-language-in-use: "&8[&e&l!&8] &7Este idioma já está em uso"
+feedback-lang-changed: "&8[&a&l!&8] &7Idioma alterado para &b{0}"
+feedback-update-available: "&8[&e&lDayNightPvP&8] &7Nova atualização disponível"
+feedback-update-check-failed: "&8[&c&l!&8] &7Falha ao verificar atualizações"
+feedback-update-current-version: "&8[&7&l!&8] &7Atual: &c{0}"
+feedback-update-latest-version: "&8[&7&l!&8] &7Nova: &b{0}"
+feedback-reload-plugin: "&8[&a&l!&8] &7Plugin recarregado com sucesso"
+feedback-error: "&c&lERRO"
+feedback-boss-bar-sunset: "&7{0} até o &cAnoitecer"
+feedback-boss-bar-sunrise: "&7{0} até o &aAmanhecer"
 
 # =====================
 #      Actions
 # =====================
-action-update-found-click: "§a§nClique aqui para atualizar"
+action-update-found-click: "&a&nClique aqui para atualizar"
 
 # =====================
 #      Placeholders
 # =====================
-placeholder-pvp-enabled: "§cAtivado"
-placeholder-pvp-disabled: "§aDesativado"
+placeholder-pvp-enabled: "&cAtivado"
+placeholder-pvp-disabled: "&aDesativado"
+placeholder-phase-day: "&aDia"
+placeholder-phase-night: "&cNoite"
+placeholder-time-paused: "&7Pausado"
+placeholder-world-unmanaged: "&7N/D"
+placeholder-no-event: "&7Nenhum"
+
+# =====================
+#   Protecao e zonas
+# =====================
+notify-safe-zone: "&8[&c&l!&8] &7Combate &cnao e permitido &7nesta zona segura"
+notify-claim-protected: "&8[&c&l!&8] &7Combate &cnao e permitido &7em terreno protegido"
+notify-player-protected: "&8[&c&l!&8] &7Este jogador esta &cprotegido &7contra combate"
+notify-protection-started: "&8[&a&l!&8] &7Voce esta protegido contra combate por &b{0}s"
+notify-protection-ended: "&8[&e&l!&8] &7Sua protecao de combate &eacabou"
+notify-countdown-night: "&8[&c&l!&8] &7Anoitece em &c{0}s"
+notify-countdown-day: "&8[&a&l!&8] &7Amanhece em &a{0}s"
+
+# =====================
+#        Status
+# =====================
+feedback-status-header: "&8[&b&l!&8] &7Status dos mundos"
+feedback-status-world: "&8[&7&l!&8] &b{0} &8» &7{1} &8(&7PvP {2}&8) &8» &7{3}"
+feedback-status-none: "&8[&e&l!&8] &7Nenhum mundo gerenciado"
+feedback-editworld-setting-inherited: "&8[&7&l!&8] &7Origem: &bherdado"
+feedback-editworld-setting-override: "&8[&7&l!&8] &7Origem: &bsobrescrito"
+
+# =====================
+#        Commands
+# =====================
+feedback-help-title: "&a&lComandos do DayNightPvP"
+feedback-help-line: "&8[&b&l!&8] &b{0} &8» &7{1}"
+help-status: "Fase, estado do PvP e tempo restante dos mundos"
+help-reload: "Recarrega a configuracao e os idiomas"
+help-addworld: "Passa a gerenciar um mundo com um perfil"
+help-delworld: "Deixa de gerenciar um mundo (o arquivo vai para worlds/.removed)"
+help-editworld: "Mostra ou altera uma configuracao do mundo"
+help-lang: "Altera o idioma do plugin"
+feedback-profile-does-not-exist: "&8[&c&l!&8] &7O perfil &b{0} &7&cnao existe"
+feedback-command-failed: "&8[&c&l!&8] &7O comando &cfalhou&7, veja o console para detalhes"

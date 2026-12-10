@@ -1,94 +1,107 @@
 package org.callv2.daynightpvp;
 
+import org.bukkit.World;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.callv2.daynightpvp.bstats.BStatsHandler;
-import org.callv2.daynightpvp.commands.CommandHandler;
-import org.callv2.daynightpvp.files.ConfigFile;
-import org.callv2.daynightpvp.files.LangFile;
-import org.callv2.daynightpvp.listeners.ListenersHandler;
-import org.callv2.daynightpvp.placeholder.PlaceholderHandler;
-import org.callv2.daynightpvp.runnables.RunnableHandler;
-import org.callv2.daynightpvp.utils.LoggingUtils;
-import org.callv2.daynightpvp.utils.PluginUtils;
-import org.callv2.daynightpvp.vault.LoseMoneyOnDeath;
-import org.callv2.daynightpvp.worldguard.FlagHandler;
+import org.callv2.daynightpvp.api.ApiImpl;
+import org.callv2.daynightpvp.api.DayNightPvPApi;
+import org.callv2.daynightpvp.config.Bootstrap;
+import org.callv2.daynightpvp.config.ConfigStore;
+import org.callv2.daynightpvp.command.DnpCommand;
+import org.callv2.daynightpvp.config.WorldSettings;
+import org.callv2.daynightpvp.integration.Integrations;
+import org.callv2.daynightpvp.lang.Lang;
+import org.callv2.daynightpvp.notify.Notifier;
+import org.callv2.daynightpvp.pvp.DamageListener;
+import org.callv2.daynightpvp.pvp.DeathListener;
+import org.callv2.daynightpvp.pvp.Protection;
+import org.callv2.daynightpvp.pvp.PvpGate;
+import org.callv2.daynightpvp.time.PhaseService;
+import org.callv2.daynightpvp.update.UpdateChecker;
 
-public class DayNightPvP extends JavaPlugin {
+import java.io.File;
 
-    public static boolean vaultIsPresent;
-    public static boolean griefIsPresent;
-    public static boolean worldGuardIsPresent;
-    public static boolean placeHolderIsPresent;
+public final class DayNightPvP extends JavaPlugin {
 
-    private static DayNightPvP instance;
-
-    private final ConfigFile configFile;
-    private final LangFile langFile;
-    private final CommandHandler commandHandler;
-    private final ListenersHandler listenersHandler;
-    private final PlaceholderHandler placeholderHandler;
-    private final RunnableHandler runnableHandler;
-    private final BStatsHandler bStatsHandler;
-
-    public DayNightPvP() {
-        instance = this;
-
-        configFile = new ConfigFile();
-        langFile = new LangFile(configFile);
-
-        runnableHandler = new RunnableHandler(configFile, langFile);
-
-        LoseMoneyOnDeath loseMoneyOnDeath = new LoseMoneyOnDeath(configFile, langFile);
-
-        commandHandler = new CommandHandler(langFile, configFile, runnableHandler, loseMoneyOnDeath);
-
-        listenersHandler = new ListenersHandler(configFile, langFile, loseMoneyOnDeath);
-        placeholderHandler = new PlaceholderHandler(langFile, configFile);
-        bStatsHandler = new BStatsHandler();
-
-    }
-
-    public static DayNightPvP getInstance() {
-        return instance;
-    }
+    private ConfigStore.Loaded config;
+    private Lang lang;
+    private Integrations integrations;
+    private Protection protection;
+    private PhaseService phases;
+    private Notifier notifier;
+    private UpdateChecker updates;
 
     @Override
     public void onLoad() {
-        verifyCompatibilityPlugins();
-
-        if (worldGuardIsPresent) {
-            FlagHandler.register();
-        }
+        integrations = new Integrations(this);
+        integrations.onLoad();
     }
 
     @Override
     public void onEnable() {
-        LoggingUtils.sendStartupMessage();
+        Bootstrap.prepare(this);
+        integrations.onEnable();
+        phases = new PhaseService(this);
+        getServer().getPluginManager().registerEvents(phases, this);
+        notifier = new Notifier(this);
+        getServer().getPluginManager().registerEvents(notifier, this);
+        notifier.start();
+        protection = new Protection(this);
+        getServer().getPluginManager().registerEvents(protection, this);
+        protection.start();
+        PvpGate gate = new PvpGate(this);
+        getServer().getPluginManager().registerEvents(new DamageListener(this, gate), this);
+        getServer().getServicesManager().register(DayNightPvPApi.class, new ApiImpl(this, gate), this, ServicePriority.Normal);
+        getServer().getPluginManager().registerEvents(new DeathListener(this), this);
+        getCommand("dnp").setExecutor(new DnpCommand(this));
+        reloadAll();
+        updates = new UpdateChecker(this);
+        getServer().getPluginManager().registerEvents(updates, this);
+        updates.start();
+        getLogger().info("DayNightPvP " + getDescription().getVersion() + " enabled: " + config.worlds().size() + " managed world(s)");
+    }
 
-        configFile.createFile();
-        langFile.createFile();
-
-        bStatsHandler.start();
-
-        commandHandler.register();
-
-        listenersHandler.register();
-
-        placeholderHandler.register();
-
-        runnableHandler.startAllRunnables();
+    /** Re-reads config.yml, profiles/, worlds/ and the language file; invalid values warn and fall back. */
+    public void reloadAll() {
+        File dir = getDataFolder();
+        config = ConfigStore.load(dir, config);
+        config.warnings().forEach(w -> getLogger().warning(w));
+        lang = Lang.load(new File(dir, "lang"), config.language(), code -> getResource("lang/" + code + ".yml"));
+        phases.reload(config.worlds());
+        protection.reload();
+        notifier.applyAllDifficulties();
     }
 
     @Override
     public void onDisable() {
-        runnableHandler.stopAllRunnables();
+        if (updates != null) updates.stop();
+        if (notifier != null) notifier.stop();
+        if (protection != null) protection.stop();
+        if (phases != null) phases.stop();
     }
 
-    private void verifyCompatibilityPlugins() {
-        vaultIsPresent = PluginUtils.isPluginInstalled("Vault");
-        worldGuardIsPresent = PluginUtils.isPluginInstalled("WorldGuard");
-        griefIsPresent = PluginUtils.isPluginInstalled("GriefPrevention");
-        placeHolderIsPresent = PluginUtils.isPluginInstalled("PlaceholderAPI");
+    public Protection protection() {
+        return protection;
     }
 
+    public Integrations integrations() {
+        return integrations;
+    }
+
+    public PhaseService phases() {
+        return phases;
+    }
+
+    /** Settings of a managed world, or null when the world is not managed. */
+    public WorldSettings settings(World world) {
+        return config.worlds().get(world.getName());
+    }
+
+    public ConfigStore.Loaded config() {
+        return config;
+    }
+
+    public Lang lang() {
+        return lang;
+    }
 }

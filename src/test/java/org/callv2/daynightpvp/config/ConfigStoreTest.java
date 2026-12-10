@@ -1,0 +1,180 @@
+package org.callv2.daynightpvp.config;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ConfigStoreTest {
+
+    @TempDir
+    Path dir;
+
+    private void write(String rel, String content) throws IOException {
+        Path p = dir.resolve(rel);
+        Files.createDirectories(p.getParent());
+        Files.writeString(p, content);
+    }
+
+    @Test
+    void settingChecksTypesAndRanges() {
+        Setting dayEnd = Settings.get("pvp.day-end");
+        assertEquals(500L, dayEnd.check("500"));
+        assertThrows(IllegalArgumentException.class, () -> dayEnd.check(24000));
+        assertThrows(IllegalArgumentException.class, () -> dayEnd.check(12.5));
+        assertEquals("always", Settings.get("pvp.mode").check("ALWAYS"));
+        assertThrows(IllegalArgumentException.class, () -> Settings.get("pvp.mode").check("sometimes"));
+        assertEquals(true, Settings.get("notify.chat.phase-change").check("TRUE"));
+        assertThrows(IllegalArgumentException.class, () -> Settings.get("notify.sound.day.volume").check(1.5));
+        assertThrows(IllegalArgumentException.class, () -> Settings.get("notify.countdown.seconds").check(java.util.List.of(0)));
+    }
+
+    @Test
+    void worldOverridesProfileWhichOverridesDefault() throws IOException {
+        write("profiles/default.yml", "pvp:\n  day-end: 6000\nnotify:\n  title: { stay: 40 }\n");
+        write("worlds/world.yml", "profile: default\npvp:\n  day-end: 9000\n");
+        ConfigStore.Loaded l = ConfigStore.load(dir.toFile());
+        WorldSettings w = l.worlds().get("world");
+        assertEquals(9000, w.integer("pvp.day-end"));
+        assertEquals(WorldSettings.Source.WORLD, w.source("pvp.day-end"));
+        assertEquals(40, w.integer("notify.title.stay"));
+        assertEquals(WorldSettings.Source.PROFILE, w.source("notify.title.stay"));
+        assertEquals(20, w.integer("notify.title.fade-in"));
+        assertEquals(WorldSettings.Source.DEFAULT, w.source("notify.title.fade-in"));
+        assertTrue(l.warnings().isEmpty(), l.warnings().toString());
+    }
+
+    @Test
+    void invalidValueFallsBackToNextLevelAndWarns() throws IOException {
+        write("profiles/default.yml", "pvp: { day-end: 7000 }\n");
+        write("worlds/world.yml", "pvp:\n  day-end: 99999\n  mode: nonsense\nsurprise: 1\n");
+        ConfigStore.Loaded l = ConfigStore.load(dir.toFile());
+        WorldSettings w = l.worlds().get("world");
+        assertEquals(7000, w.integer("pvp.day-end"));
+        assertEquals("cycle", w.string("pvp.mode"));
+        assertTrue(l.warnings().stream().anyMatch(s -> s.contains("pvp.day-end")));
+        assertTrue(l.warnings().stream().anyMatch(s -> s.contains("pvp.mode")));
+        assertTrue(l.warnings().stream().anyMatch(s -> s.contains("unknown setting 'surprise'")));
+    }
+
+    @Test
+    void brokenYamlMarksWorldBrokenWithoutThrowing() throws IOException {
+        write("worlds/good.yml", "profile: default\n");
+        write("worlds/bad.yml", "pvp: [unclosed\n  : :\n");
+        ConfigStore.Loaded l = ConfigStore.load(dir.toFile());
+        assertTrue(l.worlds().containsKey("good"));
+        assertFalse(l.worlds().containsKey("bad"));
+        assertTrue(l.brokenWorlds().contains("bad"));
+    }
+
+    @Test
+    void missingProfileFallsBackToDefault() throws IOException {
+        write("worlds/world.yml", "profile: ghost\n");
+        ConfigStore.Loaded l = ConfigStore.load(dir.toFile());
+        assertEquals("default", l.worlds().get("world").profile());
+        assertTrue(l.warnings().stream().anyMatch(s -> s.contains("ghost")));
+    }
+
+    @Test
+    void worldKeyInsideFileWinsOverFileName() throws IOException {
+        write("worlds/some%2Fname.yml", "profile: default\n");
+        write("worlds/other.yml", "world: dim/Real\n");
+        ConfigStore.Loaded l = ConfigStore.load(dir.toFile());
+        assertTrue(l.worlds().containsKey("some/name"));
+        assertTrue(l.worlds().containsKey("dim/Real"));
+    }
+
+    @Test
+    void duplicateWorldsDifferingOnlyByCaseKeepTheFirstFile() throws IOException {
+        write("worlds/a.yml", "world: Nether\n");
+        write("worlds/b.yml", "world: nether\n");
+        ConfigStore.Loaded l = ConfigStore.load(dir.toFile());
+        assertEquals(1, l.worlds().size());
+        assertTrue(l.warnings().stream().anyMatch(s -> s.contains("already defined")));
+    }
+
+    @Test
+    void fileNameEncodingRoundTrips() {
+        for (String name : new String[]{"world", "dim/sub", "a:b*c?", "100%", "mundo ç"}) {
+            String enc = ConfigStore.encodeFileName(name);
+            assertFalse(enc.matches(".*[/\\\\:*?\"<>|].*"), enc);
+            assertEquals(name, ConfigStore.decodeFileName(enc));
+        }
+    }
+
+    @Test
+    void aWorldFileThatStopsParsingKeepsItsLastGoodSettings() throws IOException {
+        write("worlds/world.yml", "pvp:\n  day-end: 9000\n");
+        write("worlds/other.yml", "pvp:\n  day-end: 7000\n");
+        ConfigStore.Loaded good = ConfigStore.load(dir.toFile());
+
+        write("worlds/world.yml", "pvp: [unclosed\n");
+        ConfigStore.Loaded now = ConfigStore.load(dir.toFile(), good);
+        assertTrue(now.brokenWorlds().contains("world"));
+        assertEquals(9000, now.worlds().get("world").integer("pvp.day-end"));
+        assertEquals(7000, now.worlds().get("other").integer("pvp.day-end"));
+
+        assertFalse(ConfigStore.load(dir.toFile()).worlds().containsKey("world"), "without a previous config the world is dropped");
+    }
+
+    @Test
+    void globalConfigDefaultsAndLanguageValidation() throws IOException {
+        ConfigStore.Loaded none = ConfigStore.load(dir.toFile());
+        assertEquals("en-US", none.language());
+        assertTrue(none.updateChecker());
+
+        write("config.yml", "language: ../../evil\nupdate-checker: false\n");
+        ConfigStore.Loaded l = ConfigStore.load(dir.toFile());
+        assertEquals("en-US", l.language());
+        assertFalse(l.updateChecker());
+        assertTrue(l.warnings().stream().anyMatch(s -> s.contains("language")));
+
+        write("config.yml", "language: pt-BR\n");
+        assertEquals("pt-BR", ConfigStore.load(new File(dir.toString())).language());
+    }
+
+    @Test
+    void bundledFilesLoadCleanAndMatchTheBuiltInDefaults() throws IOException {
+        write("profiles/default.yml", ProfileTemplate.render());
+        for (String res : new String[]{"config.yml", "worlds/world.yml"}) {
+            try (java.io.InputStream in = ConfigStoreTest.class.getResourceAsStream("/" + res)) {
+                assertTrue(in != null, res);
+                Path p = dir.resolve(res);
+                Files.createDirectories(p.getParent());
+                Files.copy(in, p);
+            }
+        }
+        ConfigStore.Loaded l = ConfigStore.load(dir.toFile());
+        assertTrue(l.warnings().isEmpty(), l.warnings().toString());
+        WorldSettings w = l.worlds().get("world");
+        for (Setting s : Settings.ALL) {
+            assertEquals(WorldSettings.Source.PROFILE, w.source(s.key()), "profiles/default.yml must list " + s.key());
+            assertEquals(s.check(s.def()), w.get(s.key()), s.key());
+        }
+    }
+
+    @Test
+    void generatedProfileDocumentsEachSettingWithItsRange() {
+        String text = ProfileTemplate.render();
+        assertTrue(text.contains("# Difficulty during the day (PEACEFUL | EASY | NORMAL | HARD)"), text);
+        assertTrue(text.contains("# Real seconds the day lasts (1 to 86400)"), text);
+        assertTrue(text.contains("# Maximum amount lost per death (0 = no limit) (0.0 or more)"), text);
+        assertTrue(text.startsWith("# Default profile."), text);
+    }
+
+    @Test
+    void everySettingDefaultPassesItsOwnValidation() {
+        for (Setting s : Settings.ALL) {
+            Object checked = s.check(s.def());
+            assertEquals(s.def() instanceof Number n && s.type() != Setting.Type.DOUBLE ? (Object) n.longValue() : s.def(), checked, s.key());
+        }
+    }
+}

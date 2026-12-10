@@ -1,0 +1,151 @@
+package org.callv2.daynightpvp.notify;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Difficulty;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Sound;
+import org.bukkit.World;
+import org.bukkit.boss.BarColor;
+import org.bukkit.boss.BarStyle;
+import org.bukkit.boss.BossBar;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.scheduler.BukkitTask;
+import org.callv2.daynightpvp.DayNightPvP;
+import org.callv2.daynightpvp.api.PvpPhase;
+import org.callv2.daynightpvp.api.PvpPhaseChangeEvent;
+import org.callv2.daynightpvp.config.WorldSettings;
+
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
+import java.util.Set;
+
+/** Phase-change chat/title/sound, difficulty, countdown and the time-remaining boss bar. Main thread only. */
+public final class Notifier implements Listener {
+
+    private final DayNightPvP plugin;
+    private final Map<String, BossBar> bars = new HashMap<>();
+    private final Map<String, Integer> announced = new HashMap<>();
+    private final Set<String> warnedSounds = new HashSet<>();
+    private BukkitTask task;
+
+    public Notifier(DayNightPvP plugin) {
+        this.plugin = plugin;
+    }
+
+    public void start() {
+        task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 20, 20);
+    }
+
+    public void stop() {
+        if (task != null) task.cancel();
+        task = null;
+        bars.values().forEach(BossBar::removeAll);
+        bars.clear();
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPhaseChange(PvpPhaseChangeEvent e) {
+        World world = e.getWorld();
+        WorldSettings s = plugin.settings(world);
+        if (s == null) return;
+        announced.remove(world.getName());
+        applyDifficulty(world, s, e.getTo());
+        if (e.getCause() == PvpPhaseChangeEvent.Cause.LOAD || e.getFrom() == e.getTo()) return;
+        notifyPlayers(world, s, e.getTo());
+    }
+
+    /** Sets every managed world to the difficulty of its current phase; used after a reload, when no phase event fires. */
+    public void applyAllDifficulties() {
+        for (Map.Entry<String, WorldSettings> en : plugin.config().worlds().entrySet()) {
+            World world = Bukkit.getWorld(en.getKey());
+            if (world != null) applyDifficulty(world, en.getValue(), plugin.phases().phase(world));
+        }
+    }
+
+    private void applyDifficulty(World world, WorldSettings s, PvpPhase phase) {
+        if (!s.bool("difficulty.enabled")) return;
+        world.setDifficulty(Difficulty.valueOf(s.string(phase == PvpPhase.DAY ? "difficulty.day" : "difficulty.night")));
+    }
+
+    private void notifyPlayers(World world, WorldSettings s, PvpPhase phase) {
+        String p = phase == PvpPhase.DAY ? "day" : "night";
+        boolean chat = s.bool("notify.chat.phase-change");
+        boolean title = s.bool("notify.title.enabled");
+        Sound sound = s.bool("notify.sound.enabled") ? sound(s, p) : null;
+        float volume = (float) s.dbl("notify.sound." + p + ".volume");
+        for (Player pl : world.getPlayers()) {
+            if (chat) pl.sendMessage(plugin.lang().get("notify-" + p + "-chat"));
+            if (title) {
+                pl.sendTitle(plugin.lang().get("notify-" + p + "-title"), plugin.lang().get("notify-" + p + "-subtitle"),
+                        s.integer("notify.title.fade-in"), s.integer("notify.title.stay"), s.integer("notify.title.fade-out"));
+            }
+            if (sound != null) pl.playSound(pl.getLocation(), sound, volume, 1f);
+        }
+    }
+
+    private Sound sound(WorldSettings s, String p) {
+        String key = s.string("notify.sound." + p + ".sound");
+        NamespacedKey nk = NamespacedKey.fromString(key);
+        Sound found = nk == null ? null : Bukkit.getRegistry(Sound.class).get(nk);
+        if (found == null && warnedSounds.add(key)) {
+            plugin.getLogger().warning("World '" + s.world() + "': unknown sound '" + key + "' in notify.sound." + p + ".sound; no sound will play.");
+        }
+        return found;
+    }
+
+    private void tick() {
+        Set<String> live = new HashSet<>();
+        for (Map.Entry<String, WorldSettings> en : plugin.config().worlds().entrySet()) {
+            World world = Bukkit.getWorld(en.getKey());
+            if (world == null) continue;
+            WorldSettings s = en.getValue();
+            boolean countdown = s.bool("notify.countdown.enabled"), bar = s.bool("notify.boss-bar.enabled");
+            if (!countdown && !bar) continue;
+            Optional<Duration> left = plugin.phases().timeUntilChange(world);
+            if (left.isEmpty()) continue; // paused or clockless: nothing to count down
+            PvpPhase phase = plugin.phases().phase(world);
+            if (countdown) countdown(world, s, phase, left.get());
+            if (bar) {
+                updateBar(world, s, phase, left.get());
+                live.add(world.getName());
+            }
+        }
+        bars.entrySet().removeIf(en -> {
+            if (live.contains(en.getKey())) return false;
+            en.getValue().removeAll();
+            return true;
+        });
+    }
+
+    private void countdown(World world, WorldSettings s, PvpPhase phase, Duration left) {
+        OptionalInt due = NotifyMath.countdownDue(left, s.ints("notify.countdown.seconds"), announced.getOrDefault(world.getName(), Integer.MAX_VALUE));
+        if (due.isEmpty()) return;
+        announced.put(world.getName(), due.getAsInt());
+        String msg = plugin.lang().get(phase == PvpPhase.DAY ? "notify-countdown-night" : "notify-countdown-day", due.getAsInt());
+        world.getPlayers().forEach(pl -> pl.sendMessage(msg));
+    }
+
+    private void updateBar(World world, WorldSettings s, PvpPhase phase, Duration left) {
+        boolean day = phase == PvpPhase.DAY;
+        BossBar bar = bars.computeIfAbsent(world.getName(), n -> Bukkit.createBossBar("", BarColor.WHITE, BarStyle.SOLID));
+        BarColor color = BarColor.valueOf(s.string(day ? "notify.boss-bar.color-day" : "notify.boss-bar.color-night"));
+        BarStyle style = BarStyle.valueOf(s.string("notify.boss-bar.style"));
+        if (bar.getColor() != color) bar.setColor(color);
+        if (bar.getStyle() != style) bar.setStyle(style);
+        String title = plugin.lang().get(day ? "feedback-boss-bar-sunset" : "feedback-boss-bar-sunrise", NotifyMath.clock(left));
+        if (!title.equals(bar.getTitle())) bar.setTitle(title);
+        OptionalDouble progress = plugin.phases().progress(world);
+        bar.setProgress(Math.max(0, Math.min(1, progress.orElse(0))));
+        Set<Player> inBar = new HashSet<>(bar.getPlayers());
+        for (Player pl : world.getPlayers()) if (!inBar.remove(pl)) bar.addPlayer(pl);
+        inBar.forEach(bar::removePlayer); // left over = no longer in this world
+    }
+}

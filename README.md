@@ -4,75 +4,134 @@
 
 ![DayNightPvP Logo](https://www.spigotmc.org/data/resource_icons/102/102250.jpg?1653715145)
 
-**Dynamic PvP Plugin for your Minecraft server!**
+**Dynamic PvP for your Minecraft server: on at night, off by day.**
 
-[Spigot](https://www.spigotmc.org/resources/daynightpvp-dynamic-pvp-for-day-night.102250/) | 
-[Modrinth](https://modrinth.com/plugin/daynightpvp) | 
+[Spigot](https://www.spigotmc.org/resources/daynightpvp-dynamic-pvp-for-day-night.102250/) |
+[Modrinth](https://modrinth.com/plugin/daynightpvp) |
 [Discord](https://discord.gg/GCtT4wEXBu)
 
 </div>
 
-## 📝 Description
+## Description
 
-DayNightPvP is a plugin that adds a unique and thrilling PvP experience to your Minecraft server. With advanced features and an easy-to-use interface, you can create a dynamic PvP cycle, activated during the night and deactivated during the day.
+DayNightPvP turns PvP on and off by itself as the in-game clock moves between day and night, per world. Players are told when the phase changes, and a set of protections keeps new and respawning players out of trouble.
 
-## ✨ Features
+**Requirements:** Minecraft 26.1 or newer, Spigot or Paper, Java 25. Folia is not supported.
 
-- **🌙 Automatic PvP**: Forget the need to manually enable or disable PvP. DayNightPvP takes care of this automatically.
-  
-- **⚔️ Difficulty Adjustment**: Add an extra challenge by automatically adjusting game difficulty when day or night begins.
-  
-- **🌍 Multi-World Support**: Works seamlessly across different worlds, allowing specific settings for each one.
-  
-- **⚙️ Custom Configuration**: Personalize sounds and messages to notify players about PvP events.
-  
-- **🔌 Integrations**:
-  - PlaceholderAPI: Display PvP status on Scoreboard or TAB
-  - GriefPrevention: Configure protected areas during night PvP
-  - Vault: Money rewards system in combat
-  - WorldGuard: Define regions with permanent PvP
+## Features
 
-## 📌 Placeholders
+- **Automatic PvP** per world: `cycle` (day/night), `always` or `never`.
+- **Custom day length**: make day and night last any number of real seconds.
+- **Worlds without a clock**: the Nether and similar worlds can follow another world's phase.
+- **Profiles**: shared settings live in `profiles/<name>.yml`; each world has its own `worlds/<world>.yml` that only lists what differs.
+- **Notifications**: chat, title, sound, a countdown before the phase changes, and a boss bar with the time left.
+- **Automatic difficulty** for day and night.
+- **Protections**: new-player and respawn protection, spawn-radius and cuboid safe zones that work without WorldGuard.
+- **Damage rules** cover melee, projectiles, splash and lingering potions, tamed pets and TNT. Hits resolve to the real attacker.
+- **Keep inventory** when killed by a player, and **money loss** on death (Vault).
+- **Public API and events** for other plugins.
+- **Migration** from 1.x is automatic on first start.
 
-```
-%dnp_pvp_status_current_world% → PvP status in player's current world
-%dnp_pvp_status_world:<worldName>% → PvP status of the specified world
-```
+## Integrations (all optional)
 
-## 🛠️ Commands
+| Plugin | What it adds |
+|---|---|
+| PlaceholderAPI | Placeholders (below) |
+| GriefPrevention | Claims are protected from PvP at night (`grief-prevention.allow-pvp-in-claims: false`) |
+| Vault / VaultUnlocked | Money lost on death, paid to the killer |
+| WorldGuard | Flag `allow-pvp-on-day` enables PvP in a region during the day |
 
-```
-/dnp → Show all available commands
-/dnp reload → Reload the plugin
-/dnp addworld <worldName> → Add a world to configuration
-/dnp delworld <worldName> → Remove a world from configuration
-/dnp editworld <worldName> <setting> <value> → Edit specific world settings
-/dnp lang <language> → Change plugin language
-```
+If an integration is missing or fails to load, only that feature turns off and the log says why.
 
-## 🚩 WorldGuard Flags
+## Configuration
 
 ```
-allow-pvp-on-day → Allows PvP during day in specific regions
+plugins/DayNightPvP/
+  config.yml            language, update checker
+  profiles/default.yml  reusable settings (create more profiles as you like)
+  worlds/<world>.yml    one file per managed world; the file existing = world managed
+  lang/<code>.yml       messages (en-US, pt-BR, es-ES, ru-RU; add your own)
+  data/state.yml        internal; restores game rules when custom day length is turned off
 ```
 
-## 👮 Permissions
+A world file picks a profile and overrides only what it needs:
+
+```yaml
+profile: default
+pvp:
+  day-end: 13000
+notify:
+  boss-bar:
+    enabled: true
+```
+
+Resolution order for every setting: world file, then profile, then the built-in default. Invalid values fall back to the next level and log the file, path and valid range; the plugin never disables itself over a bad config. Messages use `&` color codes and `&#RRGGBB` hex colors. Sounds are registry keys such as `minecraft:entity.ghast.ambient` (see [docs/sounds.md](docs/sounds.md)).
+
+Order in which each hit is checked (the first rule that decides wins): attacker immune, victim immune, victim protected, attacker bypass, safe zone, WorldGuard day flag, world phase, GriefPrevention claim.
+
+## Commands
 
 ```
-dnp.admin → Access to /dnp command
-dnp.losemoney.<1-100> → Percentage of money lost on death
-dnp.bypass → Allows combat entry during day
-dnp.immune → Makes player immune to PvP
+/dnp                              Help (admins) or PvP status (everyone else)
+/dnp status [world]               Phase, PvP state and time left
+/dnp reload                       Reload config, profiles, worlds and language
+/dnp addworld <world> [profile]   Manage a world
+/dnp delworld <world>             Stop managing a world (its file moves to worlds/.removed/)
+/dnp editworld <world> [key] [value|default]
+                                  Show or change one setting of a world; "default" removes the override
+/dnp lang <code>                  Change the plugin language
 ```
 
-## 📊 Metrics
+## Permissions
+
+| Permission | Default | Effect |
+|---|---|---|
+| `dnp.admin` | op | Admin commands and update notices |
+| `dnp.status` | everyone | `/dnp status` |
+| `dnp.bypass` | nobody | Can hit players when the world rules would block it (never overrides immunity or protection) |
+| `dnp.immune` | nobody | Cannot hit or be hit |
+| `dnp.losemoney.<1-100>` | nobody | Percent of money lost on death; the highest one wins |
+
+## Placeholders (PlaceholderAPI, identifier `dnp`)
+
+```
+%dnp_pvp_status_current_world%    %dnp_pvp_status_world:<world>%
+%dnp_phase_current_world%         %dnp_phase_world:<world>%
+%dnp_time_left_current_world%     %dnp_time_left_world:<world>%
+```
+
+## WorldGuard flag
+
+```
+allow-pvp-on-day   Allows PvP during the day inside a region (both players must be inside)
+```
+
+## Developer API
+
+```java
+DayNightPvPApi api = Bukkit.getServicesManager().load(DayNightPvPApi.class);
+api.getPhase(world);            // DAY or NIGHT
+api.isPvpAllowed(world);        // world rules only
+api.getTimeUntilChange(world);  // Optional<Duration>, empty = clock stopped
+api.canDamage(attacker, victim);// full damage rules, no messages or side effects
+```
+
+`PvpPhaseChangeEvent` fires on every phase change. Only the `org.callv2.daynightpvp.api` package is public; everything else may change.
+
+## Building
+
+```
+./gradlew build     # needs JDK 25; the plugin jar is build/libs/DayNightPvP-<version>.jar
+```
+
+## Metrics
 
 [<img src="https://bstats.org/signatures/bukkit/daynightpvp.svg">](https://bstats.org/plugin/bukkit/DayNightPvP/19067/)
 
-## 🤝 Support
+## Support
 
-Need help or have a suggestion? Join our community on [Discord](https://discord.needkg.com)!
+Questions or suggestions? Join the [Discord](https://discord.needkg.com).
 
-## 📄 License
+## License
 
-This project is licensed under the [MIT License](LICENSE).
+[MIT](LICENSE)
