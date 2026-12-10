@@ -20,6 +20,7 @@ import org.callv2.daynightpvp.time.PhaseService;
 import org.callv2.daynightpvp.update.UpdateChecker;
 
 import java.io.File;
+import java.util.List;
 
 public final class DayNightPvP extends JavaPlugin {
 
@@ -59,6 +60,13 @@ public final class DayNightPvP extends JavaPlugin {
         getServer().getPluginManager().registerEvents(updates, this);
         updates.start();
         getLogger().info("DayNightPvP " + getDescription().getVersion() + " enabled: " + config.worlds().size() + " managed world(s)");
+    }
+
+    /** Recreates deleted default files; only /dnp reload needs it, startup already ran Bootstrap.prepare. */
+    public List<String> restoreDefaults() {
+        List<String> restored = Bootstrap.restoreMissing(this);
+        restored.forEach(f -> getLogger().warning("Recreated missing file: " + f));
+        return restored;
     }
 
     /** Re-reads config.yml, profiles/, worlds/ and the language file; invalid values warn and fall back. */

@@ -55,8 +55,14 @@ public final class DnpCommand implements CommandExecutor, TabCompleter {
                 case "help" -> help(sender);
                 case "status" -> status(sender, args);
                 case "reload" -> {
+                    List<String> restored = plugin.restoreDefaults();
                     plugin.reloadAll();
+                    if (!restored.isEmpty()) say(sender, "feedback-reload-restored", String.join(", ", restored));
                     say(sender, "feedback-reload-plugin");
+                    if (plugin.config().worlds().isEmpty()) {
+                        say(sender, "feedback-reload-no-worlds");
+                        plugin.getLogger().warning("No world is managed: add one with /dnp addworld <world>");
+                    }
                 }
                 case "addworld" -> addWorld(sender, args);
                 case "delworld" -> delWorld(sender, args);
