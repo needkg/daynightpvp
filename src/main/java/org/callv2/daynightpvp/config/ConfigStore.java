@@ -21,6 +21,7 @@ import java.util.regex.Pattern;
 public final class ConfigStore {
 
     public static final String DEFAULT_PROFILE = "default";
+    private static final Pattern RANK_NAME = Pattern.compile("[a-z0-9_-]+");
     private static final Pattern LANG_CODE = Pattern.compile("[A-Za-z0-9_-]{1,32}");
 
     public static boolean isLangCode(String s) {
@@ -30,7 +31,7 @@ public final class ConfigStore {
 
     /** @param brokenWorlds worlds whose file exists but could not be parsed (callers keep the last good settings). */
     public record Loaded(String language, boolean updateChecker, Map<String, WorldSettings> worlds,
-                         Set<String> brokenWorlds, List<String> warnings) {
+                         Set<String> brokenWorlds, List<String> warnings, Map<String, Rank> ranks) {
     }
 
     private ConfigStore() {
@@ -104,11 +105,51 @@ public final class ConfigStore {
                 if (old != null) worlds.put(name, old);
             }
         }
-        return new Loaded(language, updateChecker, worlds, broken, warnings);
+        return new Loaded(language, updateChecker, worlds, broken, warnings, loadRanks(dir, previous, warnings));
+    }
+
+    private static Map<String, Rank> loadRanks(File dir, Loaded previous, List<String> warnings) {
+        Map<String, Rank> ranks = new LinkedHashMap<>();
+        for (File f : yamlFiles(new File(dir, "ranks"))) {
+            String rel = "ranks/" + f.getName();
+            String name = stripExt(f.getName()).toLowerCase(Locale.ROOT);
+            if (!RANK_NAME.matcher(name).matches()) {
+                warnings.add(rel + ": rank names may only use letters, digits, '_' and '-' (ignored)");
+                continue;
+            }
+            if (ranks.containsKey(name)) {
+                warnings.add(rel + ": rank '" + name + "' is already defined by another file, ignoring this one");
+                continue;
+            }
+            YamlConfiguration y = read(f, warnings);
+            if (y != null) {
+                ranks.put(name, readRank(y, name, rel, warnings));
+            } else if (previous != null && previous.ranks().containsKey(name)) {
+                ranks.put(name, previous.ranks().get(name));
+            }
+        }
+        return ranks;
+    }
+
+    private static Rank readRank(YamlConfiguration y, String name, String rel, List<String> warnings) {
+        int priority = 0;
+        if (y.isInt("priority")) priority = y.getInt("priority");
+        else if (y.contains("priority")) warnings.add(rel + ": 'priority' must be a whole number (using 0)");
+        Map<String, Object> layer = new HashMap<>();
+        readLayer(y, rel, warnings, Set.of("priority")).forEach((key, value) -> {
+            if (Settings.PER_PLAYER.contains(key)) layer.put(key, value);
+            else warnings.add(rel + ": '" + key + "' cannot be set in a rank (ignored)");
+        });
+        return new Rank(name, priority, Map.copyOf(layer));
     }
 
     /** Validated values of the known keys present in the file; invalid or unknown keys produce a warning. */
     static Map<String, Object> readLayer(YamlConfiguration y, String where, List<String> warnings) {
+        return readLayer(y, where, warnings, Set.of());
+    }
+
+    /** @param extraTopLevel file keys that are not settings but must not be reported as unknown. */
+    private static Map<String, Object> readLayer(YamlConfiguration y, String where, List<String> warnings, Set<String> extraTopLevel) {
         Map<String, Object> layer = new HashMap<>();
         for (Setting s : Settings.ALL) {
             if (!y.contains(s.key())) continue;
@@ -119,7 +160,8 @@ public final class ConfigStore {
             }
         }
         for (String path : y.getKeys(true)) {
-            if (path.equals("profile") || path.equals("world") || path.equals("events") || path.startsWith("events.")) continue;
+            if (path.equals("profile") || path.equals("world") || path.equals("events") || path.startsWith("events.")
+                    || extraTopLevel.contains(path)) continue;
             if (Settings.get(path) != null || Settings.isSection(path)) continue;
             if (isInsideSetting(path)) continue;
             warnings.add(where + ": unknown setting '" + path + "' (ignored)");

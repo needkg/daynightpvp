@@ -60,6 +60,19 @@ public final class WorldSettings {
         return ((Number) get(key)).intValue();
     }
 
+    /** The rank's value when it sets the key, otherwise the world's; rank may be null. */
+    public int integer(String key, Rank rank) {
+        return ((Number) get(key, rank)).intValue();
+    }
+
+    public boolean bool(String key, Rank rank) {
+        return (Boolean) get(key, rank);
+    }
+
+    private Object get(String key, Rank rank) {
+        return rank != null && rank.layer().containsKey(key) ? rank.layer().get(key) : get(key);
+    }
+
     public double dbl(String key) {
         return ((Number) get(key)).doubleValue();
     }

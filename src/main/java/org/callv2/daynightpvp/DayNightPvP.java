@@ -1,6 +1,7 @@
 package org.callv2.daynightpvp;
 
 import org.bukkit.World;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.callv2.daynightpvp.api.ApiImpl;
@@ -8,6 +9,7 @@ import org.callv2.daynightpvp.api.DayNightPvPApi;
 import org.callv2.daynightpvp.config.Bootstrap;
 import org.callv2.daynightpvp.config.ConfigStore;
 import org.callv2.daynightpvp.command.DnpCommand;
+import org.callv2.daynightpvp.config.Rank;
 import org.callv2.daynightpvp.config.WorldSettings;
 import org.callv2.daynightpvp.integration.Integrations;
 import org.callv2.daynightpvp.lang.Lang;
@@ -76,7 +78,6 @@ public final class DayNightPvP extends JavaPlugin {
         config.warnings().forEach(w -> getLogger().warning(w));
         lang = Lang.load(new File(dir, "lang"), config.language(), code -> getResource("lang/" + code + ".yml"));
         phases.reload(config.worlds());
-        protection.reload();
         notifier.applyAllDifficulties();
     }
 
@@ -103,6 +104,12 @@ public final class DayNightPvP extends JavaPlugin {
     /** Settings of a managed world, or null when the world is not managed. */
     public WorldSettings settings(World world) {
         return config.worlds().get(world.getName());
+    }
+
+    /** The player's winning rank, or null when they hold none or ranks are off in this world. */
+    public Rank rank(Player p, WorldSettings s) {
+        if (config.ranks().isEmpty() || !s.bool("ranks.enabled")) return null;
+        return Rank.pick(p::hasPermission, config.ranks());
     }
 
     public ConfigStore.Loaded config() {

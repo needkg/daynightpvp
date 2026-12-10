@@ -29,14 +29,14 @@ class ProfileTemplateTest {
 
     @Test
     void topLevelSectionsFollowTheDocumentedOrder() {
-        assertEquals(List.of("time", "pvp", "protection", "difficulty", "notify", "death-penalty"),
+        assertEquals(List.of("time", "pvp", "protection", "difficulty", "notify", "death-penalty", "ranks"),
                 new ArrayList<>(parse(RENDERED).getKeys(false)));
     }
 
     @Test
     void sectionsAreSeparatedByBlankLinesAndTitled() {
         List<String> lines = List.of(RENDERED.split("\n", -1));
-        for (String section : List.of("pvp", "protection", "difficulty", "notify", "death-penalty")) {
+        for (String section : List.of("pvp", "protection", "difficulty", "notify", "death-penalty", "ranks")) {
             int at = lines.indexOf(section + ":");
             assertTrue(at > 1, section + " is present");
             int top = at;

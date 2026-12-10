@@ -1,7 +1,6 @@
 package org.callv2.daynightpvp.pvp;
 
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -16,17 +15,14 @@ import org.bukkit.scheduler.BukkitTask;
 import org.callv2.daynightpvp.DayNightPvP;
 import org.callv2.daynightpvp.config.WorldSettings;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
-import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * Newbie and respawn protection, plus the built-in safe zones.
+ * Newbie and respawn protection.
  * Newbie time is kept in the player's data so it survives relogs; respawn time is in memory. Both only run down while online.
  */
 public final class Protection implements Listener {
@@ -37,7 +33,6 @@ public final class Protection implements Listener {
     // online players' remaining newbie seconds; the player data is only rewritten on quit, stop and every minute
     private final Map<UUID, Integer> newbie = new HashMap<>();
     private long ticks;
-    private Map<String, List<SafeZones.Box>> areas = Map.of();
     private BukkitTask task;
 
     public Protection(DayNightPvP plugin) {
@@ -59,21 +54,6 @@ public final class Protection implements Listener {
         newbie.clear();
     }
 
-    /** Parses every world's safe cuboids; a malformed one is skipped with a warning. */
-    public void reload() {
-        Map<String, List<SafeZones.Box>> parsed = new HashMap<>();
-        plugin.config().worlds().forEach((name, s) -> {
-            List<SafeZones.Box> boxes = new ArrayList<>();
-            for (String text : s.strings("protection.safe-zone.areas")) {
-                Optional<SafeZones.Box> box = SafeZones.parse(text);
-                if (box.isPresent()) boxes.add(box.get());
-                else plugin.getLogger().warning("World '" + name + "': ignoring safe area \"" + text + "\" (expected x1,y1,z1,x2,y2,z2)");
-            }
-            parsed.put(name, boxes);
-        });
-        areas = parsed;
-    }
-
     public boolean isProtected(Player p) {
         return respawn.containsKey(p.getUniqueId()) || newbie.containsKey(p.getUniqueId());
     }
@@ -88,21 +68,6 @@ public final class Protection implements Listener {
         if (had) p.sendMessage(plugin.lang().get("protection.ended"));
     }
 
-    public boolean inSafeZone(Location loc) {
-        World world = loc.getWorld();
-        WorldSettings s = world == null ? null : plugin.settings(world);
-        if (s == null) return false;
-        int radius = s.integer("protection.safe-zone.spawn-radius");
-        if (radius > 0) {
-            Location spawn = world.getSpawnLocation();
-            if (SafeZones.inRadius(spawn.getBlockX(), spawn.getBlockZ(), radius, loc.getBlockX(), loc.getBlockZ())) return true;
-        }
-        for (SafeZones.Box b : areas.getOrDefault(world.getName(), List.of())) {
-            if (b.contains(loc.getBlockX(), loc.getBlockY(), loc.getBlockZ())) return true;
-        }
-        return false;
-    }
-
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
@@ -110,7 +75,7 @@ public final class Protection implements Listener {
             load(p);
             return;
         }
-        int seconds = seconds(p.getWorld(), "protection.newbie-seconds");
+        int seconds = seconds(p.getWorld(), "protection.newbie-seconds", null);
         if (seconds <= 0) return;
         newbie.put(p.getUniqueId(), seconds);
         save(p);
@@ -119,8 +84,7 @@ public final class Protection implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onRespawn(PlayerRespawnEvent e) {
-        World world = e.getRespawnLocation().getWorld();
-        int seconds = world == null ? 0 : seconds(world, "protection.respawn-seconds");
+        int seconds = seconds(e.getRespawnLocation().getWorld(), "protection.respawn-seconds", e.getPlayer());
         if (seconds <= 0) return;
         respawn.put(e.getPlayer().getUniqueId(), seconds);
         e.getPlayer().sendMessage(plugin.lang().get("protection.started", seconds));
@@ -169,8 +133,9 @@ public final class Protection implements Listener {
         if (v != null) p.getPersistentDataContainer().set(newbieKey, PersistentDataType.INTEGER, v);
     }
 
-    private int seconds(World world, String key) {
-        WorldSettings s = plugin.settings(world);
-        return s == null ? 0 : s.integer(key);
+    /** The world's value of key, or the player's rank value when a player is given. */
+    private int seconds(World world, String key, Player rankOf) {
+        WorldSettings s = world == null ? null : plugin.settings(world);
+        return s == null ? 0 : s.integer(key, rankOf == null ? null : plugin.rank(rankOf, s));
     }
 }

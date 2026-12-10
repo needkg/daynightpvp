@@ -26,16 +26,15 @@ public final class PvpGate {
         boolean victimProtected = protection.isProtected(victim);
         boolean bypass = attacker.hasPermission("dnp.bypass");
         if (attackerImmune || victimImmune || victimProtected || bypass) {
-            // decided by the first four rules: skip the zone, WorldGuard and GriefPrevention lookups
+            // decided by the first four rules: skip the WorldGuard and GriefPrevention lookups
             return PvpRules.decide(new PvpRules.Facts(attackerImmune, victimImmune, victimProtected, bypass,
-                    false, false, true, false));
+                    false, true, false));
         }
         Location at = attacker.getLocation(), vt = victim.getLocation();
         boolean day = plugin.phases().phase(world) == PvpPhase.DAY;
         boolean worldAllows = plugin.phases().pvpAllowed(world);
         var hooks = plugin.integrations();
         return PvpRules.decide(new PvpRules.Facts(false, false, false, false,
-                protection.inSafeZone(at) || protection.inSafeZone(vt),
                 day && hooks.dayFlagAllows(at) && hooks.dayFlagAllows(vt),
                 worldAllows,
                 worldAllows && !s.bool("protection.allow-pvp-in-claims") && (hooks.inClaim(at) || hooks.inClaim(vt))));

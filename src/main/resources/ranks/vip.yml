@@ -1,0 +1,12 @@
+# Example rank. Give the permission dnp.rank.vip to a group to apply it.
+# The rank with the highest priority wins as a whole; keys left out fall back to the world.
+priority: 10
+pvp:
+  keep:
+    hotbar: 100     # percent of hotbar stacks kept on death by a player
+    inventory: 50
+    armor: 100
+    offhand: 100
+    split-stacks: true   # keep the percent of the items inside each stack, not whole stacks
+protection:
+  respawn-seconds: 30

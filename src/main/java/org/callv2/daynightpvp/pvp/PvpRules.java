@@ -8,7 +8,6 @@ public final class PvpRules {
         BLOCK_SELF_IMMUNE("pvp-blocked.self-immune"),
         BLOCK_VICTIM_IMMUNE("pvp-blocked.target-immune"),
         BLOCK_VICTIM_PROTECTED("pvp-blocked.target-protected"),
-        BLOCK_SAFE_ZONE("pvp-blocked.safe-zone"),
         BLOCK_WORLD("pvp-blocked.daytime"),
         BLOCK_CLAIM("pvp-blocked.claim");
 
@@ -34,7 +33,7 @@ public final class PvpRules {
      * @param claimBlocks   a GriefPrevention claim protects one of them (already gated by the config)
      */
     public record Facts(boolean attackerImmune, boolean victimImmune, boolean victimProtected, boolean attackerBypass,
-                        boolean safeZone, boolean dayFlagAllows, boolean worldAllows, boolean claimBlocks) {
+                        boolean dayFlagAllows, boolean worldAllows, boolean claimBlocks) {
     }
 
     private PvpRules() {
@@ -45,7 +44,6 @@ public final class PvpRules {
         if (f.victimImmune()) return Result.BLOCK_VICTIM_IMMUNE;
         if (f.victimProtected()) return Result.BLOCK_VICTIM_PROTECTED;
         if (f.attackerBypass()) return Result.ALLOW_BYPASS;
-        if (f.safeZone()) return Result.BLOCK_SAFE_ZONE;
         if (f.dayFlagAllows()) return Result.ALLOW_FLAG;
         if (!f.worldAllows()) return Result.BLOCK_WORLD;
         if (f.claimBlocks()) return Result.BLOCK_CLAIM;

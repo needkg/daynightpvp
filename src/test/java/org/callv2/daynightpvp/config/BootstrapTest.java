@@ -36,7 +36,7 @@ class BootstrapTest {
     void emptyDirIsFreshAndEverythingIsMissing() {
         assertTrue(Bootstrap.isFresh(data()));
         assertEquals(List.of("config.yml", "profiles/default.yml", "worlds/world.yml",
-                "lang/en-US.yml", "lang/pt-BR.yml"), Bootstrap.missing(data(), true));
+                "ranks/vip.yml", "lang/en-US.yml", "lang/pt-BR.yml"), Bootstrap.missing(data(), true));
     }
 
     @Test
@@ -56,6 +56,7 @@ class BootstrapTest {
         touch("config.yml");
         touch("lang/pt-BR.yml");
         touch("profiles/default.yml");
+        touch("ranks/vip.yml");
         assertEquals(List.of("lang/en-US.yml"), Bootstrap.missing(data(), false));
     }
 
@@ -63,6 +64,14 @@ class BootstrapTest {
     void worldIsOnlyListedWhenSeeding() {
         assertFalse(Bootstrap.missing(data(), false).contains("worlds/world.yml"));
         assertTrue(Bootstrap.missing(data(), true).contains("worlds/world.yml"));
+    }
+
+    @Test
+    void exampleRankIsListedOnlyWhileTheRanksFolderIsMissing() throws IOException {
+        assertTrue(Bootstrap.missing(data(), false).contains("ranks/vip.yml"));
+        Files.createDirectories(dir.resolve("ranks"));
+        assertFalse(Bootstrap.missing(data(), false).contains("ranks/vip.yml"));
+        assertFalse(Bootstrap.missing(data(), true).contains("ranks/vip.yml"));
     }
 
     @Test

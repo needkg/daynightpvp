@@ -18,7 +18,8 @@ public final class ProfileTemplate {
             "protection", "PROTECTION: who cannot be hit, and where",
             "difficulty", "DIFFICULTY: changes with day and night",
             "notify", "NOTIFICATIONS: what players see when day or night starts",
-            "death-penalty", "DEATH PENALTY: money lost when killed by a player");
+            "death-penalty", "DEATH PENALTY: money lost when killed by a player",
+            "ranks", "RANKS: perks from ranks/<name>.yml, given by the permission dnp.rank.<name>");
 
     public static String render() {
         YamlConfiguration y = new YamlConfiguration();

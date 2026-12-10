@@ -47,7 +47,7 @@ class LangTest {
     void everyBundledLanguageIsValidAndOnlyUsesKeysKnownToEnglish() throws IOException {
         Set<String> en = keys("en-US");
         assertEquals(en, keys("pt-BR"), "pt-BR must have exactly the keys of en-US");
-        assertTrue(en.contains("pvp-blocked.safe-zone"));
+        assertTrue(en.contains("pvp-blocked.daytime"));
         assertTrue(en.contains("placeholders.pvp.disabled"));
     }
 
@@ -56,7 +56,7 @@ class LangTest {
         Files.writeString(dir.resolve("xx-XX.yml"), "phase:\n  day:\n    title: \"&bCUSTOM {0}\"\n");
         Lang lang = Lang.load(dir.toFile(), "xx-XX", LangTest::bundled);
         assertEquals("§bCUSTOM 7", lang.get("phase.day.title", 7));
-        assertEquals("§8[§c§l!§8] §7Combat is §cnot allowed §7in this safe zone", lang.get("pvp-blocked.safe-zone"));
+        assertEquals("§8[§c§l!§8] §7Combat is §cnot allowed §7during daytime", lang.get("pvp-blocked.daytime"));
         assertEquals("no-such-key", lang.get("no-such-key"));
     }
 

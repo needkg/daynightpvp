@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class KeyUsageTest {
 
     /** Setting keys and lang keys share root names (protection), so a literal is fine if either file knows it. */
-    private static final Pattern KEY_LITERAL = Pattern.compile("\"((?:time|pvp|protection|difficulty|notify|death-penalty"
+    private static final Pattern KEY_LITERAL = Pattern.compile("\"((?:time|pvp|protection|difficulty|notify|death-penalty|ranks"
             + "|phase|pvp-blocked|death|status|placeholders|update|commands)(?:\\.[a-z0-9-]+)+)\"");
     private static final Pattern REMOVED_LITERAL = Pattern.compile("\"(?:clock|economy|grief-prevention|rewards)\\.");
     private static final Pattern PERMISSION_LITERAL = Pattern.compile("\"(dnp\\.[a-z]+)\"");

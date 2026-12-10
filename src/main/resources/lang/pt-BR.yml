@@ -27,7 +27,6 @@ phase:
 # Told to the player whose hit was cancelled.
 pvp-blocked:
   daytime: "&8[&c&l!&8] &7Combate &cnão é permitido &7durante o dia"
-  safe-zone: "&8[&c&l!&8] &7Combate &cnao e permitido &7nesta zona segura"
   claim: "&8[&c&l!&8] &7Combate &cnao e permitido &7em terreno protegido"
   target-immune: "&8[&c&l!&8] &7Este jogador está &cimune &7ao combate"
   self-immune: "&8[&c&l!&8] &7Você está &cimune &7ao combate"
