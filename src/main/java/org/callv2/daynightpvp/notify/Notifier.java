@@ -82,9 +82,9 @@ public final class Notifier implements Listener {
         Sound sound = s.bool("notify.sound.enabled") ? sound(s, p) : null;
         float volume = (float) s.dbl("notify.sound." + p + ".volume");
         for (Player pl : world.getPlayers()) {
-            if (chat) pl.sendMessage(plugin.lang().get("notify-" + p + "-chat"));
+            if (chat) pl.sendMessage(plugin.lang().get("phase." + p + ".chat"));
             if (title) {
-                pl.sendTitle(plugin.lang().get("notify-" + p + "-title"), plugin.lang().get("notify-" + p + "-subtitle"),
+                pl.sendTitle(plugin.lang().get("phase." + p + ".title"), plugin.lang().get("phase." + p + ".subtitle"),
                         s.integer("notify.title.fade-in"), s.integer("notify.title.stay"), s.integer("notify.title.fade-out"));
             }
             if (sound != null) pl.playSound(pl.getLocation(), sound, volume, 1f);
@@ -92,11 +92,11 @@ public final class Notifier implements Listener {
     }
 
     private Sound sound(WorldSettings s, String p) {
-        String key = s.string("notify.sound." + p + ".sound");
+        String key = s.string("notify.sound." + p + ".name");
         NamespacedKey nk = NamespacedKey.fromString(key);
         Sound found = nk == null ? null : Bukkit.getRegistry(Sound.class).get(nk);
         if (found == null && warnedSounds.add(key)) {
-            plugin.getLogger().warning("World '" + s.world() + "': unknown sound '" + key + "' in notify.sound." + p + ".sound; no sound will play.");
+            plugin.getLogger().warning("World '" + s.world() + "': unknown sound '" + key + "' in notify.sound." + p + ".name; no sound will play.");
         }
         return found;
     }
@@ -129,18 +129,18 @@ public final class Notifier implements Listener {
         OptionalInt due = NotifyMath.countdownDue(left, s.ints("notify.countdown.seconds"), announced.getOrDefault(world.getName(), Integer.MAX_VALUE));
         if (due.isEmpty()) return;
         announced.put(world.getName(), due.getAsInt());
-        String msg = plugin.lang().get(phase == PvpPhase.DAY ? "notify-countdown-night" : "notify-countdown-day", due.getAsInt());
+        String msg = plugin.lang().get(phase == PvpPhase.DAY ? "phase.countdown.night" : "phase.countdown.day", due.getAsInt());
         world.getPlayers().forEach(pl -> pl.sendMessage(msg));
     }
 
     private void updateBar(World world, WorldSettings s, PvpPhase phase, Duration left) {
         boolean day = phase == PvpPhase.DAY;
         BossBar bar = bars.computeIfAbsent(world.getName(), n -> Bukkit.createBossBar("", BarColor.WHITE, BarStyle.SOLID));
-        BarColor color = BarColor.valueOf(s.string(day ? "notify.boss-bar.color-day" : "notify.boss-bar.color-night"));
+        BarColor color = BarColor.valueOf(s.string(day ? "notify.boss-bar.color.day" : "notify.boss-bar.color.night"));
         BarStyle style = BarStyle.valueOf(s.string("notify.boss-bar.style"));
         if (bar.getColor() != color) bar.setColor(color);
         if (bar.getStyle() != style) bar.setStyle(style);
-        String title = plugin.lang().get(day ? "feedback-boss-bar-sunset" : "feedback-boss-bar-sunrise", NotifyMath.clock(left));
+        String title = plugin.lang().get(day ? "phase.boss-bar.until-night" : "phase.boss-bar.until-day", NotifyMath.clock(left));
         if (!title.equals(bar.getTitle())) bar.setTitle(title);
         OptionalDouble progress = plugin.phases().progress(world);
         bar.setProgress(Math.max(0, Math.min(1, progress.orElse(0))));

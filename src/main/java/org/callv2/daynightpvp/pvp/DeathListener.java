@@ -31,15 +31,15 @@ public final class DeathListener implements Listener {
         WorldSettings s = plugin.settings(victim.getWorld());
         if (killer == null || killer.equals(victim) || s == null) return;
 
-        if (s.bool("pvp.keep-inventory-when-killed-by-player")) {
+        if (s.bool("pvp.keep-inventory-on-death")) {
             e.setKeepInventory(true);
             e.getDrops().clear();
         }
-        if (s.bool("economy.lose-money-on-death.enabled")) loseMoney(victim, killer, s);
+        if (s.bool("death-penalty.enabled")) loseMoney(victim, killer, s);
     }
 
     private void loseMoney(Player victim, Player killer, WorldSettings s) {
-        if (s.bool("economy.lose-money-on-death.only-at-night")
+        if (s.bool("death-penalty.only-at-night")
                 && plugin.phases().phase(victim.getWorld()) != PvpPhase.NIGHT) return;
         Bank bank = plugin.integrations().bank();
         if (bank == null) return;
@@ -48,13 +48,13 @@ public final class DeathListener implements Listener {
             if (p.getValue()) granted.add(p.getPermission().toLowerCase(Locale.ROOT));
         }
         double amount = LossMath.amount(bank.balance(victim), LossMath.percent(granted),
-                s.dbl("economy.lose-money-on-death.max-amount"));
+                s.dbl("death-penalty.max-amount"));
         if (amount <= 0 || !bank.withdraw(victim, amount)) return;
         String shown = String.format(Locale.ROOT, "%.2f", amount);
-        victim.sendMessage(plugin.lang().get("feedback-lose-money", killer.getName(), shown));
-        if (s.bool("economy.lose-money-on-death.killer-reward-money")) {
+        victim.sendMessage(plugin.lang().get("death.lose-money", killer.getName(), shown));
+        if (s.bool("death-penalty.killer-gets-money")) {
             bank.deposit(killer, amount);
-            killer.sendMessage(plugin.lang().get("feedback-win-money", victim.getName(), shown));
+            killer.sendMessage(plugin.lang().get("death.win-money", victim.getName(), shown));
         }
     }
 }

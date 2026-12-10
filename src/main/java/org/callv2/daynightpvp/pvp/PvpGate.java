@@ -38,6 +38,6 @@ public final class PvpGate {
                 protection.inSafeZone(at) || protection.inSafeZone(vt),
                 day && hooks.dayFlagAllows(at) && hooks.dayFlagAllows(vt),
                 worldAllows,
-                worldAllows && !s.bool("grief-prevention.allow-pvp-in-claims") && (hooks.inClaim(at) || hooks.inClaim(vt))));
+                worldAllows && !s.bool("protection.allow-pvp-in-claims") && (hooks.inClaim(at) || hooks.inClaim(vt))));
     }
 }

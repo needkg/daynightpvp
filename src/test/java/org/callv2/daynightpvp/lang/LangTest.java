@@ -33,7 +33,7 @@ class LangTest {
         } catch (org.bukkit.configuration.InvalidConfigurationException e) {
             throw new AssertionError(code + " is not valid YAML", e);
         }
-        return y.getKeys(false);
+        return y.getKeys(true).stream().filter(k -> !y.isConfigurationSection(k)).collect(java.util.stream.Collectors.toSet());
     }
 
     @Test
@@ -44,42 +44,53 @@ class LangTest {
     }
 
     @Test
-    void legacyCodesAreConvertedBack() {
-        assertEquals("&8[&a&l!&8] &7ok", Colors.fromLegacy("§8[§a§l!§8] §7ok"));
-        assertEquals("&#ff00ab text", Colors.fromLegacy("§x§f§f§0§0§a§b text"));
-    }
-
-    @Test
     void everyBundledLanguageIsValidAndOnlyUsesKeysKnownToEnglish() throws IOException {
         Set<String> en = keys("en-US");
-        for (String code : List.of("pt-BR", "es-ES", "ru-RU")) {
-            Set<String> k = keys(code);
-            assertTrue(en.containsAll(k), code + " has unknown keys: " + k.stream().filter(x -> !en.contains(x)).toList());
-        }
-        assertTrue(en.contains("lang-version"));
-        assertTrue(en.contains("notify-safe-zone"));
-        assertTrue(en.contains("placeholder-pvp-disabled"));
+        assertEquals(en, keys("pt-BR"), "pt-BR must have exactly the keys of en-US");
+        assertTrue(en.contains("pvp-blocked.safe-zone"));
+        assertTrue(en.contains("placeholders.pvp.disabled"));
     }
 
     @Test
     void missingKeysFallBackToEnglishThenToTheKey() throws IOException {
-        Files.writeString(dir.resolve("xx-XX.yml"), "notify-day-title: \"&bCUSTOM {0}\"\n");
+        Files.writeString(dir.resolve("xx-XX.yml"), "phase:\n  day:\n    title: \"&bCUSTOM {0}\"\n");
         Lang lang = Lang.load(dir.toFile(), "xx-XX", LangTest::bundled);
-        assertEquals("§bCUSTOM 7", lang.get("notify-day-title", 7));
-        assertEquals("§8[§c§l!§8] §7Combat is §cnot allowed §7in this safe zone", lang.get("notify-safe-zone"));
+        assertEquals("§bCUSTOM 7", lang.get("phase.day.title", 7));
+        assertEquals("§8[§c§l!§8] §7Combat is §cnot allowed §7in this safe zone", lang.get("pvp-blocked.safe-zone"));
         assertEquals("no-such-key", lang.get("no-such-key"));
     }
 
     @Test
     void argumentsAreInsertedAsGivenNotColorized() throws IOException {
-        Files.writeString(dir.resolve("xx-XX.yml"), "notify-day-title: \"&bHi {0}\"\n");
+        Files.writeString(dir.resolve("xx-XX.yml"), "phase:\n  day:\n    title: \"&bHi {0}\"\n");
         Lang lang = Lang.load(dir.toFile(), "xx-XX", LangTest::bundled);
-        assertEquals("§bHi &cBob", lang.get("notify-day-title", "&cBob"));
+        assertEquals("§bHi &cBob", lang.get("phase.day.title", "&cBob"));
     }
 
     @Test
     void unknownLanguageUsesEnglish() {
         Lang lang = Lang.load(new File(dir.toFile(), "none"), "zz-ZZ", LangTest::bundled);
-        assertEquals("§a§lDAYBREAK", lang.get("notify-day-title"));
+        assertEquals("§a§lDAYBREAK", lang.get("phase.day.title"));
+    }
+
+    @Test
+    void oldFlatKeysFallBackToEnglish() throws IOException {
+        Files.writeString(dir.resolve("xx-XX.yml"), "notify-day-title: \"x\"\n");
+        Lang lang = Lang.load(dir.toFile(), "xx-XX", LangTest::bundled);
+        assertEquals("§a§lDAYBREAK", lang.get("phase.day.title"));
+    }
+
+    @Test
+    void sectionReplacedByScalarFallsBackToEnglish() throws IOException {
+        Files.writeString(dir.resolve("xx-XX.yml"), "phase: \"oops\"\n");
+        Lang lang = Lang.load(dir.toFile(), "xx-XX", LangTest::bundled);
+        assertEquals("§a§lDAYBREAK", lang.get("phase.day.title"));
+    }
+
+    @Test
+    void brokenYamlFallsBackToEnglish() throws IOException {
+        Files.writeString(dir.resolve("xx-XX.yml"), "phase:\n  day:\n bad: [\n");
+        Lang lang = Lang.load(dir.toFile(), "xx-XX", LangTest::bundled);
+        assertEquals("§a§lDAYBREAK", lang.get("phase.day.title"));
     }
 }

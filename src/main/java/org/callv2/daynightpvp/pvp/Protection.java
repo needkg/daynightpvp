@@ -64,7 +64,7 @@ public final class Protection implements Listener {
         Map<String, List<SafeZones.Box>> parsed = new HashMap<>();
         plugin.config().worlds().forEach((name, s) -> {
             List<SafeZones.Box> boxes = new ArrayList<>();
-            for (String text : s.strings("pvp.safe-zone.areas")) {
+            for (String text : s.strings("protection.safe-zone.areas")) {
                 Optional<SafeZones.Box> box = SafeZones.parse(text);
                 if (box.isPresent()) boxes.add(box.get());
                 else plugin.getLogger().warning("World '" + name + "': ignoring safe area \"" + text + "\" (expected x1,y1,z1,x2,y2,z2)");
@@ -85,14 +85,14 @@ public final class Protection implements Listener {
             p.getPersistentDataContainer().remove(newbieKey);
             had = true;
         }
-        if (had) p.sendMessage(plugin.lang().get("notify-protection-ended"));
+        if (had) p.sendMessage(plugin.lang().get("protection.ended"));
     }
 
     public boolean inSafeZone(Location loc) {
         World world = loc.getWorld();
         WorldSettings s = world == null ? null : plugin.settings(world);
         if (s == null) return false;
-        int radius = s.integer("pvp.safe-zone.spawn-radius");
+        int radius = s.integer("protection.safe-zone.spawn-radius");
         if (radius > 0) {
             Location spawn = world.getSpawnLocation();
             if (SafeZones.inRadius(spawn.getBlockX(), spawn.getBlockZ(), radius, loc.getBlockX(), loc.getBlockZ())) return true;
@@ -110,20 +110,20 @@ public final class Protection implements Listener {
             load(p);
             return;
         }
-        int seconds = seconds(p.getWorld(), "pvp.newbie-protection-seconds");
+        int seconds = seconds(p.getWorld(), "protection.newbie-seconds");
         if (seconds <= 0) return;
         newbie.put(p.getUniqueId(), seconds);
         save(p);
-        p.sendMessage(plugin.lang().get("notify-protection-started", seconds));
+        p.sendMessage(plugin.lang().get("protection.started", seconds));
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onRespawn(PlayerRespawnEvent e) {
         World world = e.getRespawnLocation().getWorld();
-        int seconds = world == null ? 0 : seconds(world, "pvp.respawn-protection-seconds");
+        int seconds = world == null ? 0 : seconds(world, "protection.respawn-seconds");
         if (seconds <= 0) return;
         respawn.put(e.getPlayer().getUniqueId(), seconds);
-        e.getPlayer().sendMessage(plugin.lang().get("notify-protection-started", seconds));
+        e.getPlayer().sendMessage(plugin.lang().get("protection.started", seconds));
     }
 
     @EventHandler
@@ -152,7 +152,7 @@ public final class Protection implements Listener {
             } else if (en.getValue() <= 1) {
                 it.remove();
                 if (onEnd != null) onEnd.accept(p);
-                p.sendMessage(plugin.lang().get("notify-protection-ended"));
+                p.sendMessage(plugin.lang().get("protection.ended"));
             } else {
                 en.setValue(en.getValue() - 1);
             }

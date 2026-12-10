@@ -30,14 +30,14 @@ DayNightPvP turns PvP on and off by itself as the in-game clock moves between da
 - **Damage rules** cover melee, projectiles, splash and lingering potions, tamed pets and TNT. Hits resolve to the real attacker.
 - **Keep inventory** when killed by a player, and **money loss** on death (Vault).
 - **Public API and events** for other plugins.
-- **Migration** from 1.x is automatic on first start.
+- **From 1.x**: the old `config.yml` and `lang/` are moved to `backup-1.x/` on first start and 2.0 creates its own files. The layout changed, so copy your settings over by hand (the key table is in [CHANGELOG.md](CHANGELOG.md)).
 
 ## Integrations (all optional)
 
 | Plugin | What it adds |
 |---|---|
 | PlaceholderAPI | Placeholders (below) |
-| GriefPrevention | Claims are protected from PvP at night (`grief-prevention.allow-pvp-in-claims: false`) |
+| GriefPrevention | Claims are protected from PvP at night (`protection.allow-pvp-in-claims: false`) |
 | Vault / VaultUnlocked | Money lost on death, paid to the killer |
 | WorldGuard | Flag `allow-pvp-on-day` enables PvP in a region during the day |
 
@@ -50,7 +50,7 @@ plugins/DayNightPvP/
   config.yml            language, update checker
   profiles/default.yml  reusable settings (create more profiles as you like)
   worlds/<world>.yml    one file per managed world; the file existing = world managed
-  lang/<code>.yml       messages (en-US, pt-BR, es-ES, ru-RU; add your own)
+  lang/<code>.yml       messages (en-US, pt-BR; add your own)
   data/state.yml        internal; restores game rules when custom day length is turned off
 ```
 
@@ -58,8 +58,8 @@ A world file picks a profile and overrides only what it needs:
 
 ```yaml
 profile: default
-pvp:
-  day-end: 13000
+time:
+  night-starts-at: 13000
 notify:
   boss-bar:
     enabled: true
@@ -88,7 +88,7 @@ Order in which each hit is checked (the first rule that decides wins): attacker 
 |---|---|---|
 | `dnp.admin` | op | Admin commands and update notices |
 | `dnp.status` | everyone | `/dnp status` |
-| `dnp.bypass` | nobody | Can hit players when the world rules would block it (never overrides immunity or protection) |
+| `dnp.bypass` | nobody | Can hit any player who is not immune or protected, ignoring the day rule, safe zones, claims and the WorldGuard flag |
 | `dnp.immune` | nobody | Cannot hit or be hit |
 | `dnp.losemoney.<1-100>` | nobody | Percent of money lost on death; the highest one wins |
 

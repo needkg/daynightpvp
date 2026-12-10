@@ -26,7 +26,7 @@ class ConfigStoreTest {
 
     @Test
     void settingChecksTypesAndRanges() {
-        Setting dayEnd = Settings.get("pvp.day-end");
+        Setting dayEnd = Settings.get("time.night-starts-at");
         assertEquals(500L, dayEnd.check("500"));
         assertThrows(IllegalArgumentException.class, () -> dayEnd.check(24000));
         assertThrows(IllegalArgumentException.class, () -> dayEnd.check(12.5));
@@ -39,12 +39,12 @@ class ConfigStoreTest {
 
     @Test
     void worldOverridesProfileWhichOverridesDefault() throws IOException {
-        write("profiles/default.yml", "pvp:\n  day-end: 6000\nnotify:\n  title: { stay: 40 }\n");
-        write("worlds/world.yml", "profile: default\npvp:\n  day-end: 9000\n");
+        write("profiles/default.yml", "time:\n  night-starts-at: 6000\nnotify:\n  title: { stay: 40 }\n");
+        write("worlds/world.yml", "profile: default\ntime:\n  night-starts-at: 9000\n");
         ConfigStore.Loaded l = ConfigStore.load(dir.toFile());
         WorldSettings w = l.worlds().get("world");
-        assertEquals(9000, w.integer("pvp.day-end"));
-        assertEquals(WorldSettings.Source.WORLD, w.source("pvp.day-end"));
+        assertEquals(9000, w.integer("time.night-starts-at"));
+        assertEquals(WorldSettings.Source.WORLD, w.source("time.night-starts-at"));
         assertEquals(40, w.integer("notify.title.stay"));
         assertEquals(WorldSettings.Source.PROFILE, w.source("notify.title.stay"));
         assertEquals(20, w.integer("notify.title.fade-in"));
@@ -54,15 +54,26 @@ class ConfigStoreTest {
 
     @Test
     void invalidValueFallsBackToNextLevelAndWarns() throws IOException {
-        write("profiles/default.yml", "pvp: { day-end: 7000 }\n");
-        write("worlds/world.yml", "pvp:\n  day-end: 99999\n  mode: nonsense\nsurprise: 1\n");
+        write("profiles/default.yml", "time: { night-starts-at: 7000 }\n");
+        write("worlds/world.yml", "time:\n  night-starts-at: 99999\npvp:\n  mode: nonsense\nsurprise: 1\n");
         ConfigStore.Loaded l = ConfigStore.load(dir.toFile());
         WorldSettings w = l.worlds().get("world");
-        assertEquals(7000, w.integer("pvp.day-end"));
+        assertEquals(7000, w.integer("time.night-starts-at"));
         assertEquals("cycle", w.string("pvp.mode"));
-        assertTrue(l.warnings().stream().anyMatch(s -> s.contains("pvp.day-end")));
+        assertTrue(l.warnings().stream().anyMatch(s -> s.contains("time.night-starts-at")));
         assertTrue(l.warnings().stream().anyMatch(s -> s.contains("pvp.mode")));
         assertTrue(l.warnings().stream().anyMatch(s -> s.contains("unknown setting 'surprise'")));
+    }
+
+    @Test
+    void preRenameKeysWarnAndFallBackToDefaults() throws IOException {
+        write("worlds/world.yml", "pvp:\n  day-end: 7000\nclock:\n  custom-duration: true\n");
+        ConfigStore.Loaded l = ConfigStore.load(dir.toFile());
+        WorldSettings w = l.worlds().get("world");
+        assertEquals(12000, w.integer("time.night-starts-at"));
+        assertFalse(w.bool("time.custom-cycle.enabled"));
+        assertTrue(l.warnings().stream().anyMatch(s -> s.contains("unknown setting 'pvp.day-end'")));
+        assertTrue(l.warnings().stream().anyMatch(s -> s.contains("unknown setting 'clock'")));
     }
 
     @Test
@@ -112,15 +123,15 @@ class ConfigStoreTest {
 
     @Test
     void aWorldFileThatStopsParsingKeepsItsLastGoodSettings() throws IOException {
-        write("worlds/world.yml", "pvp:\n  day-end: 9000\n");
-        write("worlds/other.yml", "pvp:\n  day-end: 7000\n");
+        write("worlds/world.yml", "time:\n  night-starts-at: 9000\n");
+        write("worlds/other.yml", "time:\n  night-starts-at: 7000\n");
         ConfigStore.Loaded good = ConfigStore.load(dir.toFile());
 
         write("worlds/world.yml", "pvp: [unclosed\n");
         ConfigStore.Loaded now = ConfigStore.load(dir.toFile(), good);
         assertTrue(now.brokenWorlds().contains("world"));
-        assertEquals(9000, now.worlds().get("world").integer("pvp.day-end"));
-        assertEquals(7000, now.worlds().get("other").integer("pvp.day-end"));
+        assertEquals(9000, now.worlds().get("world").integer("time.night-starts-at"));
+        assertEquals(7000, now.worlds().get("other").integer("time.night-starts-at"));
 
         assertFalse(ConfigStore.load(dir.toFile()).worlds().containsKey("world"), "without a previous config the world is dropped");
     }

@@ -19,11 +19,8 @@ permissions:
   dnp.status:
     description: Allows /dnp status.
     default: true
-  dnp.top:
-    description: Allows /dnp top.
-    default: true
   dnp.bypass:
-    description: Allows PvP during the day.
+    description: Can hit any player who is not immune or protected, ignoring the day rule, safe zones, claims and the WorldGuard flag.
     default: false
   dnp.immune:
     description: Makes the player immune to PvP and unable to attack players.

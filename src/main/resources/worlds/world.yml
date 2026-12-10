@@ -1,4 +1,4 @@
 # One file per managed world. The world is managed as long as this file exists.
 # 'profile' picks profiles/<name>.yml; any setting listed in profiles/default.yml can be overridden here.
-# Nether-like worlds have no day/night clock: set pvp.follow-world to a world that has one (or pvp.mode: always).
+# Nether-like worlds have no day/night clock: set time.follow-world to a world that has one (or pvp.mode: always).
 profile: default

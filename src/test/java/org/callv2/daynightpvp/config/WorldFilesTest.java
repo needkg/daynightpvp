@@ -37,13 +37,13 @@ class WorldFilesTest {
     @Test
     void overrideRoundTripAndPruning() throws IOException {
         WorldFiles.create(data(), "world", "default", Map.of());
-        WorldFiles.setOverride(data(), "world", "pvp.day-end", 9000L);
-        assertEquals(9000, ConfigStore.load(data()).worlds().get("world").integer("pvp.day-end"));
+        WorldFiles.setOverride(data(), "world", "time.night-starts-at", 9000L);
+        assertEquals(9000, ConfigStore.load(data()).worlds().get("world").integer("time.night-starts-at"));
 
-        WorldFiles.setOverride(data(), "world", "pvp.day-end", null);
+        WorldFiles.setOverride(data(), "world", "time.night-starts-at", null);
         File f = WorldFiles.find(data(), "world");
         assertEquals("profile: default", Files.readString(f.toPath()).trim());
-        assertEquals(12000, ConfigStore.load(data()).worlds().get("world").integer("pvp.day-end"));
+        assertEquals(12000, ConfigStore.load(data()).worlds().get("world").integer("time.night-starts-at"));
     }
 
     @Test

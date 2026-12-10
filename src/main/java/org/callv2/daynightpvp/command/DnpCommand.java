@@ -43,11 +43,11 @@ public final class DnpCommand implements CommandExecutor, TabCompleter {
         String sub = args.length == 0 ? (sender.hasPermission("dnp.admin") ? "help" : "status") : args[0].toLowerCase(Locale.ROOT);
         boolean admin = ADMIN.contains(sub);
         if (!admin && !sub.equals("status")) {
-            say(sender, "feedback-non-existent-command");
+            say(sender, "commands.errors.not-found");
             return true;
         }
         if (!sender.hasPermission(admin ? "dnp.admin" : "dnp.status")) {
-            say(sender, "feedback-error-no-permission");
+            say(sender, "commands.errors.no-permission");
             return true;
         }
         try {
@@ -57,10 +57,10 @@ public final class DnpCommand implements CommandExecutor, TabCompleter {
                 case "reload" -> {
                     List<String> restored = plugin.restoreDefaults();
                     plugin.reloadAll();
-                    if (!restored.isEmpty()) say(sender, "feedback-reload-restored", String.join(", ", restored));
-                    say(sender, "feedback-reload-plugin");
+                    if (!restored.isEmpty()) say(sender, "commands.reload.restored", String.join(", ", restored));
+                    say(sender, "commands.reload.done");
                     if (plugin.config().worlds().isEmpty()) {
-                        say(sender, "feedback-reload-no-worlds");
+                        say(sender, "commands.reload.no-worlds");
                         plugin.getLogger().warning("No world is managed: add one with /dnp addworld <world>");
                     }
                 }
@@ -71,23 +71,23 @@ public final class DnpCommand implements CommandExecutor, TabCompleter {
             }
         } catch (IOException e) {
             plugin.getLogger().warning("/dnp " + sub + " failed: " + e.getMessage());
-            say(sender, "feedback-command-failed");
+            say(sender, "commands.errors.failed");
         }
         return true;
     }
 
     private void help(CommandSender sender) {
-        say(sender, "feedback-help-title");
-        line(sender, "/dnp status [world]", "help-status");
-        line(sender, "/dnp reload", "help-reload");
-        line(sender, "/dnp addworld <world> [profile]", "help-addworld");
-        line(sender, "/dnp delworld <world>", "help-delworld");
-        line(sender, "/dnp editworld <world> [setting] [value|default]", "help-editworld");
-        line(sender, "/dnp lang <code>", "help-lang");
+        say(sender, "commands.help.title");
+        line(sender, "/dnp status [world]", "commands.help.status");
+        line(sender, "/dnp reload", "commands.help.reload");
+        line(sender, "/dnp addworld <world> [profile]", "commands.help.addworld");
+        line(sender, "/dnp delworld <world>", "commands.help.delworld");
+        line(sender, "/dnp editworld <world> [setting] [value|default]", "commands.help.editworld");
+        line(sender, "/dnp lang <code>", "commands.help.lang");
     }
 
     private void line(CommandSender sender, String usage, String descKey) {
-        say(sender, "feedback-help-line", usage, plugin.lang().get(descKey));
+        say(sender, "commands.help.line", usage, plugin.lang().get(descKey));
     }
 
     private void status(CommandSender sender, String[] args) {
@@ -96,7 +96,7 @@ public final class DnpCommand implements CommandExecutor, TabCompleter {
         if (args.length > 1) {
             World w = Bukkit.getWorld(args[1]);
             if (w == null || !phases.isManaged(w)) {
-                say(sender, "feedback-world-is-not-in-settings", args[1]);
+                say(sender, "commands.world.not-configured", args[1]);
                 return;
             }
             worlds.add(w);
@@ -104,79 +104,79 @@ public final class DnpCommand implements CommandExecutor, TabCompleter {
             for (World w : Bukkit.getWorlds()) if (phases.isManaged(w)) worlds.add(w);
         }
         if (worlds.isEmpty()) {
-            say(sender, "feedback-status-none");
+            say(sender, "status.none");
             return;
         }
-        say(sender, "feedback-status-header");
+        say(sender, "status.header");
         for (World w : worlds) {
-            say(sender, "feedback-status-world", w.getName(), StatusText.phase(plugin, w), StatusText.pvp(plugin, w), StatusText.timeLeft(plugin, w));
+            say(sender, "status.world", w.getName(), StatusText.phase(plugin, w), StatusText.pvp(plugin, w), StatusText.timeLeft(plugin, w));
         }
     }
 
     private void addWorld(CommandSender sender, String[] args) throws IOException {
         if (args.length < 2) {
-            say(sender, "feedback-incorrect-command", "/dnp addworld <world> [profile]");
+            say(sender, "commands.errors.incorrect", "/dnp addworld <world> [profile]");
             return;
         }
         World world = Bukkit.getWorld(args[1]);
         if (world == null) {
-            say(sender, "feedback-world-does-not-exist", args[1]);
+            say(sender, "commands.world.not-found", args[1]);
             return;
         }
         File dir = plugin.getDataFolder();
         if (plugin.config().worlds().containsKey(world.getName()) || WorldFiles.find(dir, world.getName()) != null) {
-            say(sender, "feedback-world-already-exists", world.getName());
+            say(sender, "commands.world.already-configured", world.getName());
             return;
         }
         String profile = args.length > 2 ? args[2] : ConfigStore.DEFAULT_PROFILE;
         if (!profiles().contains(profile)) {
-            say(sender, "feedback-profile-does-not-exist", profile);
+            say(sender, "commands.profile-not-found", profile);
             return;
         }
         Map<String, Object> overrides = new LinkedHashMap<>();
         if (!PhaseService.hasClock(world)) {
             // a world without a clock follows the first managed world that has one, else PvP is simply always on
             World leader = Bukkit.getWorlds().stream().filter(w -> PhaseService.hasClock(w) && plugin.phases().isManaged(w)).findFirst().orElse(null);
-            if (leader != null) overrides.put("pvp.follow-world", leader.getName());
+            if (leader != null) overrides.put("time.follow-world", leader.getName());
             else overrides.put("pvp.mode", "always");
         }
         WorldFiles.create(dir, world.getName(), profile, overrides);
         plugin.reloadAll();
-        say(sender, "feedback-added-world", world.getName());
+        say(sender, "commands.world.added", world.getName());
     }
 
     private void delWorld(CommandSender sender, String[] args) throws IOException {
         if (args.length < 2) {
-            say(sender, "feedback-incorrect-command", "/dnp delworld <world>");
+            say(sender, "commands.errors.incorrect", "/dnp delworld <world>");
             return;
         }
         if (WorldFiles.find(plugin.getDataFolder(), args[1]) == null) {
-            say(sender, "feedback-world-is-not-in-settings", args[1]);
+            say(sender, "commands.world.not-configured", args[1]);
             return;
         }
         WorldFiles.remove(plugin.getDataFolder(), args[1]);
         plugin.reloadAll();
-        say(sender, "feedback-deleted-world", args[1]);
+        say(sender, "commands.world.removed", args[1]);
     }
 
     private void editWorld(CommandSender sender, String[] args) throws IOException {
         if (args.length < 2) {
-            say(sender, "feedback-editworld-usage");
+            say(sender, "commands.editworld.usage");
             return;
         }
         WorldSettings ws = plugin.config().worlds().get(args[1]);
         if (ws == null) {
-            say(sender, "feedback-world-is-not-in-settings", args[1]);
+            say(sender, "commands.world.not-configured", args[1]);
             return;
         }
         if (args.length == 2) {
-            say(sender, "feedback-editworld-title");
-            say(sender, "feedback-editworld-available-settings", String.join(", ", editableKeys()));
+            say(sender, "commands.editworld.title");
+            say(sender, "commands.editworld.available", String.join(", ", editableKeys()));
             return;
         }
         Setting setting = Settings.get(args[2]);
         if (setting == null || !setting.isScalar()) {
-            say(sender, "feedback-editworld-invalid-setting", args[2]);
+            say(sender, "commands.editworld.invalid-setting", args[2]);
             return;
         }
         if (args.length == 3) {
@@ -187,7 +187,7 @@ public final class DnpCommand implements CommandExecutor, TabCompleter {
         Object value;
         if (text.equalsIgnoreCase("default")) {
             if (ws.source(setting.key()) != WorldSettings.Source.WORLD) {
-                say(sender, "feedback-editworld-same-value", setting.key(), ws.get(setting.key()));
+                say(sender, "commands.editworld.same-value", setting.key(), ws.get(setting.key()));
                 return;
             }
             value = null;
@@ -195,44 +195,44 @@ public final class DnpCommand implements CommandExecutor, TabCompleter {
             try {
                 value = setting.check(text);
             } catch (IllegalArgumentException e) {
-                say(sender, "feedback-editworld-invalid-value", text, setting.key());
+                say(sender, "commands.editworld.invalid-value", text, setting.key());
                 return;
             }
             if (value.equals(ws.get(setting.key()))) {
-                say(sender, "feedback-editworld-same-value", setting.key(), ws.get(setting.key()));
+                say(sender, "commands.editworld.same-value", setting.key(), ws.get(setting.key()));
                 return;
             }
         }
         WorldFiles.setOverride(plugin.getDataFolder(), ws.world(), setting.key(), value);
         plugin.reloadAll();
         WorldSettings now = plugin.config().worlds().get(ws.world());
-        say(sender, "feedback-editworld-success", setting.key(), now == null ? value : now.get(setting.key()));
+        say(sender, "commands.editworld.success", setting.key(), now == null ? value : now.get(setting.key()));
     }
 
     private void details(CommandSender sender, WorldSettings ws, Setting s) {
-        say(sender, "feedback-editworld-setting-details-title", s.key());
-        say(sender, "feedback-editworld-setting-description", s.description());
-        say(sender, "feedback-editworld-setting-type", s.type().name().toLowerCase(Locale.ROOT));
-        if (s.min() != null && s.max() != null) say(sender, "feedback-editworld-setting-range", s.min(), s.max());
+        say(sender, "commands.editworld.details.title", s.key());
+        say(sender, "commands.editworld.details.description", s.description());
+        say(sender, "commands.editworld.details.type", s.type().name().toLowerCase(Locale.ROOT));
+        if (s.min() != null && s.max() != null) say(sender, "commands.editworld.details.range", s.min(), s.max());
         List<String> hints = suggestions(s);
-        if (!hints.isEmpty()) say(sender, "feedback-editworld-setting-suggestions", String.join(", ", hints));
-        say(sender, "feedback-editworld-setting-current-value", ws.get(s.key()));
+        if (!hints.isEmpty()) say(sender, "commands.editworld.details.suggestions", String.join(", ", hints));
+        say(sender, "commands.editworld.details.current-value", ws.get(s.key()));
         say(sender, ws.source(s.key()) == WorldSettings.Source.WORLD
-                ? "feedback-editworld-setting-override" : "feedback-editworld-setting-inherited");
+                ? "commands.editworld.details.source-override" : "commands.editworld.details.source-inherited");
     }
 
     private void lang(CommandSender sender, String[] args) throws IOException {
         if (args.length < 2 || !ConfigStore.isLangCode(args[1])) {
-            say(sender, "feedback-incorrect-command", "/dnp lang <code>");
+            say(sender, "commands.errors.incorrect", "/dnp lang <code>");
             return;
         }
         File dataDir = plugin.getDataFolder();
         if (!new File(dataDir, "lang/" + args[1] + ".yml").isFile()) {
-            say(sender, "feedback-incorrect-command", "/dnp lang " + args[1]);
+            say(sender, "commands.errors.incorrect", "/dnp lang " + args[1]);
             return;
         }
         if (args[1].equals(plugin.config().language())) {
-            say(sender, "feedback-error-language-in-use");
+            say(sender, "commands.lang.in-use");
             return;
         }
         File file = new File(dataDir, "config.yml");
@@ -245,7 +245,7 @@ public final class DnpCommand implements CommandExecutor, TabCompleter {
         y.set("language", args[1]);
         y.save(file);
         plugin.reloadAll();
-        say(sender, "feedback-lang-changed", args[1]);
+        say(sender, "commands.lang.changed", args[1]);
     }
 
     @Override

@@ -5,12 +5,12 @@ public final class PvpRules {
 
     public enum Result {
         ALLOW_BYPASS(null), ALLOW_FLAG(null), ALLOW(null),
-        BLOCK_SELF_IMMUNE("notify-self-immune"),
-        BLOCK_VICTIM_IMMUNE("notify-player-immune"),
-        BLOCK_VICTIM_PROTECTED("notify-player-protected"),
-        BLOCK_SAFE_ZONE("notify-safe-zone"),
-        BLOCK_WORLD("notify-pvp-disabled"),
-        BLOCK_CLAIM("notify-claim-protected");
+        BLOCK_SELF_IMMUNE("pvp-blocked.self-immune"),
+        BLOCK_VICTIM_IMMUNE("pvp-blocked.target-immune"),
+        BLOCK_VICTIM_PROTECTED("pvp-blocked.target-protected"),
+        BLOCK_SAFE_ZONE("pvp-blocked.safe-zone"),
+        BLOCK_WORLD("pvp-blocked.daytime"),
+        BLOCK_CLAIM("pvp-blocked.claim");
 
         private final String messageKey;
 

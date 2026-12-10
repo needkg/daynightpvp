@@ -158,7 +158,7 @@ public final class PhaseService implements Listener {
         if (ticks % 20 == 0) check();
     }
 
-    /** Moves the clock by hand for clock.custom-duration, carrying the fractional ticks over to the next tick. */
+    /** Moves the clock by hand for time.custom-cycle.enabled, carrying the fractional ticks over to the next tick. */
     private void advance(String name, CustomClock c) {
         World w = Bukkit.getWorld(name); // looked up each tick: an unloaded world must not be ticked
         if (w == null) return;
@@ -170,7 +170,7 @@ public final class PhaseService implements Listener {
             try {
                 w.setTime(t + whole);
             } catch (IllegalArgumentException e) {
-                warnOnce("World '" + name + "' refused setTime (no clock?), clock.custom-duration cannot work there.");
+                warnOnce("World '" + name + "' refused setTime (no clock?), time.custom-cycle.enabled cannot work there.");
             }
         }
     }
@@ -216,7 +216,7 @@ public final class PhaseService implements Listener {
         Map<String, String> follow = new HashMap<>();
         Map<String, Boolean> clock = new HashMap<>();
         for (Map.Entry<String, WorldSettings> e : settings.entrySet()) {
-            follow.put(e.getKey(), e.getValue().string("pvp.follow-world"));
+            follow.put(e.getKey(), e.getValue().string("time.follow-world"));
             World w = Bukkit.getWorld(e.getKey());
             if (w != null) clock.put(e.getKey(), hasClock(w));
         }
@@ -228,15 +228,15 @@ public final class PhaseService implements Listener {
         for (Map.Entry<String, String> e : leaders.entrySet()) {
             WorldSettings s = settings.get(e.getKey());
             if (!e.getKey().equals(e.getValue())) {
-                if (s.integer("pvp.day-end") != settings.get(e.getValue()).integer("pvp.day-end")) {
-                    warnOnce("World '" + e.getKey() + "' follows '" + e.getValue() + "': its own pvp.day-end is ignored.");
+                if (s.integer("time.night-starts-at") != settings.get(e.getValue()).integer("time.night-starts-at")) {
+                    warnOnce("World '" + e.getKey() + "' follows '" + e.getValue() + "': its own time.night-starts-at is ignored.");
                 }
-            } else if (s.bool("clock.custom-duration")) {
+            } else if (s.bool("time.custom-cycle.enabled")) {
                 custom.add(e.getKey());
             }
         }
         if (!custom.isEmpty() && !GameRules.available()) {
-            warnOnce("clock.custom-duration needs the advance_time game rule, which this server does not expose; it is disabled.");
+            warnOnce("time.custom-cycle.enabled needs the advance_time game rule, which this server does not expose; it is disabled.");
             custom.clear();
         }
         Map<String, CustomClock> next = new HashMap<>();
@@ -296,17 +296,17 @@ public final class PhaseService implements Listener {
 
     private double rate(WorldSettings s, World src, PvpPhase phase) {
         Boolean advancing = GameRules.advanceTime(src);
-        return PhaseMath.rate(phase, dayEnd(s), s.bool("clock.custom-duration") && GameRules.available(),
-                s.integer("clock.day-seconds"), s.integer("clock.night-seconds"), advancing == null || advancing);
+        return PhaseMath.rate(phase, dayEnd(s), s.bool("time.custom-cycle.enabled") && GameRules.available(),
+                s.integer("time.custom-cycle.day-seconds"), s.integer("time.custom-cycle.night-seconds"), advancing == null || advancing);
     }
 
     /** Ticks gained per server tick when the plugin drives the clock itself. */
     private static double customRate(WorldSettings s, PvpPhase phase) {
-        return PhaseMath.rate(phase, dayEnd(s), true, s.integer("clock.day-seconds"), s.integer("clock.night-seconds"), true);
+        return PhaseMath.rate(phase, dayEnd(s), true, s.integer("time.custom-cycle.day-seconds"), s.integer("time.custom-cycle.night-seconds"), true);
     }
 
     private static int dayEnd(WorldSettings s) {
-        return s.integer("pvp.day-end");
+        return s.integer("time.night-starts-at");
     }
 
     /** Overworld and End tick a clock; the Nether and custom dimensions do not (setTime throws on Paper). */

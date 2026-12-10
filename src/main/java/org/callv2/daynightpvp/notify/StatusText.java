@@ -11,14 +11,14 @@ public final class StatusText {
     }
 
     public static String phase(DayNightPvP plugin, World w) {
-        return plugin.lang().get(plugin.phases().phase(w) == PvpPhase.DAY ? "placeholder-phase-day" : "placeholder-phase-night");
+        return plugin.lang().get(plugin.phases().phase(w) == PvpPhase.DAY ? "placeholders.phase.day" : "placeholders.phase.night");
     }
 
     public static String pvp(DayNightPvP plugin, World w) {
-        return plugin.lang().get(plugin.phases().pvpAllowed(w) ? "placeholder-pvp-enabled" : "placeholder-pvp-disabled");
+        return plugin.lang().get(plugin.phases().pvpAllowed(w) ? "placeholders.pvp.enabled" : "placeholders.pvp.disabled");
     }
 
     public static String timeLeft(DayNightPvP plugin, World w) {
-        return plugin.phases().timeUntilChange(w).map(NotifyMath::clock).orElseGet(() -> plugin.lang().get("placeholder-time-paused"));
+        return plugin.phases().timeUntilChange(w).map(NotifyMath::clock).orElseGet(() -> plugin.lang().get("placeholders.time-paused"));
     }
 }

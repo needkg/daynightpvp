@@ -82,10 +82,10 @@ public final class UpdateChecker implements Listener {
         Player p = e.getPlayer();
         if (found == null || !p.hasPermission("dnp.admin")) return;
         var lang = plugin.lang();
-        p.sendMessage(lang.get("feedback-update-available"));
-        p.sendMessage(lang.get("feedback-update-current-version", plugin.getDescription().getVersion()));
-        p.sendMessage(lang.get("feedback-update-latest-version", found));
-        TextComponent link = new TextComponent(TextComponent.fromLegacyText(lang.get("action-update-found-click")));
+        p.sendMessage(lang.get("update.available"));
+        p.sendMessage(lang.get("update.current-version", plugin.getDescription().getVersion()));
+        p.sendMessage(lang.get("update.latest-version", found));
+        TextComponent link = new TextComponent(TextComponent.fromLegacyText(lang.get("update.click")));
         link.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, PAGE));
         p.spigot().sendMessage(link);
     }

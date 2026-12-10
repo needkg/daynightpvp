@@ -98,7 +98,7 @@ public final class DamageListener implements Listener {
     private void notifyBlocked(Player attacker, Player victim, PvpRules.Result r) {
         if (r == PvpRules.Result.BLOCK_WORLD) {
             WorldSettings s = plugin.settings(victim.getWorld());
-            if (s == null || !s.bool("notify.chat.blocked-hit")) return;
+            if (s == null || !s.bool("notify.chat.pvp-blocked")) return;
         }
         long now = System.currentTimeMillis();
         Long last = lastMessage.get(attacker.getUniqueId());

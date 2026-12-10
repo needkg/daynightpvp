@@ -2,7 +2,9 @@ package org.callv2.daynightpvp.config;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 /** The text of profiles/default.yml, generated from {@link Settings} so the file can never drift from the schema. */
 public final class ProfileTemplate {
@@ -10,14 +12,34 @@ public final class ProfileTemplate {
     private ProfileTemplate() {
     }
 
+    private static final Map<String, String> TITLES = Map.of(
+            "time", "TIME: when day and night happen",
+            "pvp", "PVP: the basic rules",
+            "protection", "PROTECTION: who cannot be hit, and where",
+            "difficulty", "DIFFICULTY: changes with day and night",
+            "notify", "NOTIFICATIONS: what players see when day or night starts",
+            "death-penalty", "DEATH PENALTY: money lost when killed by a player");
+
     public static String render() {
         YamlConfiguration y = new YamlConfiguration();
         y.options().setHeader(List.of(
                 "Default profile. Worlds use it unless their file says otherwise.",
                 "A world file only needs the settings that differ from its profile."));
+        // Bukkit renders a null comment line as a blank line
+        String prevTop = null, prevGroup = null;
         for (Setting s : Settings.ALL) {
             y.set(s.key(), s.def());
             y.setComments(s.key(), List.of(describe(s)));
+            String[] parts = s.key().split("\\.");
+            String top = parts[0];
+            String group = parts.length > 2 ? top + "." + parts[1] : null;
+            if (!top.equals(prevTop)) {
+                y.setComments(top, prevTop == null ? List.of(TITLES.get(top)) : Arrays.asList(null, TITLES.get(top)));
+            } else if (group != null && !group.equals(prevGroup)) {
+                y.setComments(group, Arrays.asList((String) null));
+            }
+            prevTop = top;
+            prevGroup = group;
         }
         return y.saveToString();
     }

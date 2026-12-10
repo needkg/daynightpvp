@@ -23,53 +23,47 @@ public final class Settings {
         List<String> barColors = List.of("PINK", "BLUE", "RED", "GREEN", "YELLOW", "PURPLE", "WHITE");
         List<String> barStyles = List.of("SOLID", "SEGMENTED_6", "SEGMENTED_10", "SEGMENTED_12", "SEGMENTED_20");
 
-        l.add(opt("pvp.mode", "cycle", List.of("cycle", "always", "never"), "PvP rule: follow the day/night cycle, always on, or always off"));
-        l.add(num("pvp.day-end", Type.INT, 12000, 1, 23999, "World tick at which the day ends and PvP starts"));
-        l.add(str("pvp.follow-world", "", "Copy the day/night phase of another managed world (required for worlds without a clock, e.g. the Nether)"));
-        l.add(bool("pvp.keep-inventory-when-killed-by-player", false, "Keep items when killed by a player"));
-        l.add(num("pvp.newbie-protection-seconds", Type.INT, 0, 0, 604800, "Seconds of online protection after the first join (0 = off)"));
-        l.add(num("pvp.respawn-protection-seconds", Type.INT, 0, 0, 3600, "Seconds of protection after respawning (0 = off)"));
-        l.add(num("pvp.safe-zone.spawn-radius", Type.INT, 0, 0, 30000000, "Blocks around the world spawn where PvP is never allowed (0 = off)"));
-        l.add(new Setting("pvp.safe-zone.areas", Type.STRING_LIST, List.of(), null, null, List.of(), "Safe cuboids as \"x1,y1,z1,x2,y2,z2\""));
+        l.add(str("time.follow-world", "", "Copy the day/night phase of another managed world (required for worlds without a clock, e.g. the Nether)"));
+        l.add(num("time.night-starts-at", Type.INT, 12000, 1, 23999, "World tick at which the day ends and night starts"));
+        l.add(bool("time.custom-cycle.enabled", false, "Use custom real-time durations for day and night"));
+        l.add(num("time.custom-cycle.day-seconds", Type.INT, 600, 1, 86400, "Real seconds the day lasts"));
+        l.add(num("time.custom-cycle.night-seconds", Type.INT, 600, 1, 86400, "Real seconds the night lasts"));
 
-        l.add(bool("clock.custom-duration", false, "Use custom real-time durations for day and night"));
-        l.add(num("clock.day-seconds", Type.INT, 600, 1, 86400, "Real seconds the day lasts"));
-        l.add(num("clock.night-seconds", Type.INT, 600, 1, 86400, "Real seconds the night lasts"));
+        l.add(opt("pvp.mode", "cycle", List.of("cycle", "always", "never"), "PvP rule: follow the day/night cycle, always on, or always off"));
+        l.add(bool("pvp.keep-inventory-on-death", false, "Keep items when killed by a player"));
+
+        l.add(num("protection.newbie-seconds", Type.INT, 0, 0, 604800, "Seconds of online protection after the first join (0 = off)"));
+        l.add(num("protection.respawn-seconds", Type.INT, 0, 0, 3600, "Seconds of protection after respawning (0 = off)"));
+        l.add(bool("protection.allow-pvp-in-claims", false, "Allow PvP inside GriefPrevention claims at night"));
+        l.add(num("protection.safe-zone.spawn-radius", Type.INT, 0, 0, 30000000, "Blocks around the world spawn where PvP is never allowed (0 = off)"));
+        l.add(new Setting("protection.safe-zone.areas", Type.STRING_LIST, List.of(), null, null, List.of(), "Safe cuboids as \"x1,y1,z1,x2,y2,z2\""));
 
         l.add(bool("difficulty.enabled", false, "Change the world difficulty at day/night"));
         l.add(opt("difficulty.day", "NORMAL", difficulties, "Difficulty during the day"));
         l.add(opt("difficulty.night", "HARD", difficulties, "Difficulty during the night"));
 
         l.add(bool("notify.chat.phase-change", true, "Chat message when day or night starts"));
-        l.add(bool("notify.chat.blocked-hit", true, "Tell players that combat is disabled when they hit during the day"));
+        l.add(bool("notify.chat.pvp-blocked", true, "Tell players that combat is disabled when they hit during the day"));
         l.add(bool("notify.title.enabled", true, "Title when day or night starts"));
         l.add(num("notify.title.fade-in", Type.INT, 20, 0, 600, "Title fade-in (ticks)"));
         l.add(num("notify.title.stay", Type.INT, 20, 0, 600, "Title stay (ticks)"));
         l.add(num("notify.title.fade-out", Type.INT, 20, 0, 600, "Title fade-out (ticks)"));
         l.add(bool("notify.sound.enabled", true, "Play a sound when day or night starts"));
-        l.add(str("notify.sound.day.sound", "minecraft:entity.chicken.ambient", "Sound key played at daybreak"));
+        l.add(str("notify.sound.day.name", "minecraft:entity.chicken.ambient", "Sound key played at daybreak"));
         l.add(num("notify.sound.day.volume", Type.DOUBLE, 1.0, 0.0, 1.0, "Daybreak sound volume"));
-        l.add(str("notify.sound.night.sound", "minecraft:entity.ghast.ambient", "Sound key played at nightfall"));
+        l.add(str("notify.sound.night.name", "minecraft:entity.ghast.ambient", "Sound key played at nightfall"));
         l.add(num("notify.sound.night.volume", Type.DOUBLE, 1.0, 0.0, 1.0, "Nightfall sound volume"));
         l.add(bool("notify.countdown.enabled", false, "Chat countdown before day/night changes"));
         l.add(new Setting("notify.countdown.seconds", Type.INT_LIST, List.of(60, 30, 10, 5, 4, 3, 2, 1), 1, 86400, List.of(), "Seconds before the change at which to announce"));
         l.add(bool("notify.boss-bar.enabled", false, "Show a boss bar with the time remaining"));
         l.add(opt("notify.boss-bar.style", "SOLID", barStyles, "Boss bar style"));
-        l.add(opt("notify.boss-bar.color-day", "YELLOW", barColors, "Boss bar color during the day"));
-        l.add(opt("notify.boss-bar.color-night", "PURPLE", barColors, "Boss bar color during the night"));
+        l.add(opt("notify.boss-bar.color.day", "YELLOW", barColors, "Boss bar color during the day"));
+        l.add(opt("notify.boss-bar.color.night", "PURPLE", barColors, "Boss bar color during the night"));
 
-        l.add(bool("economy.lose-money-on-death.enabled", false, "Players with dnp.losemoney.<1-100> lose that percent of their money when killed by a player"));
-        l.add(bool("economy.lose-money-on-death.only-at-night", true, "Only lose money at night"));
-        l.add(bool("economy.lose-money-on-death.killer-reward-money", true, "The killer receives the lost money"));
-        l.add(num("economy.lose-money-on-death.max-amount", Type.DOUBLE, 0.0, 0.0, null, "Maximum amount lost per death (0 = no limit)"));
-
-        l.add(bool("grief-prevention.allow-pvp-in-claims", false, "Allow PvP inside GriefPrevention claims at night"));
-
-        l.add(bool("rewards.kill.enabled", false, "Reward players for killing other players"));
-        l.add(bool("rewards.kill.only-at-night", true, "Only reward kills made at night"));
-        l.add(num("rewards.kill.money", Type.DOUBLE, 0.0, 0.0, null, "Money given to the killer"));
-        l.add(new Setting("rewards.kill.commands", Type.STRING_LIST, List.of(), null, null, List.of(), "Console commands run on a rewarded kill"));
-        l.add(num("rewards.kill.pair-cooldown-seconds", Type.INT, 600, 0, 604800, "Seconds before the same killer is rewarded again for the same victim"));
+        l.add(bool("death-penalty.enabled", false, "Players with dnp.losemoney.<1-100> lose that percent of their money when killed by a player"));
+        l.add(bool("death-penalty.only-at-night", true, "Only lose money at night"));
+        l.add(bool("death-penalty.killer-gets-money", true, "The killer receives the lost money"));
+        l.add(num("death-penalty.max-amount", Type.DOUBLE, 0.0, 0.0, null, "Maximum amount lost per death (0 = no limit)"));
 
         ALL = List.copyOf(l);
         for (Setting s : ALL) {

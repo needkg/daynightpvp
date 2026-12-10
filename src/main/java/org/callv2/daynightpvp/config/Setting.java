@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * One configurable key: its type, default and accepted range.
- * Single source of truth for validation, defaults, editworld, migration and the generated default profile.
+ * Single source of truth for validation, defaults, editworld and the generated default profile.
  */
 public record Setting(String key, Type type, Object def, Number min, Number max, List<String> options, String description) {
 

@@ -7,5 +7,5 @@ config-version: 2
 # Notify admins about new versions.
 update-checker: true
 
-# Plugin language: en-US, pt-BR, es-ES, ru-RU, or any file you add to lang/<code>.yml
+# Plugin language: en-US, pt-BR, or any file you add to lang/<code>.yml
 language: en-US

@@ -56,7 +56,7 @@ final class DnpExpansion extends PlaceholderExpansion {
             }
         }
         if (name == null) return null;
-        if (world == null || !plugin.phases().isManaged(world)) return plugin.lang().get("placeholder-world-unmanaged");
+        if (world == null || !plugin.phases().isManaged(world)) return plugin.lang().get("placeholders.world-unmanaged");
         return switch (name) {
             case "pvp_status" -> StatusText.pvp(plugin, world);
             case "phase" -> StatusText.phase(plugin, world);
