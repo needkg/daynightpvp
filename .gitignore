@@ -68,5 +68,7 @@ commands.yml
 permissions.yml
 help.yml
 
+/*-out/
+
 *.md
 !README.md
