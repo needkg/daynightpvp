@@ -1,65 +1,757 @@
-# DayNightPvP Language File
-# DO NOT MODIFY
-version: 17
+# DayNightPvP messages.
+# Colors: &a, &l... and &#RRGGBB. {0}, {1}... are filled in by the plugin; the comment above a message says what each one is.
+# A message missing from this file falls back to the en-US text, so you can delete the ones you do not change.
+lang-version: 2
 
-# =====================
-#     Notifications
-# =====================
-notify-day-chat: "§8[§a§l!§8] §7Combat has been §aDisabled §8(§7Daybreak§8)"
-notify-night-chat: "§8[§c§l!§8] §7Combat has been §cEnabled §8(§7Nightfall§8)"
-notify-day-title: "§a§lDAYBREAK"
-notify-day-subtitle: "§7Combat has been §aDisabled"
-notify-night-title: "§c§lNIGHTFALL"
-notify-night-subtitle: "§7Combat has been §cEnabled"
-notify-pvp-disabled: "§8[§c§l!§8] §7Combat is §cnot allowed §7during daytime"
-notify-player-immune: "§8[§c§l!§8] §7This player is §cimmune §7to combat"
-notify-self-immune: "§8[§c§l!§8] §7You are §cimmune §7to combat"
+# Shown before every message sent to administrators.
+prefix: "&8[&b&lDayNightPvP&8]"
 
-# =====================
-#      Feedback
-# =====================
-feedback-lose-money: "§8[§c§l!§8] §7Defeated by §b{0} §8» §cLost ${1}"
-feedback-win-money: "§8[§a§l!§8] §7Defeated §b{0} §8» §aGained ${1}"
-feedback-added-world: "§8[§a§l!§8] §7World §b{0} §7has been §aadded"
-feedback-deleted-world: "§8[§c§l!§8] §7World §b{0} §7has been §cremoved"
-feedback-world-is-not-in-settings: "§8[§c§l!§8] §7World §b{0} §7is §cnot configured"
-feedback-world-already-exists: "§8[§c§l!§8] §7World §b{0} §7is §calready configured"
-feedback-world-does-not-exist: "§8[§c§l!§8] §7World §b{0} §7does §cnot exist"
-feedback-editworld-current-value: "§8[§b§l!§8] §7Value of '§b{0}§7' is §b{1}"
-feedback-editworld-invalid-setting: "§8[§c§l!§8] §7Setting '§b{0}§7' does §cnot exist"
-feedback-editworld-invalid-value: "§8[§c§l!§8] §7Value '§b{0}§7' is §cinvalid §7for '§b{1}§7'"
-feedback-editworld-success: "§8[§a§l!§8] §7Setting '§b{0}§7' changed to §b{1}"
-feedback-editworld-usage: "§8[§b§l!§8] §7Usage: §b/dnp editworld <world> <setting> [value]"
-feedback-editworld-available-settings: "§8[§b§l!§8] §7Settings: §b{0}"
-feedback-editworld-same-value: "§8[§e§l!§8] §7Setting §b{0} §7is already §b{1}"
-feedback-editworld-title: "§a§lAvailable settings"
-feedback-editworld-setting-details-title: "§8[§b§l!§8] §7Setting: §b{0}"
-feedback-editworld-setting-description: "§8[§7§l!§8] §7Description: §7{0}"
-feedback-editworld-setting-current-value: "§8[§7§l!§8] §7Current: §b{0}"
-feedback-editworld-setting-type: "§8[§7§l!§8] §7Type: §7{0}"
-feedback-editworld-setting-range: "§8[§7§l!§8] §7Range: §7{0} §8to §7{1}"
-feedback-editworld-setting-suggestions: "§8[§7§l!§8] §7Suggestions: §b{0}"
-feedback-incorrect-command: "§8[§c§l!§8] §7Incorrect command §8» §b{0}"
-feedback-non-existent-command: "§8[§c§l!§8] §7Command not found"
-feedback-error-no-permission: "§8[§c§l!§8] §7You don't have §cpermission"
-feedback-error-language-in-use: "§8[§e§l!§8] §7This language is already in use"
-feedback-lang-changed: "§8[§a§l!§8] §7Language changed to §b{0}"
-feedback-update-available: "§8[§e§lDayNightPvP§8] §7New update available"
-feedback-update-check-failed: "§8[§c§l!§8] §7Failed to check for updates"
-feedback-update-current-version: "§8[§7§l!§8] §7Current: §c{0}"
-feedback-update-latest-version: "§8[§7§l!§8] §7Latest: §b{0}"
-feedback-reload-plugin: "§8[§a§l!§8] §7Plugin reloaded successfully"
-feedback-error: "§c§lERROR"
-feedback-boss-bar-sunset: "§7{0} until §cNightfall"
-feedback-boss-bar-sunrise: "§7{0} until §aDaybreak"
+# Day and night changes.
+phase:
+  day:
+    chat: "&8[&a&l!&8] &7Combat has been &aDisabled &8(&7Daybreak&8)"
+    title: "&a&lDAYBREAK"
+    subtitle: "&7Combat has been &aDisabled"
+  night:
+    chat: "&8[&c&l!&8] &7Combat has been &cEnabled &8(&7Nightfall&8)"
+    title: "&c&lNIGHTFALL"
+    subtitle: "&7Combat has been &cEnabled"
+  countdown:
+    # {0} = seconds left
+    day: "&8[&a&l!&8] &7Seconds until daybreak: &e{0}"
+    # {0} = seconds left
+    night: "&8[&c&l!&8] &7Seconds until nightfall: &e{0}"
+  boss-bar:
+    # {0} = time left
+    until-day: "&e{0}&7 until &aDaybreak"
+    # {0} = time left
+    until-night: "&e{0}&7 until &cNightfall"
 
-# =====================
-#      Actions
-# =====================
-action-update-found-click: "§a§nClick here to update"
+# Told to the player whose hit was cancelled.
+pvp-blocked:
+  daytime: "&8[&c&l!&8] &7Combat is &cnot allowed &7during daytime"
+  disabled: "&8[&c&l!&8] &7Combat is &cnot allowed &7in this world"
+  claim: "&8[&c&l!&8] &7Combat is &cnot allowed &7inside protected land"
+  target-immune: "&8[&c&l!&8] &7This player is &cimmune &7to combat"
+  self-immune: "&8[&c&l!&8] &7You are &cimmune &7to combat"
+  target-protected: "&8[&c&l!&8] &7This player is &cprotected &7from combat"
 
-# =====================
-#      Placeholders
-# =====================
-placeholder-pvp-enabled: "§cEnabled"
-placeholder-pvp-disabled: "§aDisabled"
+# Newbie and respawn protection.
+protection:
+  # {0} = seconds
+  started: "&8[&a&l!&8] &7You are protected from combat. Duration in seconds: &e{0}"
+  ended: "&8[&e&l!&8] &7Your combat protection has &eended"
+
+# Sleeping in a world where the plugin decides whether the night passes.
+sleep:
+  # Told to a player who lies in a bed when sleeping does not make the night pass in this world.
+  cannot-sleep: "&7You lie down, but sleep does not come."
+  count:
+    # {0} = players asleep, {1} = players needed
+    chat: "&8[&7&l!&8] &7Sleeping: &e{0} &7of &e{1} &7needed for the night to pass."
+    # {0} = players asleep, {1} = players needed
+    action-bar: "&7Sleeping: &e{0} &7of &e{1}"
+  skip:
+    title: "&a&lDAYBREAK"
+    # {0} = time of day
+    subtitle: "&7Time: &e{0}"
+
+# Money lost or won when a player kills another.
+death:
+  # {0} = killer, {1} = amount lost
+  lose-money: "&8[&c&l!&8] &7You were &cdefeated &7by &b{0}&7 and lost &e${1}&7."
+  # {0} = victim, {1} = amount won
+  win-money: "&8[&a&l!&8] &7You &adefeated &b{0}&7 and gained &e${1}&7."
+
+# /dnp status for administrators and the console.
+status:
+  header: "<prefix> &7This is the status of the managed worlds."
+  # {0} = world, {1} = phase, {2} = PvP state, {3} = time left
+  world: "<prefix> &7World: &e{0}\n&7Phase: {1}\n&7Combat: {2}\n&7Time left: &e{3}"
+  none: "<prefix> &7No world is managed yet. To add one, an administrator can type &e/dnp&7 in the game to open the menu, then click &fWorlds&7."
+  # {0} = world, {1} = what combat was set to, {2} = time left
+  override-timed: "<prefix> &7Combat in &e{0} &7was set by an administrator to {1}&7. Time left: &e{2}&7."
+  # {0} = world, {1} = what combat was set to
+  override-open: "<prefix> &7Combat in &e{0} &7was set by an administrator to {1}&7. The change stays until an administrator removes it."
+  # What a player without administrator permission sees: only the world they are in.
+  player:
+    # {0} = the phase, colored
+    phase: "&7Phase: {0}"
+    # {0} = whether combat is allowed, colored
+    combat: "&7Combat: {0}"
+    # {0} = time until the phase changes
+    time-left: "&7Time left: &e{0}"
+    unmanaged: "&7This world has no day and night rule for combat."
+
+# Text returned by the PlaceholderAPI placeholders.
+placeholders:
+  pvp:
+    enabled: "&cEnabled"
+    disabled: "&aDisabled"
+  phase:
+    day: "&aDay"
+    night: "&cNight"
+  time-paused: "&7Paused"
+  world-unmanaged: "&7Not available"
+  ranking:
+    empty: "&7-"
+
+# Update notice shown to admins when they join.
+update:
+  available: "<prefix> &7A new update is available."
+  # {0} = installed version
+  current-version: "<prefix> &7Installed version: &e{0}"
+  # {0} = newest version
+  latest-version: "<prefix> &7New version: &e{0}"
+  click: "&a&nClick here to update"
+
+# Command output.
+commands:
+  help:
+    title: "<prefix> &aThese are the commands you can use:"
+    # {0} = the command with its arguments
+    line: "&e{0}"
+    menu: "<prefix> &7To open the menu where you manage worlds, profiles, tiers and the language, type &e/dnp&7."
+  errors:
+    not-found: "&8[&c&l!&8] &7That command &cwas not found&7. Please check what you typed."
+    no-permission: "&8[&c&l!&8] &7You do not have &cpermission"
+  reload:
+    done: "<prefix> &aThe plugin was reloaded successfully."
+    # {0} = recreated files, one per line and already colored
+    restored: "<prefix> &7The missing files were created again:\n{0}"
+    no-worlds: "<prefix> &7No world is managed yet. To add one, an administrator can type &e/dnp&7 in the game to open the menu, then click &fWorlds&7."
+  world:
+    # {0} = world
+    not-configured: "<prefix> &7World &e{0} &7is &cnot configured&7."
+
+# Messages of the hit monitor, /dnp why.
+why:
+  enabled: "<prefix> &7The hit monitor is now &aon&7. Type &e/dnp why&7 again to turn it off."
+  # {0} = player
+  enabled-filter: "<prefix> &7The hit monitor is now &aon &7and shows only the hits of &b{0}&7. Type &e/dnp why&7 again to turn it off."
+  disabled: "<prefix> &7The hit monitor is now &coff&7."
+  console-only: "<prefix> &7The hit monitor can only be used inside the game."
+  # {0} = the name that was typed
+  player-not-found: "<prefix> &7The player &b{0} &7is not online."
+  # {0} = attacker, {1} = victim, {2} = seconds of protection left
+  cause:
+    self-immune: "<prefix> &7The hit of &b{0} &7on &b{1} &7was blocked because &b{0} &cis immune to combat and cannot attack&7."
+    target-immune: "<prefix> &7The hit of &b{0} &7on &b{1} &7was blocked because &b{1} &cis immune to combat between players&7."
+    target-protected: "<prefix> &7The hit of &b{0} &7on &b{1} &7was blocked because &b{1} &cis protected from combat&7. Seconds left: &e{2}&7."
+    world-day-only: "<prefix> &7The hit of &b{0} &7on &b{1} &7was blocked because &ccombat is only allowed at night in this world&7."
+    world-disabled: "<prefix> &7The hit of &b{0} &7on &b{1} &7was blocked because &ccombat is turned off in this world&7."
+    claim: "<prefix> &7The hit of &b{0} &7on &b{1} &7was blocked because &cone of them is inside land protected by GriefPrevention&7."
+    worldguard: "<prefix> &7The hit of &b{0} &7on &b{1} &7was blocked because &cWorldGuard does not allow combat at this place&7."
+    griefprevention: "<prefix> &7The hit of &b{0} &7on &b{1} &7was blocked because &cGriefPrevention does not allow combat inside this protected land&7."
+    other-plugin: "<prefix> &7The hit of &b{0} &7on &b{1} &7was blocked by &canother plugin&7, which could not be identified."
+    allowed-bypass: "<prefix> &7The hit of &b{0} &7on &b{1} &7was allowed because &b{0} &ahas the permission &ednp.bypass&7."
+    allowed-day-flag: "<prefix> &7The hit of &b{0} &7on &b{1} &7was allowed because &athe WorldGuard flag &eallow-pvp-on-day &ais turned on for both of them&7."
+    allowed-night: "<prefix> &7The hit of &b{0} &7on &b{1} &7was allowed because &acombat is allowed at night in this world&7."
+    allowed-always: "<prefix> &7The hit of &b{0} &7on &b{1} &7was allowed because &acombat is turned on in this world&7."
+    allowed-by-other-plugin: "<prefix> &7The hit of &b{0} &7on &b{1} &7was allowed by &aanother plugin&7, which could not be identified, after it had been blocked."
+
+# Forcing combat on or off for a while, /dnp pvp.
+override:
+  usage: "<prefix> &7To use this command, type &e/dnp pvp <world> always|never|auto&7 and, if you want, how long it lasts, for example &e30m&7, &e2h&7 or &e1h30m&7. The time can be from one minute to seven days."
+  # {0} = world
+  usage-state: "<prefix> &7To change combat in the world &e{0}&7, type &e/dnp pvp {0} always|never|auto&7. The word &ealways&7 allows combat at all times, the word &enever&7 forbids it and the word &eauto&7 gives the world back to its normal rule."
+  # {0} = world
+  usage-auto: "<prefix> &7The word &eauto&7 removes the change right away, so it does not take a time. To remove the change in the world &e{0}&7, type &e/dnp pvp {0} auto&7."
+  bad-duration: "<prefix> &7That time is not valid. Type hours and minutes, for example &e30m&7, &e2h&7 or &e1h30m&7, from one minute to seven days."
+  # {0} = the name that was typed
+  not-managed: "<prefix> &7The world &e{0} &7is not managed, so its combat cannot be changed."
+  # {0} = world
+  none-to-clear: "<prefix> &7The world &e{0} &7has no combat change to remove."
+  # {0} = world
+  cleared: "<prefix> &7The combat change in the world &e{0} &7was removed. The normal rule of the world applies again."
+  # {0} = world, {1} = what combat was set to, {2} = how long it lasts
+  set-timed: "<prefix> &7Combat in the world &e{0} &7is now {1} &7for &e{2}&7."
+  # {0} = world
+  set-open: "<prefix> &7Combat in the world &e{0} &7is now {1}&7. To remove this change, type &e/dnp pvp {0} auto&7."
+  state:
+    always: "&callowed at all times"
+    never: "&aforbidden"
+  units:
+    hour: "hour"
+    hours: "hours"
+    minute: "minute"
+    minutes: "minutes"
+    and: "and"
+  # Told to the players of the world.
+  announce:
+    # {0} = how long it lasts
+    always-timed: "&8[&c&l!&8] &7Combat is now &callowed &7in this world for &e{0}&7."
+    always-open: "&8[&c&l!&8] &7Combat is now &callowed &7in this world until an administrator removes this change."
+    never-timed: "&8[&a&l!&8] &7Combat is now &aforbidden &7in this world for &e{0}&7."
+    never-open: "&8[&a&l!&8] &7Combat is now &aforbidden &7in this world until an administrator removes this change."
+    ended: "&8[&e&l!&8] &7Combat in this world follows its normal rule again."
+
+# The leaderboard of kills and deaths, /dnp top and /dnp ranking.
+ranking:
+  # Told to administrators.
+  disabled: "<prefix> &7The leaderboard is turned off. To turn it on, set &eenabled&7 to &etrue&7 in the section &eranking&7 of the file &econfig.yml&7 and type &e/dnp reload&7."
+  unavailable: "<prefix> &7The leaderboard is not available right now. Please check the server console for the reason and try again later."
+  error: "<prefix> &cThe leaderboard could not finish that command&7. Please check the server console for the reason."
+  usage: "<prefix> &7To manage the leaderboard, type &e/dnp ranking reset <week|all> [world]&7, &e/dnp ranking remove <player>&7 or &e/dnp ranking restore <player>&7."
+  # {0} = player
+  player-unknown: "<prefix> &7No player named &b{0} &7is on the leaderboard."
+  scope:
+    all: "all worlds"
+  period:
+    week: "this week"
+    all: "all time"
+  # Told to players and administrators.
+  top:
+    disabled: "&7The leaderboard is turned off on this server."
+    unavailable: "&7The leaderboard is not available right now. Please try again later."
+    error: "&cThe leaderboard could not answer that command&7. Please try again later."
+    empty: "&7Nobody is on the leaderboard yet."
+    # {0} = world
+    world-unknown: "&7The world &e{0} &7has no leaderboard."
+    # {0} = scope, {1} = period
+    header: "&8[&e&l!&8] &7Leaderboard for &e{0}&7, &e{1}&7:"
+    # {0} = position, {1} = player, {2} = kills, {3} = deaths
+    line: "&e{0}. &b{1} &8- &7Kills: &e{2} &7Deaths: &e{3}"
+  top-usage: "&7To see the leaderboard, type &e/dnp top&7 and, if you want, the word &eweek&7 or &eall&7 and the name of a world. To see a player, type &e/dnp top&7 and the name of the player."
+  stats:
+    # {0} = player
+    header: "&7These are the results of &b{0}&7."
+    # {0} = player
+    none: "&b{0} &7has no results on the leaderboard yet."
+    # {0} = world, {1} = kills, {2} = deaths
+    world-line: "&7World: &e{0} &7Kills: &e{1} &7Deaths: &e{2}"
+    # {0} = kills, {1} = deaths
+    total-line: "&7Total in all worlds. Kills: &e{0} &7Deaths: &e{1}"
+  # The button that follows the warning when a player runs a deletion.
+  confirm-button: "&a&l[Confirm]"
+  # {0} = the command the button runs
+  confirm-hover: "&7Click to confirm. This runs &e{0}&7."
+  reset:
+    usage: "<prefix> &7To delete the results of the leaderboard, type &e/dnp ranking reset <week|all> [world]&7. The word &eweek&7 deletes the results of this week, the word &eall&7 deletes the results of all time and, if you want, the name of a world deletes only the results of that world."
+    # {0} = scope, {1} = period, {2} = the command to type again
+    confirm-needed: "<prefix> &7This deletes the results of &e{0}&7 for &e{1}&7 and cannot be undone. To confirm, type &e{2}&7."
+    # Shown to players, followed by the confirm button. {0} = scope, {1} = period
+    confirm-click: "<prefix> &7This deletes the results of &e{0}&7 for &e{1}&7 and cannot be undone."
+    # {0} = number of entries deleted
+    done: "<prefix> &aThe results were deleted&7. Entries deleted: &e{0}&7."
+  remove:
+    usage: "<prefix> &7To delete all the results of a player and stop counting them, type &e/dnp ranking remove <player>&7."
+    # {0} = player, {1} = the command to type again
+    confirm-needed: "<prefix> &7This deletes all the results of &b{0}&7 and stops counting them, and the deletion cannot be undone. To confirm, type &e{1}&7."
+    # Shown to players, followed by the confirm button. {0} = player
+    confirm-click: "<prefix> &7This deletes all the results of &b{0}&7 and stops counting them, and the deletion cannot be undone."
+    # {0} = player
+    done: "<prefix> &aThe results of &b{0} &awere deleted&7. They will not be counted until you type &e/dnp ranking restore {0}&7."
+  restore:
+    usage: "<prefix> &7To count a player on the leaderboard again, type &e/dnp ranking restore <player>&7. The results that were deleted do not come back."
+    # {0} = player
+    done: "<prefix> &b{0} &7will be counted on the leaderboard again. The results that were deleted do not come back."
+
+# Settings menu opened by /dnp.
+gui:
+  # Groups of settings.
+  sections:
+    time:
+      label: "Time"
+      description: "&7Chooses when night begins and, if you want, how many real seconds the day and the night last."
+    sleep:
+      label: "Sleeping"
+      description: "&7Chooses whether sleeping makes the night pass in this world, how many players must be asleep, and the messages and the animation shown while the night passes."
+    pvp:
+      label: "PvP"
+      description: "&7Chooses when players can fight each other and which items they keep when another player kills them."
+    protection:
+      label: "Protection"
+      description: "&7Protects new players and players who have just respawned from combat, and decides whether combat is allowed in protected land."
+    difficulty:
+      label: "Difficulty"
+      description: "&7Changes the difficulty of the world when day or night begins."
+    notify:
+      label: "Notifications"
+      description: "&7Chooses what players see and hear when day or night begins: chat messages, a title, a sound, a countdown and a boss bar."
+    death-penalty:
+      label: "Death penalty"
+      description: "&7Makes a player lose money when another player kills them."
+    tiers:
+      label: "Tiers"
+      description: "&7Lets players who have the permission of a tier receive that tier's benefits in this world."
+    ranking:
+      label: "Leaderboard"
+      description: "&7Sets how the kills and deaths between players are counted for the leaderboard in this world."
+
+  # One entry per setting. "zero" says what a value of 0 means, where 0 is special.
+  # Descriptions are gray; quantities in them are yellow and return to gray.
+  settings:
+    time:
+      follow-world:
+        label: "World to follow"
+        description: "&7Makes this world use the same day and night as another managed world. This is needed for worlds that have no time of their own, such as the Nether. To stop following another world, restore the default value of this setting."
+      night-starts-at:
+        label: "Night starts at"
+        description: "&7Chooses the moment of the day when night begins. The day goes from &e0&7 to &e23999&7: &e0&7 is sunrise, &e6000&7 is noon, &e12000&7 is sunset and &e18000&7 is midnight."
+      custom-cycle:
+        enabled:
+          label: "Custom day and night length"
+          description: "&7Makes the day and the night last the number of real seconds you choose, instead of the normal Minecraft length. The settings 'Day length' and 'Night length' choose how long each one lasts."
+        day-seconds:
+          label: "Day length (seconds)"
+          description: "&7How many real seconds the day lasts when the custom length is on. For example, &e600 seconds&7 is &e10 minutes&7."
+        night-seconds:
+          label: "Night length (seconds)"
+          description: "&7How many real seconds the night lasts when the custom length is on. For example, &e600 seconds&7 is &e10 minutes&7."
+    sleep:
+      allowed:
+        label: "Sleeping makes the night pass"
+        description: "&7When on, the night passes when enough players are asleep. When off, players can still lie in a bed and set their respawn point, but the night does not pass. This only applies to worlds that have a clock of their own, so the Nether and worlds that follow another world are not affected."
+      players-needed-percent:
+        label: "Players needed to sleep (percent)"
+        description: "&7The percentage of the players in the world who must be asleep for the night to pass. For example, &e50&7 means that half of the players must be asleep. Spectators are not counted."
+      animation:
+        enabled:
+          label: "Night passes quickly"
+          description: "&7When on, the night passes quickly in front of the players, with a title on the screen that shows the time of day, instead of jumping to the morning at once."
+        seconds:
+          label: "Night animation length (seconds)"
+          description: "&7How many real seconds the night takes to pass when the animation is on. For example, &e10&7 seconds."
+        clock-format:
+          label: "Time format in the title"
+          description: "&7How the time of day is written in the animation title. For example, &e18:30&7 with the &e24 hours&7 format and &e6:30 PM&7 with the &e12 hours&7 format."
+      progress:
+        chat:
+          label: "Sleeping progress in the chat"
+          description: "&7When on, players in the world receive a chat message telling how many players are asleep and how many are needed for the night to pass."
+        action-bar:
+          label: "Sleeping progress above the hotbar"
+          description: "&7When on, the same information is shown above the hotbar of the players in the world."
+    pvp:
+      mode:
+        label: "PvP mode"
+        description: "&7Chooses when players can fight each other in this world. 'Follows day and night' allows combat only at night, 'Always on' allows it at any time and 'Always off' never allows it."
+      keep:
+        hotbar:
+          label: "Hotbar items kept (percent)"
+          description: "&7The percentage of the item stacks in the hotbar that a player keeps after being killed by another player. The other stacks drop where the player died."
+        inventory:
+          label: "Inventory items kept (percent)"
+          description: "&7The percentage of the item stacks in the main inventory, which is everything except the hotbar, the armor and the offhand, that a player keeps after being killed by another player. The other stacks drop where the player died."
+        armor:
+          label: "Armor pieces kept (percent)"
+          description: "&7The percentage of the armor pieces that a player keeps after being killed by another player. The other pieces drop where the player died."
+        offhand:
+          label: "Offhand item kept (percent)"
+          description: "&7The percentage of the offhand item that a player keeps after being killed by another player. The offhand holds a single stack, so the item is normally either kept whole or dropped whole."
+        split-stacks:
+          label: "Split item stacks"
+          description: "&7When on, the percentage applies to the items inside each stack, so a player can keep part of a stack. When off, each stack is either kept whole or dropped whole."
+    protection:
+      newbie-seconds:
+        label: "New player protection (seconds)"
+        description: "&7Protects a player from combat for this many seconds after joining the server for the first time. The time only counts while the player is online."
+        zero: "Off"
+      respawn-seconds:
+        label: "Respawn protection (seconds)"
+        description: "&7Protects a player from combat for this many seconds after respawning."
+        zero: "Off"
+      allow-pvp-in-claims:
+        label: "Combat in protected land"
+        description: "&7When on, players can fight inside land protected with GriefPrevention whenever combat is allowed in the world. When off, that land stays protected from combat."
+    difficulty:
+      enabled:
+        label: "Change difficulty with day and night"
+        description: "&7When on, the world uses the day difficulty from daybreak and the night difficulty from nightfall. Both difficulties are chosen in the settings 'Day difficulty' and 'Night difficulty'."
+      day:
+        label: "Day difficulty"
+        description: "&7The difficulty the world uses during the day. It only applies when the difficulty change is on."
+      night:
+        label: "Night difficulty"
+        description: "&7The difficulty the world uses during the night. It only applies when the difficulty change is on."
+    notify:
+      chat:
+        phase-change:
+          label: "Chat message at day and night"
+          description: "&7Sends a chat message to the players in the world when day or night begins."
+        pvp-blocked:
+          label: "Message when combat is blocked"
+          description: "&7Tells a player in the chat that combat is not allowed when their hit on another player is blocked."
+      title:
+        enabled:
+          label: "Title at day and night"
+          description: "&7Shows a large title on the screen of the players in the world when day or night begins."
+        fade-in:
+          label: "Title fade-in time (seconds)"
+          description: "&7How many seconds the title takes to fade in. Decimals are accepted, using a dot as the separator, such as &e0.5&7."
+        stay:
+          label: "Title display time (seconds)"
+          description: "&7How many seconds the title stays fully visible. Decimals are accepted, using a dot as the separator, such as &e0.5&7."
+        fade-out:
+          label: "Title fade-out time (seconds)"
+          description: "&7How many seconds the title takes to fade out. Decimals are accepted, using a dot as the separator, such as &e0.5&7."
+      sound:
+        enabled:
+          label: "Sound at day and night"
+          description: "&7Plays a sound for the players in the world when day or night begins."
+        day:
+          name:
+            label: "Daybreak sound"
+            description: "&7The sound played when the day begins. Its volume and pitch are set in the settings 'Daybreak sound volume' and 'Daybreak sound pitch'."
+          volume:
+            label: "Daybreak sound volume"
+            description: "&7How loud the daybreak sound is, from &e0&7 (silent) to &e1&7 (full volume). Use a dot as the decimal separator."
+          pitch:
+            label: "Daybreak sound pitch"
+            description: "&7How high or low the daybreak sound is, from &e0.5&7 (lower) to &e2&7 (higher). &e1&7 is the normal pitch. Use a dot as the decimal separator."
+        night:
+          name:
+            label: "Nightfall sound"
+            description: "&7The sound played when the night begins. Its volume and pitch are set in the settings 'Nightfall sound volume' and 'Nightfall sound pitch'."
+          volume:
+            label: "Nightfall sound volume"
+            description: "&7How loud the nightfall sound is, from &e0&7 (silent) to &e1&7 (full volume). Use a dot as the decimal separator."
+          pitch:
+            label: "Nightfall sound pitch"
+            description: "&7How high or low the nightfall sound is, from &e0.5&7 (lower) to &e2&7 (higher). &e1&7 is the normal pitch. Use a dot as the decimal separator."
+      countdown:
+        enabled:
+          label: "Countdown in chat"
+          description: "&7Sends countdown messages in the chat before day or night begins, at the moments chosen in the setting 'Countdown moments'."
+        seconds:
+          label: "Countdown moments (seconds)"
+          description: "&7The number of seconds before the change at which a countdown message is sent. For example, the numbers &e60&7 and &e10&7 send one message &eone minute&7 before the change and another &eten seconds&7 before it."
+      boss-bar:
+        enabled:
+          label: "Boss bar with time left"
+          description: "&7Shows a bar at the top of the screen with the time left until day or night begins."
+        style:
+          label: "Boss bar style"
+          description: "&7Chooses whether the boss bar is solid or divided into segments."
+        color:
+          day:
+            label: "Boss bar color by day"
+            description: "&7The color of the boss bar during the day."
+          night:
+            label: "Boss bar color by night"
+            description: "&7The color of the boss bar during the night."
+    death-penalty:
+      enabled:
+        label: "Money lost on death"
+        description: "&7When on, a player killed by another player loses a percentage of their money, and a money plugin that works with Vault is needed. The percentage comes from the permission &ednp.losemoney.<percent>&7, for example &ednp.losemoney.10&7 for &eten percent&7."
+      only-at-night:
+        label: "Only at night"
+        description: "&7When on, money is lost only if the death happens at night. When off, it is lost at any time of day."
+      killer-gets-money:
+        label: "Killer receives the money"
+        description: "&7When on, the money lost by the player who died is given to the player who killed them. When off, that money is simply removed."
+      max-amount:
+        label: "Most money lost per death"
+        description: "&7The most money a player can lose in a single death, however high the percentage is."
+        zero: "No limit"
+    tiers:
+      enabled:
+        label: "Tiers in this world"
+        description: "&7When on, players who have the permission of a tier receive its benefits in this world. When off, tiers are ignored here and every player uses the values of the world."
+    ranking:
+      repeat-kill-minutes:
+        label: "Minutes between kills of the same pair"
+        description: "&7How many minutes must pass before the same player killing the same player again counts for the leaderboard. This stops two players from taking turns killing each other to climb the leaderboard."
+        zero: "Every kill counts"
+
+  # Names of the choices offered by settings with a list of options.
+  options:
+    sleep:
+      animation:
+        clock-format:
+          24h: "24 hours"
+          12h: "12 hours"
+    pvp:
+      mode:
+        cycle: "Follows day and night"
+        always: "Always on"
+        never: "Always off"
+    difficulty:
+      day:
+        PEACEFUL: "Peaceful"
+        EASY: "Easy"
+        NORMAL: "Normal"
+        HARD: "Hard"
+      night:
+        PEACEFUL: "Peaceful"
+        EASY: "Easy"
+        NORMAL: "Normal"
+        HARD: "Hard"
+    notify:
+      boss-bar:
+        style:
+          SOLID: "Solid"
+          SEGMENTED_6: "6 segments"
+          SEGMENTED_10: "10 segments"
+          SEGMENTED_12: "12 segments"
+          SEGMENTED_20: "20 segments"
+        color:
+          day:
+            PINK: "Pink"
+            BLUE: "Blue"
+            RED: "Red"
+            GREEN: "Green"
+            YELLOW: "Yellow"
+            PURPLE: "Purple"
+            WHITE: "White"
+          night:
+            PINK: "Pink"
+            BLUE: "Blue"
+            RED: "Red"
+            GREEN: "Green"
+            YELLOW: "Yellow"
+            PURPLE: "Purple"
+            WHITE: "White"
+
+  # Sent to the administrator in chat when a typed value is not accepted.
+  reject:
+    empty: "<prefix> &7The message was &cempty&7. Please type a value and send it again."
+    not-a-whole-number: "<prefix> &7That is &cnot a whole number&7. Please type a whole number without decimals, such as &e10&7."
+    not-a-number: "<prefix> &7That is &cnot a number&7. Please type a number and use a dot, not a comma, as the decimal separator. For example, &e0.5&7."
+    # {0} = minimum, {1} = maximum
+    out-of-range: "<prefix> &7That value is &coutside the allowed range&7. Please type a value from &e{0}&7 to &e{1}&7."
+    # {0} = minimum; used when the setting has no maximum
+    out-of-range-minimum: "<prefix> &7That value is &cbelow the allowed minimum&7. Please type &e{0}&7 or more."
+    not-true-or-false: "<prefix> &7That answer is &cnot valid&7. Please type &etrue&7 to turn it on or &efalse&7 to turn it off."
+    not-an-option: "<prefix> &7That is &cnot one of the available options&7. Please choose one of the options shown in the menu."
+    unknown-sound: "<prefix> &7That sound &cdoes not exist&7. Please check the name and type it again. For example, &eentity.chicken.ambient&7. To see the available names, type &e/playsound &7in the chat without sending it and press the Tab key."
+    not-a-followable-world: "<prefix> &7That world &ccannot be followed&7. Please type the name of another managed world that has a working day and night and does not depend on this world."
+    duplicate: "<prefix> &7That value is &calready in the list&7. Please type a different value."
+
+  # Titles of the menu screens.
+  titles:
+    main: "DayNightPvP"
+    sections: "Groups of settings"
+    settings: "Settings"
+    number: "Change the value"
+    int-list: "Numbers in the list"
+    worlds: "Managed worlds"
+    # {0} = world
+    world: "World: {0}"
+    add-world: "Add a world"
+    pick-profile: "Choose a profile"
+    confirm: "Are you sure?"
+    profiles: "Profiles"
+    # {0} = profile
+    profile: "Profile: {0}"
+    tiers: "Tiers"
+    # {0} = tier
+    tier: "Tier: {0}"
+    languages: "Languages"
+
+  # Names and descriptions of the menu buttons.
+  buttons:
+    reload:
+      name: "&aReload"
+      description: "&7Reads the configuration and language files again and applies them without restarting the server. Default files that were deleted are created again."
+      action: "&7Click to reload."
+    back: "&7Back"
+    previous: "&7Previous page"
+    next: "&7Next page"
+    # {0} = current page, {1} = number of pages
+    page-indicator: "&7Page &e{0}&7 of &e{1}"
+    confirm: "&aConfirm"
+    cancel: "&cCancel"
+    type-value: "&eType a value"
+    add: "&aAdd a number"
+    restore-default: "&eRestore the default"
+    worlds:
+      name: "&aWorlds"
+      description: "&7Shows the worlds that the plugin manages, with the profile and the phase of each one, and lets you add, change or remove worlds."
+    add-world: "&aAdd a world"
+    remove-world: "&cRemove this world"
+    profile: "&eProfile"
+    confirm-remove: "&cConfirm the removal"
+    confirm-delete: "&cConfirm the deletion"
+    cancel-remove: "&aCancel and keep it"
+    profiles:
+      name: "&aProfiles"
+      description: "&7Shows the profiles, which are sets of settings that worlds can share, and the worlds that use each one. You can create, duplicate, change and delete profiles."
+    new-profile: "&aNew profile"
+    duplicate: "&eDuplicate this profile"
+    delete: "&cDelete this profile"
+    used-by: "&eWorlds using this profile"
+    tiers:
+      name: "&aTiers"
+      description: "&7Shows the tiers, which give players who have the permission of a tier their own values for the items they keep after being killed by another player and for the protection after respawning. You can create, duplicate, change and delete tiers."
+    new-tier: "&aNew tier"
+    # Written without color codes: the menu colors them and also uses them as the name of the value being changed.
+    priority: "Priority"
+    permission: "Permission"
+    tier-settings: "&eSettings of this tier"
+    duplicate-tier: "&eDuplicate this tier"
+    delete-tier: "&cDelete this tier"
+    language:
+      name: "&aLanguage"
+      description: "&7Chooses the language of this menu and of the messages the plugin sends. The available languages are the files in the folder &elang&7."
+
+  # Lines shown in the description of the menu items. Values such as On, Off and None are colored by the menu.
+  lore:
+    # {0} = the value
+    current-value: "&7Current value: {0}"
+    new-value: "&7New value: &e{0}"
+    minimum: "&7Minimum: &e{0}"
+    maximum: "&7Maximum: &e{0}"
+    # {0} = what a value of 0 means
+    when-zero: "&7When zero: &f{0}"
+    source-own-world: "&7Source: &fSet in this world"
+    # {0} = profile
+    source-inherited: "&7Source: &fInherited from the profile &e{0}"
+    source-default: "&7Source: &fDefault value of the plugin"
+    source-own-profile: "&7Source: &fSet in this profile"
+    source-own-tier: "&7Source: &fSet in this tier"
+    source-world-value: "&7Source: &fThe world the player is in"
+    uses-world-value: "Uses the value of each world"
+    value-on: "On"
+    value-off: "Off"
+    none: "None"
+    list-entries: "&7Numbers in the list:"
+    # {0} = number of entries that are not shown
+    list-more: "&7And &e{0}&7 more"
+    # {0} = the number
+    list-entry: "&7Number: &e{0}"
+    click-change: "&7Click to change."
+    click-restore: "&7Right-click to restore the default."
+    click-open: "&7Click to open."
+    click-remove: "&7Click to remove this number from the list."
+    # {0} = sound name
+    sound-name: "&7Sound: &e{0}"
+    # {0} = volume
+    sound-volume: "&7Volume: &e{0}"
+    # {0} = pitch
+    sound-pitch: "&7Pitch: &e{0}"
+    # {0} = the name of the option
+    option-selected: "&a» {0}"
+    option-other: "&7  {0}"
+    # {0} = profile
+    profile: "&7Profile: &e{0}"
+    # {0} = the phase, colored
+    phase: "&7Phase: {0}"
+    # {0} = whether combat is allowed, colored
+    combat: "&7Combat: {0}"
+    # {0} = time until the phase changes
+    time-left: "&7Time left: &e{0}"
+    not-loaded: "Not loaded"
+    no-clock: "No day and night"
+    unreadable-file: "&cThe file of this world could not be read, so the world cannot be changed. Please correct the file and reload the plugin, or remove the world."
+    # {0} = number of worlds
+    used-by-count: "&7Worlds using it: &e{0}"
+    used-by: "&7Used by:"
+    current-profile: "&aThe world uses this profile now."
+    profile-help: "&7Chooses the profile this world takes its settings from. A setting changed in the world itself always wins over the profile."
+    click-pick: "&7Click to use this profile."
+    click-add: "&7Click to add this world."
+    click-remove-world: "&7Click to remove this world."
+    remove-world: "&7Stops managing this world. Its file is moved to the folder &eworlds/.removed&7, so you can restore it by hand."
+    # {0} = world
+    confirm-remove-world: "&fRemove the world &e{0}&f?"
+    no-worlds: "&7No world is managed yet."
+    no-worlds-to-add: "&7No loaded world is left to add."
+    # {0} = number of worlds a change to the profile reaches
+    affects-worlds: "&7Worlds affected: &e{0}"
+    duplicate-profile: "&7Creates a copy of this profile with all of its values. You will be asked in the chat for the name of the copy."
+    click-duplicate: "&7Click to duplicate this profile."
+    delete-profile: "&7Deletes this profile and moves its file to the folder &eprofiles/.removed&7, so you can restore it by hand."
+    delete-profile-rule: "&7A profile that worlds use cannot be deleted, and the profile &edefault&7 cannot be deleted at all."
+    click-delete: "&7Click to delete this profile."
+    # {0} = profile
+    confirm-delete-profile: "&fDelete the profile &e{0}&f?"
+    # {0} = priority
+    priority: "&7Priority: &e{0}"
+    # {0} = permission
+    permission: "&7Permission: &e{0}"
+    priority-help: "&7Decides which tier applies when a player has the permission of more than one tier: the tier with the highest number is used. Values that tier does not set follow the world the player is in."
+    permission-help: "&7Players receive this tier only when they have this permission. Give it to a player or to a group with your permissions plugin."
+    tier-settings-help: "&7Chooses the values that players with this tier receive. A value you do not set here follows the world the player is in."
+    no-tiers: "&7No tier exists yet. To create one, click &fNew tier&7 at the bottom right."
+    duplicate-tier: "&7Creates a copy of this tier with all of its values. You will be asked in the chat for the name of the copy."
+    click-duplicate-tier: "&7Click to duplicate this tier."
+    delete-tier: "&7Deletes this tier and moves its file to the folder &etiers/.removed&7, so you can restore it by hand. Players who have its permission stop receiving it."
+    click-delete-tier: "&7Click to delete this tier."
+    # {0} = tier
+    confirm-delete-tier: "&fDelete the tier &e{0}&f?"
+    click-restore-tier: "&7Right-click to use the value of each world again."
+    language-current: "&7Current: &aYes"
+    click-select: "&7Click to use this language."
+
+  # Chat messages sent to the administrator while the plugin waits for a typed value.
+  input:
+    # {0} = the word that cancels, {1} = seconds to answer
+    cancel-line: "<prefix> &7To cancel, type &e{0}&7 or click the button below. You have &e{1} seconds&7 to answer."
+    cancel-button: "&c&l[Cancel]"
+    # The word an administrator types to cancel; the English word cancel always works too.
+    cancel-word: "cancel"
+    timeout: "<prefix> &7The time to answer has ended and nothing was changed. Type &e/dnp&7 to open the menu again."
+    cancelled: "<prefix> &7The request was cancelled and nothing was changed."
+    # {0} = setting
+    number: "<prefix> &7Type the new value for &f{0}&7."
+    minimum: "<prefix> &7Minimum: &e{0}"
+    maximum: "<prefix> &7Maximum: &e{0}"
+    decimal: "<prefix> &7Decimals are accepted, using a dot as the separator. For example, &e0.5&7."
+    # {0} = setting
+    list-item: "<prefix> &7Type the number to add to the list in the setting &f{0}&7."
+    sound:
+      # {0} = setting
+      what: "<prefix> &7Type the name of the sound for the setting &f{0}&7. The name may start with &eminecraft:&7 or not."
+      example: "<prefix> &7Example: &eentity.chicken.ambient"
+      list: "<prefix> &7To see the available sounds, type &e/playsound &7in the chat without sending it and press the Tab key."
+    follow-world:
+      # {0} = world being edited
+      what: "<prefix> &7Type the name of the world that &e{0}&7 should follow. The accepted worlds are listed below."
+      # {0} = world
+      world: "<prefix> &7World: &e{0}"
+      none: "<prefix> &7No other world can be followed right now. A world can only follow a managed world that has its own day and night and does not depend on this world. Type &e/dnp&7 to open the menu again."
+    profile-name: "<prefix> &7Type the name of the new profile. Use lowercase letters, digits, hyphens and underscores, with up to &e32 characters&7. For example, &evip-players&7."
+    # {0} = profile being duplicated
+    duplicate-name: "<prefix> &7Type the name of the copy of the profile &e{0}&7. Use lowercase letters, digits, hyphens and underscores, with up to &e32 characters&7. For example, &evip-players&7."
+    tier-name: "<prefix> &7Type the name of the new tier. Use lowercase letters, digits, hyphens and underscores, with up to &e32 characters&7. For example, &evip-plus&7."
+    # {0} = tier being duplicated
+    tier-duplicate-name: "<prefix> &7Type the name of the copy of the tier &e{0}&7. Use lowercase letters, digits, hyphens and underscores, with up to &e32 characters&7. For example, &evip-plus&7."
+
+  # Chat messages sent to the administrator about what happened in the menu.
+  feedback:
+    permission-lost: "<prefix> &7You no longer have &cpermission &7to use this menu."
+    # {0} = setting, {1} = new value
+    saved: "<prefix> &aThe change was saved. &f{0} &7is now {1}&7."
+    # {0} = setting
+    restored: "<prefix> &aThe setting &f{0}&a was restored to its default."
+    # {0} = setting
+    restored-tier: "<prefix> &aThe tier no longer sets &f{0}&a, so players with it use the value of the world again."
+    save-failed: "<prefix> &cThe change could not be saved&7, so nothing was changed. Please check that the file is valid and that the server can write to it, then try again. The server console has the details."
+    target-gone: "<prefix> &7The world, profile or tier you were editing &cno longer exists&7, so nothing was changed. You were taken back to the menu."
+    # {0} = world, {1} = profile
+    world-added: "<prefix> &aThe world &e{0} &awas added with the profile &e{1}&a."
+    # {0} = world
+    world-removed: "<prefix> &aThe world &e{0} &awas removed. &7Its file was moved to the folder &eworlds/.removed&7, so you can restore it by hand."
+    # {0} = world, {1} = profile
+    profile-changed: "<prefix> &aThe profile of the world &e{0} &awas changed to &e{1}&a."
+    # {0} = world
+    world-unreadable: "<prefix> &7The file of the world &e{0}&7 &ccould not be read&7, so the world cannot be changed. Please correct the file and reload the plugin, or remove the world in the list of worlds."
+    # {0} = world
+    world-already-removed: "<prefix> &7The file of the world &e{0}&7 &cno longer exists&7, so there was nothing to remove. The list of worlds was updated."
+    # {0} = profile
+    profile-created: "<prefix> &aThe profile &e{0} &awas created. &7To use it, open a world and choose this profile."
+    # {0} = original profile, {1} = copy
+    duplicated: "<prefix> &aThe profile &e{0} &awas duplicated as &e{1}&a."
+    # {0} = profile
+    deleted: "<prefix> &aThe profile &e{0} &awas deleted. &7Its file was moved to the folder &eprofiles/.removed&7, so you can restore it by hand."
+    delete-blocked-default: "<prefix> &7The profile &edefault&7 &ccannot be deleted&7. It is the profile that new worlds start with. Type &e/dnp&7 to open the menu again."
+    # {0} = profile, {1} = the worlds that use it, one per line
+    delete-blocked-in-use: "<prefix> &7The profile &e{0}&7 &ccannot be deleted&7 while these worlds use it:\n{1}\n&7Please change the profile of these worlds first, then try again. Type &e/dnp&7 to open the menu again."
+    # {0} = profile
+    profile-file-gone: "<prefix> &7The file of the profile &e{0}&7 &cno longer exists&7, so nothing was changed. The list of profiles was updated."
+    # Written for any kind of name, so the names of tiers can use it too
+    name-invalid: "<prefix> &7That name is &cnot valid&7. Please use only lowercase letters, digits, hyphens and underscores, without spaces and with up to &e32 characters&7. For example, &evip-players&7."
+    # {0} = the name typed
+    name-taken: "<prefix> &7The name &e{0}&7 is &calready in use&7. Please type a different name."
+    # {0} = tier
+    tier-created: "<prefix> &aThe tier &e{0} &awas created. &7Please set its priority and its values on the screen that opened, and give players the permission shown there."
+    # {0} = original tier, {1} = copy
+    tier-duplicated: "<prefix> &aThe tier &e{0} &awas duplicated as &e{1}&a. &7The copy starts with the same priority as the original."
+    # {0} = tier
+    tier-deleted: "<prefix> &aThe tier &e{0} &awas deleted. &7Its file was moved to the folder &etiers/.removed&7, so you can restore it by hand."
+    # {0} = language code
+    language-changed: "<prefix> &aThe language was changed to &e{0}&a."
+    # {0} = language code
+    language-file-gone: "<prefix> &7The file of the language &e{0}&7 &cno longer exists&7, so nothing was changed. The list of languages was updated."

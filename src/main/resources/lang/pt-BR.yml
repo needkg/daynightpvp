@@ -1,65 +1,757 @@
-# DayNightPvP Language File
-# DO NOT MODIFY
-version: 17
+# DayNightPvP messages.
+# Colors: &a, &l... and &#RRGGBB. {0}, {1}... are filled in by the plugin; the comment above a message says what each one is.
+# A message missing from this file falls back to the en-US text, so you can delete the ones you do not change.
+lang-version: 2
 
-# =====================
-#     Notifications
-# =====================
-notify-day-chat: "§8[§a§l!§8] §7Combate foi §aDesativado §8(§7Amanheceu§8)"
-notify-night-chat: "§8[§c§l!§8] §7Combate foi §cAtivado §8(§7Anoiteceu§8)"
-notify-day-title: "§a§lAMANHECER"
-notify-day-subtitle: "§7Combate foi §aDesativado"
-notify-night-title: "§c§lANOITECER"
-notify-night-subtitle: "§7Combate foi §cAtivado"
-notify-pvp-disabled: "§8[§c§l!§8] §7Combate §cnão é permitido §7durante o dia"
-notify-player-immune: "§8[§c§l!§8] §7Este jogador está §cimune §7ao combate"
-notify-self-immune: "§8[§c§l!§8] §7Você está §cimune §7ao combate"
+# Shown before every message sent to administrators.
+prefix: "&8[&b&lDayNightPvP&8]"
 
-# =====================
-#      Feedback
-# =====================
-feedback-lose-money: "§8[§c§l!§8] §7Derrotado por §b{0} §8» §cPerdeu ${1}"
-feedback-win-money: "§8[§a§l!§8] §7Derrotou §b{0} §8» §aGanhou ${1}"
-feedback-added-world: "§8[§a§l!§8] §7Mundo §b{0} §7foi §aadicionado"
-feedback-deleted-world: "§8[§c§l!§8] §7Mundo §b{0} §7foi §cremovido"
-feedback-world-is-not-in-settings: "§8[§c§l!§8] §7Mundo §b{0} §7não está §cconfigurado"
-feedback-world-already-exists: "§8[§c§l!§8] §7Mundo §b{0} §7já está §cconfigurado"
-feedback-world-does-not-exist: "§8[§c§l!§8] §7Mundo §b{0} §7não §cexiste"
-feedback-editworld-current-value: "§8[§b§l!§8] §7Valor de '§b{0}§7' é §b{1}"
-feedback-editworld-invalid-setting: "§8[§c§l!§8] §7Configuração '§b{0}§7' não §cexiste"
-feedback-editworld-invalid-value: "§8[§c§l!§8] §7Valor '§b{0}§7' é §cinválido §7para '§b{1}§7'"
-feedback-editworld-success: "§8[§a§l!§8] §7Configuração '§b{0}§7' alterada para §b{1}"
-feedback-editworld-usage: "§8[§b§l!§8] §7Uso: §b/dnp editworld <mundo> <config> [valor]"
-feedback-editworld-available-settings: "§8[§b§l!§8] §7Configurações: §b{0}"
-feedback-editworld-same-value: "§8[§e§l!§8] §7Configuração §b{0} §7já está §b{1}"
-feedback-editworld-title: "§a§lConfigurações disponíveis"
-feedback-editworld-setting-details-title: "§8[§b§l!§8] §7Configuração: §b{0}"
-feedback-editworld-setting-description: "§8[§7§l!§8] §7Descrição: §7{0}"
-feedback-editworld-setting-current-value: "§8[§7§l!§8] §7Atual: §b{0}"
-feedback-editworld-setting-type: "§8[§7§l!§8] §7Tipo: §7{0}"
-feedback-editworld-setting-range: "§8[§7§l!§8] §7Intervalo: §7{0} §8até §7{1}"
-feedback-editworld-setting-suggestions: "§8[§7§l!§8] §7Sugestões: §b{0}"
-feedback-incorrect-command: "§8[§c§l!§8] §7Comando incorreto §8» §b{0}"
-feedback-non-existent-command: "§8[§c§l!§8] §7Comando não encontrado"
-feedback-error-no-permission: "§8[§c§l!§8] §7Você não tem §cpermissão"
-feedback-error-language-in-use: "§8[§e§l!§8] §7Este idioma já está em uso"
-feedback-lang-changed: "§8[§a§l!§8] §7Idioma alterado para §b{0}"
-feedback-update-available: "§8[§e§lDayNightPvP§8] §7Nova atualização disponível"
-feedback-update-check-failed: "§8[§c§l!§8] §7Falha ao verificar atualizações"
-feedback-update-current-version: "§8[§7§l!§8] §7Atual: §c{0}"
-feedback-update-latest-version: "§8[§7§l!§8] §7Nova: §b{0}"
-feedback-reload-plugin: "§8[§a§l!§8] §7Plugin recarregado com sucesso"
-feedback-error: "§c§lERRO"
-feedback-boss-bar-sunset: "§7{0} até o §cAnoitecer"
-feedback-boss-bar-sunrise: "§7{0} até o §aAmanhecer"
+# Day and night changes.
+phase:
+  day:
+    chat: "&8[&a&l!&8] &7Combate foi &aDesativado &8(&7Amanheceu&8)"
+    title: "&a&lAMANHECER"
+    subtitle: "&7Combate foi &aDesativado"
+  night:
+    chat: "&8[&c&l!&8] &7Combate foi &cAtivado &8(&7Anoiteceu&8)"
+    title: "&c&lANOITECER"
+    subtitle: "&7Combate foi &cAtivado"
+  countdown:
+    # {0} = seconds left
+    day: "&8[&a&l!&8] &7Segundos até o amanhecer: &e{0}"
+    # {0} = seconds left
+    night: "&8[&c&l!&8] &7Segundos até o anoitecer: &e{0}"
+  boss-bar:
+    # {0} = time left
+    until-day: "&e{0}&7 até o &aAmanhecer"
+    # {0} = time left
+    until-night: "&e{0}&7 até o &cAnoitecer"
 
-# =====================
-#      Actions
-# =====================
-action-update-found-click: "§a§nClique aqui para atualizar"
+# Told to the player whose hit was cancelled.
+pvp-blocked:
+  daytime: "&8[&c&l!&8] &7Combate &cnão é permitido &7durante o dia"
+  disabled: "&8[&c&l!&8] &7Combate &cnão é permitido &7neste mundo"
+  claim: "&8[&c&l!&8] &7Combate &cnão é permitido &7em terreno protegido"
+  target-immune: "&8[&c&l!&8] &7Este jogador está &cimune &7ao combate"
+  self-immune: "&8[&c&l!&8] &7Você está &cimune &7ao combate"
+  target-protected: "&8[&c&l!&8] &7Este jogador está &cprotegido &7contra combate"
 
-# =====================
-#      Placeholders
-# =====================
-placeholder-pvp-enabled: "§cAtivado"
-placeholder-pvp-disabled: "§aDesativado"
+# Newbie and respawn protection.
+protection:
+  # {0} = seconds
+  started: "&8[&a&l!&8] &7Você está protegido contra combate. Duração em segundos: &e{0}"
+  ended: "&8[&e&l!&8] &7Sua proteção de combate &eacabou"
+
+# Sleeping in a world where the plugin decides whether the night passes.
+sleep:
+  # Told to a player who lies in a bed when sleeping does not make the night pass in this world.
+  cannot-sleep: "&7Você se deita, mas o sono não vem."
+  count:
+    # {0} = players asleep, {1} = players needed
+    chat: "&8[&7&l!&8] &7Dormindo: &e{0} &7de &e{1} &7necessários para a noite passar."
+    # {0} = players asleep, {1} = players needed
+    action-bar: "&7Dormindo: &e{0} &7de &e{1}"
+  skip:
+    title: "&a&lAMANHECER"
+    # {0} = time of day
+    subtitle: "&7Horário: &e{0}"
+
+# Money lost or won when a player kills another.
+death:
+  # {0} = killer, {1} = amount lost
+  lose-money: "&8[&c&l!&8] &7Você foi &cderrotado &7por &b{0}&7 e perdeu &e${1}&7."
+  # {0} = victim, {1} = amount won
+  win-money: "&8[&a&l!&8] &7Você &aderrotou &b{0}&7 e ganhou &e${1}&7."
+
+# /dnp status for administrators and the console.
+status:
+  header: "<prefix> &7Este é o status dos mundos gerenciados."
+  # {0} = world, {1} = phase, {2} = PvP state, {3} = time left
+  world: "<prefix> &7Mundo: &e{0}\n&7Fase: {1}\n&7Combate: {2}\n&7Tempo restante: &e{3}"
+  none: "<prefix> &7Nenhum mundo é gerenciado ainda. Para adicionar algum, um administrador pode digitar &e/dnp&7 no jogo para abrir o menu e clicar em &fMundos&7."
+  # {0} = mundo, {1} = o que o combate foi definido como, {2} = tempo restante
+  override-timed: "<prefix> &7O combate em &e{0} &7foi definido por um administrador como {1}&7. Tempo restante: &e{2}&7."
+  # {0} = mundo, {1} = o que o combate foi definido como
+  override-open: "<prefix> &7O combate em &e{0} &7foi definido por um administrador como {1}&7. A mudança vale até um administrador removê-la."
+  # What a player without administrator permission sees: only the world they are in.
+  player:
+    # {0} = the phase, colored
+    phase: "&7Fase: {0}"
+    # {0} = whether combat is allowed, colored
+    combat: "&7Combate: {0}"
+    # {0} = time until the phase changes
+    time-left: "&7Tempo restante: &e{0}"
+    unmanaged: "&7Este mundo não tem regra de dia e noite para o combate."
+
+# Text returned by the PlaceholderAPI placeholders.
+placeholders:
+  pvp:
+    enabled: "&cAtivado"
+    disabled: "&aDesativado"
+  phase:
+    day: "&aDia"
+    night: "&cNoite"
+  time-paused: "&7Pausado"
+  world-unmanaged: "&7Não disponível"
+  ranking:
+    empty: "&7-"
+
+# Update notice shown to admins when they join.
+update:
+  available: "<prefix> &7Há uma nova atualização disponível."
+  # {0} = installed version
+  current-version: "<prefix> &7Versão instalada: &e{0}"
+  # {0} = newest version
+  latest-version: "<prefix> &7Nova versão: &e{0}"
+  click: "&a&nClique aqui para atualizar"
+
+# Command output.
+commands:
+  help:
+    title: "<prefix> &aEstes são os comandos que você pode usar:"
+    # {0} = o comando com os seus argumentos
+    line: "&e{0}"
+    menu: "<prefix> &7Para abrir o menu em que você gerencia mundos, perfis, tiers e o idioma, digite &e/dnp&7."
+  errors:
+    not-found: "&8[&c&l!&8] &7Esse comando &cnão foi encontrado&7. Por favor, confira o que você digitou."
+    no-permission: "&8[&c&l!&8] &7Você não tem &cpermissão"
+  reload:
+    done: "<prefix> &aO plugin foi recarregado com sucesso."
+    # {0} = recreated files, one per line and already colored
+    restored: "<prefix> &7Os arquivos ausentes foram criados de novo:\n{0}"
+    no-worlds: "<prefix> &7Nenhum mundo é gerenciado ainda. Para adicionar algum, um administrador pode digitar &e/dnp&7 no jogo para abrir o menu e clicar em &fMundos&7."
+  world:
+    # {0} = world
+    not-configured: "<prefix> &7Mundo &e{0} &7não está &cconfigurado&7."
+
+# Mensagens do monitor de golpes, /dnp why.
+why:
+  enabled: "<prefix> &7O monitor de golpes agora está &aligado&7. Digite &e/dnp why&7 de novo para desligá-lo."
+  # {0} = jogador
+  enabled-filter: "<prefix> &7O monitor de golpes agora está &aligado &7e mostra só os golpes de &b{0}&7. Digite &e/dnp why&7 de novo para desligá-lo."
+  disabled: "<prefix> &7O monitor de golpes agora está &cdesligado&7."
+  console-only: "<prefix> &7O monitor de golpes só pode ser usado dentro do jogo."
+  # {0} = o nome que foi digitado
+  player-not-found: "<prefix> &7O jogador &b{0} &7não está online."
+  # {0} = atacante, {1} = alvo, {2} = segundos de proteção restantes
+  cause:
+    self-immune: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi bloqueado porque &b{0} &ctem imunidade a combate e não pode atacar&7."
+    target-immune: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi bloqueado porque &b{1} &ctem imunidade a combate entre jogadores&7."
+    target-protected: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi bloqueado porque &b{1} &cestá protegido contra combate&7. Segundos restantes: &e{2}&7."
+    world-day-only: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi bloqueado porque &co combate só é permitido à noite neste mundo&7."
+    world-disabled: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi bloqueado porque &co combate está desativado neste mundo&7."
+    claim: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi bloqueado porque &cum dos dois está em um terreno protegido pelo GriefPrevention&7."
+    worldguard: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi bloqueado porque &co WorldGuard não permite combate neste local&7."
+    griefprevention: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi bloqueado porque &co GriefPrevention não permite combate dentro deste terreno protegido&7."
+    other-plugin: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi bloqueado por &coutro plugin&7, que não foi possível identificar."
+    allowed-bypass: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi liberado porque &b{0} &atem a permissão &ednp.bypass&7."
+    allowed-day-flag: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi liberado porque &aa flag &eallow-pvp-on-day &ado WorldGuard está ligada para os dois&7."
+    allowed-night: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi liberado porque &ao combate é permitido à noite neste mundo&7."
+    allowed-always: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi liberado porque &ao combate está ligado neste mundo&7."
+    allowed-by-other-plugin: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi liberado por &aoutro plugin&7, que não foi possível identificar, depois de ter sido bloqueado."
+
+# Ligar ou desligar o combate por um tempo, /dnp pvp.
+override:
+  usage: "<prefix> &7Para usar este comando, digite &e/dnp pvp <mundo> always|never|auto&7 e, se quiser, quanto tempo dura, por exemplo &e30m&7, &e2h&7 ou &e1h30m&7. O tempo pode ser de um minuto a sete dias."
+  # {0} = mundo
+  usage-state: "<prefix> &7Para mudar o combate no mundo &e{0}&7, digite &e/dnp pvp {0} always|never|auto&7. A palavra &ealways&7 permite o combate o tempo todo, a palavra &enever&7 o proíbe e a palavra &eauto&7 devolve ao mundo a sua regra normal."
+  # {0} = mundo
+  usage-auto: "<prefix> &7A palavra &eauto&7 remove a mudança na hora, por isso não leva um tempo. Para remover a mudança no mundo &e{0}&7, digite &e/dnp pvp {0} auto&7."
+  bad-duration: "<prefix> &7Esse tempo não é válido. Digite horas e minutos, por exemplo &e30m&7, &e2h&7 ou &e1h30m&7, de um minuto a sete dias."
+  # {0} = o nome que foi digitado
+  not-managed: "<prefix> &7O mundo &e{0} &7não é gerenciado, então o combate dele não pode ser alterado."
+  # {0} = mundo
+  none-to-clear: "<prefix> &7O mundo &e{0} &7não tem nenhuma mudança de combate para remover."
+  # {0} = mundo
+  cleared: "<prefix> &7A mudança de combate no mundo &e{0} &7foi removida. A regra normal do mundo voltou a valer."
+  # {0} = mundo, {1} = o que o combate foi definido como, {2} = quanto tempo dura
+  set-timed: "<prefix> &7O combate no mundo &e{0} &7agora está {1} &7por &e{2}&7."
+  # {0} = mundo
+  set-open: "<prefix> &7O combate no mundo &e{0} &7agora está {1}&7. Para remover esta mudança, digite &e/dnp pvp {0} auto&7."
+  state:
+    always: "&cpermitido o tempo todo"
+    never: "&aproibido"
+  units:
+    hour: "hora"
+    hours: "horas"
+    minute: "minuto"
+    minutes: "minutos"
+    and: "e"
+  # Dito aos jogadores do mundo.
+  announce:
+    # {0} = quanto tempo dura
+    always-timed: "&8[&c&l!&8] &7O combate agora está &cpermitido &7neste mundo por &e{0}&7."
+    always-open: "&8[&c&l!&8] &7O combate agora está &cpermitido &7neste mundo até um administrador remover esta mudança."
+    never-timed: "&8[&a&l!&8] &7O combate agora está &aproibido &7neste mundo por &e{0}&7."
+    never-open: "&8[&a&l!&8] &7O combate agora está &aproibido &7neste mundo até um administrador remover esta mudança."
+    ended: "&8[&e&l!&8] &7O combate neste mundo voltou a seguir a regra normal."
+
+# O ranking de abates e mortes, /dnp top e /dnp ranking.
+ranking:
+  # Dito aos administradores.
+  disabled: "<prefix> &7O ranking está desligado. Para ligá-lo, mude &eenabled&7 para &etrue&7 na seção &eranking&7 do arquivo &econfig.yml&7 e digite &e/dnp reload&7."
+  unavailable: "<prefix> &7O ranking não está disponível agora. Veja o motivo no console do servidor e tente de novo mais tarde."
+  error: "<prefix> &cO ranking não conseguiu concluir esse comando&7. Veja o motivo no console do servidor."
+  usage: "<prefix> &7Para gerenciar o ranking, digite &e/dnp ranking reset <week|all> [mundo]&7, &e/dnp ranking remove <jogador>&7 ou &e/dnp ranking restore <jogador>&7."
+  # {0} = jogador
+  player-unknown: "<prefix> &7Nenhum jogador chamado &b{0} &7está no ranking."
+  scope:
+    all: "todos os mundos"
+  period:
+    week: "esta semana"
+    all: "todo o período"
+  # Dito a jogadores e administradores.
+  top:
+    disabled: "&7O ranking está desligado neste servidor."
+    unavailable: "&7O ranking não está disponível agora. Tente de novo mais tarde."
+    error: "&cO ranking não conseguiu responder a esse comando&7. Tente de novo mais tarde."
+    empty: "&7Ainda não há ninguém no ranking."
+    # {0} = mundo
+    world-unknown: "&7O mundo &e{0} &7não tem ranking."
+    # {0} = escopo, {1} = período
+    header: "&8[&e&l!&8] &7Ranking de &e{0}&7, &e{1}&7:"
+    # {0} = posição, {1} = jogador, {2} = abates, {3} = mortes
+    line: "&e{0}. &b{1} &8- &7Abates: &e{2} &7Mortes: &e{3}"
+  top-usage: "&7Para ver o ranking, digite &e/dnp top&7 e, se quiser, a palavra &eweek&7 ou &eall&7 e o nome de um mundo. Para ver um jogador, digite &e/dnp top&7 e o nome do jogador."
+  stats:
+    # {0} = jogador
+    header: "&7Estes são os resultados de &b{0}&7."
+    # {0} = jogador
+    none: "&b{0} &7ainda não tem resultados no ranking."
+    # {0} = mundo, {1} = abates, {2} = mortes
+    world-line: "&7Mundo: &e{0} &7Abates: &e{1} &7Mortes: &e{2}"
+    # {0} = abates, {1} = mortes
+    total-line: "&7Total em todos os mundos. Abates: &e{0} &7Mortes: &e{1}"
+  # O botão que acompanha o aviso quando um jogador executa uma exclusão.
+  confirm-button: "&a&l[Confirmar]"
+  # {0} = o comando que o botão executa
+  confirm-hover: "&7Clique para confirmar. Isto executa &e{0}&7."
+  reset:
+    usage: "<prefix> &7Para apagar os resultados do ranking, digite &e/dnp ranking reset <week|all> [mundo]&7. A palavra &eweek&7 apaga os resultados desta semana, a palavra &eall&7 apaga os resultados de todo o período e, se quiser, o nome de um mundo apaga só os resultados desse mundo."
+    # {0} = escopo, {1} = período, {2} = o comando a digitar de novo
+    confirm-needed: "<prefix> &7Isto apaga os resultados de &e{0}&7 em &e{1}&7 e não pode ser desfeito. Para confirmar, digite &e{2}&7."
+    # Mostrada aos jogadores, seguida do botão de confirmar. {0} = escopo, {1} = período
+    confirm-click: "<prefix> &7Isto apaga os resultados de &e{0}&7 em &e{1}&7 e não pode ser desfeito."
+    # {0} = quantidade de registros apagados
+    done: "<prefix> &aOs resultados foram apagados&7. Registros apagados: &e{0}&7."
+  remove:
+    usage: "<prefix> &7Para apagar todos os resultados de um jogador e deixar de contá-lo, digite &e/dnp ranking remove <jogador>&7."
+    # {0} = jogador, {1} = o comando a digitar de novo
+    confirm-needed: "<prefix> &7Isto apaga todos os resultados de &b{0}&7 e deixa de contá-lo, e não pode ser desfeito. Para confirmar, digite &e{1}&7."
+    # Mostrada aos jogadores, seguida do botão de confirmar. {0} = jogador
+    confirm-click: "<prefix> &7Isto apaga todos os resultados de &b{0}&7 e deixa de contá-lo, e não pode ser desfeito."
+    # {0} = jogador
+    done: "<prefix> &aOs resultados de &b{0} &aforam apagados&7. Eles não serão contados até você digitar &e/dnp ranking restore {0}&7."
+  restore:
+    usage: "<prefix> &7Para voltar a contar um jogador no ranking, digite &e/dnp ranking restore <jogador>&7. Os resultados que foram apagados não voltam."
+    # {0} = jogador
+    done: "<prefix> &b{0} &7voltará a ser contado no ranking. Os resultados que foram apagados não voltam."
+
+# Settings menu opened by /dnp.
+gui:
+  # Groups of settings.
+  sections:
+    time:
+      label: "Tempo"
+      description: "&7Define quando a noite começa e, se você quiser, quantos segundos reais o dia e a noite duram."
+    sleep:
+      label: "Sono"
+      description: "&7Escolhe se dormir faz a noite passar neste mundo, quantos jogadores precisam estar dormindo e as mensagens e a animação mostradas enquanto a noite passa."
+    pvp:
+      label: "PvP"
+      description: "&7Define quando os jogadores podem lutar entre si e quais itens eles mantêm quando outro jogador os mata."
+    protection:
+      label: "Proteção"
+      description: "&7Protege contra combate os jogadores novos e os que acabaram de renascer, e define se o combate é permitido em terrenos protegidos."
+    difficulty:
+      label: "Dificuldade"
+      description: "&7Muda a dificuldade do mundo quando o dia ou a noite começa."
+    notify:
+      label: "Avisos"
+      description: "&7Define o que os jogadores veem e ouvem quando o dia ou a noite começa: mensagens no chat, um título, um som, uma contagem regressiva e uma barra de chefe."
+    death-penalty:
+      label: "Penalidade por morte"
+      description: "&7Faz o jogador perder dinheiro quando outro jogador o mata."
+    tiers:
+      label: "Tiers"
+      description: "&7Permite que os jogadores que têm a permissão de um tier recebam as vantagens dele neste mundo."
+    ranking:
+      label: "Ranking de abates"
+      description: "&7Define como os abates e as mortes entre jogadores são contados no ranking neste mundo."
+
+  # One entry per setting. "zero" says what a value of 0 means, where 0 is special.
+  # Descriptions are gray; quantities in them are yellow and return to gray.
+  settings:
+    time:
+      follow-world:
+        label: "Mundo a seguir"
+        description: "&7Faz este mundo usar o mesmo dia e a mesma noite de outro mundo gerenciado. Isso é necessário em mundos sem horário próprio, como o Nether. Para deixar de seguir outro mundo, restaure o valor padrão desta configuração."
+      night-starts-at:
+        label: "Início da noite"
+        description: "&7Define o momento do dia em que a noite começa. O dia vai de &e0&7 a &e23999&7: &e0&7 é o nascer do sol, &e6000&7 é meio-dia, &e12000&7 é o pôr do sol e &e18000&7 é meia-noite."
+      custom-cycle:
+        enabled:
+          label: "Duração personalizada do dia e da noite"
+          description: "&7Faz o dia e a noite durarem o número de segundos reais que você escolher, em vez da duração normal do Minecraft. As configurações 'Duração do dia' e 'Duração da noite' definem quanto cada um dura."
+        day-seconds:
+          label: "Duração do dia (segundos)"
+          description: "&7Quantos segundos reais o dia dura quando a duração personalizada está ativada. Por exemplo, &e600 segundos&7 são &e10 minutos&7."
+        night-seconds:
+          label: "Duração da noite (segundos)"
+          description: "&7Quantos segundos reais a noite dura quando a duração personalizada está ativada. Por exemplo, &e600 segundos&7 são &e10 minutos&7."
+    sleep:
+      allowed:
+        label: "Dormir faz a noite passar"
+        description: "&7Quando ligado, a noite passa quando jogadores suficientes estão dormindo. Quando desligado, os jogadores ainda podem deitar na cama e marcar o ponto de renascimento, mas a noite não passa. Isso só vale em mundos que têm um relógio próprio, então o Nether e os mundos que seguem outro mundo não são afetados."
+      players-needed-percent:
+        label: "Jogadores necessários para dormir (porcentagem)"
+        description: "&7A porcentagem dos jogadores do mundo que precisam estar dormindo para a noite passar. Por exemplo, &e50&7 significa que metade dos jogadores precisa estar dormindo. Espectadores não são contados."
+      animation:
+        enabled:
+          label: "A noite passa depressa"
+          description: "&7Quando ligado, a noite passa depressa diante dos jogadores, com um título na tela que mostra o horário do dia, em vez de pular para a manhã de uma vez."
+        seconds:
+          label: "Duração da animação da noite (segundos)"
+          description: "&7Quantos segundos reais a noite leva para passar quando a animação está ligada. Por exemplo, &e10&7 segundos."
+        clock-format:
+          label: "Formato do horário no título"
+          description: "&7Como o horário do dia é escrito no título da animação. Por exemplo, &e18:30&7 no formato de &e24 horas&7 e &e6:30 PM&7 no formato de &e12 horas&7."
+      progress:
+        chat:
+          label: "Progresso do sono no chat"
+          description: "&7Quando ligado, os jogadores do mundo recebem uma mensagem no chat dizendo quantos jogadores estão dormindo e quantos são necessários para a noite passar."
+        action-bar:
+          label: "Progresso do sono acima da barra de itens"
+          description: "&7Quando ligado, a mesma informação aparece acima da barra de itens dos jogadores do mundo."
+    pvp:
+      mode:
+        label: "Modo de PvP"
+        description: "&7Define quando os jogadores podem lutar entre si neste mundo. 'Segue o dia e a noite' permite combate só à noite, 'Sempre ligado' permite a qualquer hora e 'Sempre desligado' nunca permite."
+      keep:
+        hotbar:
+          label: "Itens mantidos na barra de atalhos (porcentagem)"
+          description: "&7A porcentagem das pilhas de itens da barra de atalhos que o jogador mantém ao ser morto por outro jogador. As outras pilhas caem no local da morte."
+        inventory:
+          label: "Itens mantidos no inventário (porcentagem)"
+          description: "&7A porcentagem das pilhas de itens do inventário principal, que é tudo menos a barra de atalhos, a armadura e a mão secundária, que o jogador mantém ao ser morto por outro jogador. As outras pilhas caem no local da morte."
+        armor:
+          label: "Peças de armadura mantidas (porcentagem)"
+          description: "&7A porcentagem das peças de armadura que o jogador mantém ao ser morto por outro jogador. As outras peças caem no local da morte."
+        offhand:
+          label: "Item da mão secundária mantido (porcentagem)"
+          description: "&7A porcentagem do item da mão secundária que o jogador mantém ao ser morto por outro jogador. A mão secundária tem uma única pilha, então o item normalmente é mantido inteiro ou cai inteiro."
+        split-stacks:
+          label: "Dividir pilhas de itens"
+          description: "&7Quando ativado, a porcentagem vale para os itens dentro de cada pilha, então o jogador pode manter parte de uma pilha. Quando desativado, cada pilha é mantida inteira ou cai inteira."
+    protection:
+      newbie-seconds:
+        label: "Proteção de jogadores novos (segundos)"
+        description: "&7Protege o jogador contra combate pelo número de segundos escolhido depois que ele entra no servidor pela primeira vez. O tempo só passa enquanto o jogador está conectado."
+        zero: "Desligado"
+      respawn-seconds:
+        label: "Proteção ao renascer (segundos)"
+        description: "&7Protege o jogador contra combate pelo número de segundos escolhido depois que ele renasce."
+        zero: "Desligado"
+      allow-pvp-in-claims:
+        label: "Combate em terrenos protegidos"
+        description: "&7Quando ativado, os jogadores podem lutar dentro de terrenos protegidos com o GriefPrevention sempre que o combate for permitido no mundo. Quando desativado, esses terrenos ficam protegidos contra combate."
+    difficulty:
+      enabled:
+        label: "Mudar a dificuldade com o dia e a noite"
+        description: "&7Quando ativado, o mundo usa a dificuldade do dia a partir do amanhecer e a dificuldade da noite a partir do anoitecer. As duas dificuldades são escolhidas nas configurações 'Dificuldade durante o dia' e 'Dificuldade durante a noite'."
+      day:
+        label: "Dificuldade durante o dia"
+        description: "&7A dificuldade que o mundo usa durante o dia. Ela só vale quando a mudança de dificuldade está ativada."
+      night:
+        label: "Dificuldade durante a noite"
+        description: "&7A dificuldade que o mundo usa durante a noite. Ela só vale quando a mudança de dificuldade está ativada."
+    notify:
+      chat:
+        phase-change:
+          label: "Mensagem no chat ao amanhecer e anoitecer"
+          description: "&7Envia uma mensagem no chat para os jogadores do mundo quando o dia ou a noite começa."
+        pvp-blocked:
+          label: "Aviso de combate bloqueado"
+          description: "&7Avisa o jogador no chat que o combate não é permitido quando o golpe dele em outro jogador é bloqueado."
+      title:
+        enabled:
+          label: "Título ao amanhecer e anoitecer"
+          description: "&7Mostra um título grande na tela dos jogadores do mundo quando o dia ou a noite começa."
+        fade-in:
+          label: "Tempo de aparição do título (segundos)"
+          description: "&7Quantos segundos o título leva para aparecer. Valores decimais são aceitos; use ponto como separador decimal, por exemplo &e0.5&7."
+        stay:
+          label: "Tempo do título na tela (segundos)"
+          description: "&7Quantos segundos o título fica totalmente visível. Valores decimais são aceitos; use ponto como separador decimal, por exemplo &e0.5&7."
+        fade-out:
+          label: "Tempo de desaparecimento do título (segundos)"
+          description: "&7Quantos segundos o título leva para desaparecer. Valores decimais são aceitos; use ponto como separador decimal, por exemplo &e0.5&7."
+      sound:
+        enabled:
+          label: "Som ao amanhecer e anoitecer"
+          description: "&7Toca um som para os jogadores do mundo quando o dia ou a noite começa."
+        day:
+          name:
+            label: "Som do amanhecer"
+            description: "&7O som tocado quando o dia começa. O volume e o tom dele são definidos nas configurações 'Volume do som do amanhecer' e 'Tom do som do amanhecer'."
+          volume:
+            label: "Volume do som do amanhecer"
+            description: "&7O quanto o som do amanhecer é alto, de &e0&7 (mudo) a &e1&7 (volume máximo). Use ponto como separador decimal."
+          pitch:
+            label: "Tom do som do amanhecer"
+            description: "&7O quanto o som do amanhecer é grave ou agudo, de &e0.5&7 (mais grave) a &e2&7 (mais agudo). O valor &e1&7 é o tom normal. Use ponto como separador decimal."
+        night:
+          name:
+            label: "Som do anoitecer"
+            description: "&7O som tocado quando a noite começa. O volume e o tom dele são definidos nas configurações 'Volume do som do anoitecer' e 'Tom do som do anoitecer'."
+          volume:
+            label: "Volume do som do anoitecer"
+            description: "&7O quanto o som do anoitecer é alto, de &e0&7 (mudo) a &e1&7 (volume máximo). Use ponto como separador decimal."
+          pitch:
+            label: "Tom do som do anoitecer"
+            description: "&7O quanto o som do anoitecer é grave ou agudo, de &e0.5&7 (mais grave) a &e2&7 (mais agudo). O valor &e1&7 é o tom normal. Use ponto como separador decimal."
+      countdown:
+        enabled:
+          label: "Contagem regressiva no chat"
+          description: "&7Envia mensagens de contagem regressiva no chat antes de o dia ou a noite começar, nos momentos escolhidos na configuração 'Momentos da contagem regressiva'."
+        seconds:
+          label: "Momentos da contagem regressiva (segundos)"
+          description: "&7Os números de segundos antes da mudança em que uma mensagem de contagem regressiva é enviada. Por exemplo, os números &e60&7 e &e10&7 enviam uma mensagem &eum minuto&7 antes da mudança e outra &edez segundos&7 antes dela."
+      boss-bar:
+        enabled:
+          label: "Barra de chefe com o tempo restante"
+          description: "&7Mostra uma barra no alto da tela com o tempo que falta para o dia ou a noite começar."
+        style:
+          label: "Estilo da barra de chefe"
+          description: "&7Define se a barra de chefe é sólida ou dividida em partes."
+        color:
+          day:
+            label: "Cor da barra de chefe de dia"
+            description: "&7A cor da barra de chefe durante o dia."
+          night:
+            label: "Cor da barra de chefe à noite"
+            description: "&7A cor da barra de chefe durante a noite."
+    death-penalty:
+      enabled:
+        label: "Perda de dinheiro ao morrer"
+        description: "&7Quando ativado, o jogador morto por outro jogador perde uma porcentagem do próprio dinheiro, e é necessário um plugin de dinheiro compatível com o Vault. A porcentagem vem da permissão &ednp.losemoney.<porcentagem>&7, por exemplo &ednp.losemoney.10&7 para &edez por cento&7."
+      only-at-night:
+        label: "Somente à noite"
+        description: "&7Quando ativado, o dinheiro só é perdido se a morte acontecer à noite. Quando desativado, ele é perdido a qualquer hora do dia."
+      killer-gets-money:
+        label: "Quem matou recebe o dinheiro"
+        description: "&7Quando ativado, o dinheiro perdido por quem morreu é entregue a quem o matou. Quando desativado, esse dinheiro simplesmente desaparece."
+      max-amount:
+        label: "Maior perda de dinheiro por morte"
+        description: "&7O máximo de dinheiro que um jogador pode perder em uma única morte, por maior que seja a porcentagem."
+        zero: "Sem limite"
+    tiers:
+      enabled:
+        label: "Tiers neste mundo"
+        description: "&7Quando ativado, os jogadores que têm a permissão de um tier recebem as vantagens dele neste mundo. Quando desativado, os tiers são ignorados aqui e todos os jogadores usam os valores do próprio mundo."
+    ranking:
+      repeat-kill-minutes:
+        label: "Minutos entre mortes da mesma dupla"
+        description: "&7Quantos minutos precisam passar para que o mesmo jogador matando o mesmo jogador de novo conte no ranking. Isso impede que dois jogadores se matem em turnos para subir no ranking."
+        zero: "Todas as mortes contam"
+
+  # Names of the choices offered by settings with a list of options.
+  options:
+    sleep:
+      animation:
+        clock-format:
+          24h: "24 horas"
+          12h: "12 horas"
+    pvp:
+      mode:
+        cycle: "Segue o dia e a noite"
+        always: "Sempre ligado"
+        never: "Sempre desligado"
+    difficulty:
+      day:
+        PEACEFUL: "Pacífico"
+        EASY: "Fácil"
+        NORMAL: "Normal"
+        HARD: "Difícil"
+      night:
+        PEACEFUL: "Pacífico"
+        EASY: "Fácil"
+        NORMAL: "Normal"
+        HARD: "Difícil"
+    notify:
+      boss-bar:
+        style:
+          SOLID: "Sólida"
+          SEGMENTED_6: "6 divisões"
+          SEGMENTED_10: "10 divisões"
+          SEGMENTED_12: "12 divisões"
+          SEGMENTED_20: "20 divisões"
+        color:
+          day:
+            PINK: "Rosa"
+            BLUE: "Azul"
+            RED: "Vermelho"
+            GREEN: "Verde"
+            YELLOW: "Amarelo"
+            PURPLE: "Roxo"
+            WHITE: "Branco"
+          night:
+            PINK: "Rosa"
+            BLUE: "Azul"
+            RED: "Vermelho"
+            GREEN: "Verde"
+            YELLOW: "Amarelo"
+            PURPLE: "Roxo"
+            WHITE: "Branco"
+
+  # Sent to the administrator in chat when a typed value is not accepted.
+  reject:
+    empty: "<prefix> &7A mensagem estava &cvazia&7. Por favor, digite um valor e envie novamente."
+    not-a-whole-number: "<prefix> &7Isso &cnão é um número inteiro&7. Por favor, digite um número inteiro, sem casas decimais, como &e10&7."
+    not-a-number: "<prefix> &7Isso &cnão é um número&7. Por favor, digite um número e use ponto, e não vírgula, como separador decimal. Por exemplo, &e0.5&7."
+    # {0} = minimum, {1} = maximum
+    out-of-range: "<prefix> &7Esse valor está &cfora da faixa permitida&7. Por favor, digite um valor de &e{0}&7 a &e{1}&7."
+    # {0} = minimum; used when the setting has no maximum
+    out-of-range-minimum: "<prefix> &7Esse valor está &cabaixo do mínimo permitido&7. Por favor, digite &e{0}&7 ou mais."
+    not-true-or-false: "<prefix> &7Essa resposta &cnão é válida&7. Por favor, digite &etrue&7 para ativar ou &efalse&7 para desativar."
+    not-an-option: "<prefix> &7Isso &cnão é uma das opções disponíveis&7. Por favor, escolha uma das opções mostradas no menu."
+    unknown-sound: "<prefix> &7Esse som &cnão existe&7. Por favor, confira o nome e digite novamente. Por exemplo, &eentity.chicken.ambient&7. Para ver os nomes disponíveis, digite &e/playsound &7no chat sem enviar e pressione a tecla Tab."
+    not-a-followable-world: "<prefix> &7Esse mundo &cnão pode ser seguido&7. Por favor, digite o nome de outro mundo gerenciado que tenha dia e noite funcionando e que não dependa deste mundo."
+    duplicate: "<prefix> &7Esse valor &cjá está na lista&7. Por favor, digite um valor diferente."
+
+  # Titles of the menu screens.
+  titles:
+    main: "DayNightPvP"
+    sections: "Grupos de configurações"
+    settings: "Configurações"
+    number: "Alterar o valor"
+    int-list: "Números da lista"
+    worlds: "Mundos gerenciados"
+    # {0} = world
+    world: "Mundo: {0}"
+    add-world: "Adicionar um mundo"
+    pick-profile: "Escolher um perfil"
+    confirm: "Você tem certeza?"
+    profiles: "Perfis"
+    # {0} = profile
+    profile: "Perfil: {0}"
+    tiers: "Tiers"
+    # {0} = tier
+    tier: "Tier: {0}"
+    languages: "Idiomas"
+
+  # Names and descriptions of the menu buttons.
+  buttons:
+    reload:
+      name: "&aRecarregar"
+      description: "&7Lê novamente os arquivos de configuração e de idioma e aplica as mudanças sem reiniciar o servidor. Os arquivos padrão que foram apagados são criados de novo."
+      action: "&7Clique para recarregar."
+    back: "&7Voltar"
+    previous: "&7Página anterior"
+    next: "&7Próxima página"
+    # {0} = current page, {1} = number of pages
+    page-indicator: "&7Página &e{0}&7 de &e{1}"
+    confirm: "&aConfirmar"
+    cancel: "&cCancelar"
+    type-value: "&eDigitar um valor"
+    add: "&aAdicionar um número"
+    restore-default: "&eRestaurar o padrão"
+    worlds:
+      name: "&aMundos"
+      description: "&7Mostra os mundos que o plugin gerencia, com o perfil e a fase de cada um, e permite adicionar, alterar ou remover mundos."
+    add-world: "&aAdicionar um mundo"
+    remove-world: "&cRemover este mundo"
+    profile: "&ePerfil"
+    confirm-remove: "&cConfirmar a remoção"
+    confirm-delete: "&cConfirmar a exclusão"
+    cancel-remove: "&aCancelar e manter"
+    profiles:
+      name: "&aPerfis"
+      description: "&7Mostra os perfis, que são conjuntos de configurações que os mundos podem compartilhar, e os mundos que usam cada um. Permite criar, duplicar, alterar e excluir perfis."
+    new-profile: "&aNovo perfil"
+    duplicate: "&eDuplicar este perfil"
+    delete: "&cExcluir este perfil"
+    used-by: "&eMundos que usam este perfil"
+    tiers:
+      name: "&aTiers"
+      description: "&7Mostra os tiers, que dão aos jogadores que têm a permissão de um tier valores próprios para os itens que eles mantêm ao serem mortos por outro jogador e para a proteção depois de renascer. Permite criar, duplicar, alterar e excluir tiers."
+    new-tier: "&aNovo tier"
+    # Written without color codes: the menu colors them and also uses them as the name of the value being changed.
+    priority: "Prioridade"
+    permission: "Permissão"
+    tier-settings: "&eConfigurações deste tier"
+    duplicate-tier: "&eDuplicar este tier"
+    delete-tier: "&cExcluir este tier"
+    language:
+      name: "&aIdioma"
+      description: "&7Escolhe o idioma deste menu e das mensagens que o plugin envia. Os idiomas disponíveis são os arquivos da pasta &elang&7."
+
+  # Lines shown in the description of the menu items. Values such as On, Off and None are colored by the menu.
+  lore:
+    # {0} = the value
+    current-value: "&7Valor atual: {0}"
+    new-value: "&7Novo valor: &e{0}"
+    minimum: "&7Mínimo: &e{0}"
+    maximum: "&7Máximo: &e{0}"
+    # {0} = what a value of 0 means
+    when-zero: "&7Quando for zero: &f{0}"
+    source-own-world: "&7Origem: &fDefinido neste mundo"
+    # {0} = profile
+    source-inherited: "&7Origem: &fHerdado do perfil &e{0}"
+    source-default: "&7Origem: &fValor padrão do plugin"
+    source-own-profile: "&7Origem: &fDefinido neste perfil"
+    source-own-tier: "&7Origem: &fDefinido neste tier"
+    source-world-value: "&7Origem: &fO mundo em que o jogador está"
+    uses-world-value: "Usa o valor de cada mundo"
+    value-on: "Ativado"
+    value-off: "Desativado"
+    none: "Nenhum"
+    list-entries: "&7Números da lista:"
+    # {0} = number of entries that are not shown
+    list-more: "&7E mais &e{0}"
+    # {0} = the number
+    list-entry: "&7Número: &e{0}"
+    click-change: "&7Clique para alterar."
+    click-restore: "&7Clique com o botão direito para restaurar o padrão."
+    click-open: "&7Clique para abrir."
+    click-remove: "&7Clique para remover este número da lista."
+    # {0} = sound name
+    sound-name: "&7Som: &e{0}"
+    # {0} = volume
+    sound-volume: "&7Volume: &e{0}"
+    # {0} = pitch
+    sound-pitch: "&7Tom: &e{0}"
+    # {0} = the name of the option
+    option-selected: "&a» {0}"
+    option-other: "&7  {0}"
+    # {0} = profile
+    profile: "&7Perfil: &e{0}"
+    # {0} = the phase, colored
+    phase: "&7Fase: {0}"
+    # {0} = whether combat is allowed, colored
+    combat: "&7Combate: {0}"
+    # {0} = time until the phase changes
+    time-left: "&7Tempo restante: &e{0}"
+    not-loaded: "Não carregado"
+    no-clock: "Sem dia e noite"
+    unreadable-file: "&cO arquivo deste mundo não pôde ser lido, então o mundo não pode ser alterado. Por favor, corrija o arquivo e recarregue o plugin, ou remova o mundo."
+    # {0} = number of worlds
+    used-by-count: "&7Mundos que o usam: &e{0}"
+    used-by: "&7Usado por:"
+    current-profile: "&aO mundo usa este perfil agora."
+    profile-help: "&7Escolhe o perfil de onde este mundo recebe as configurações. Uma configuração alterada no próprio mundo sempre prevalece sobre a do perfil."
+    click-pick: "&7Clique para usar este perfil."
+    click-add: "&7Clique para adicionar este mundo."
+    click-remove-world: "&7Clique para remover este mundo."
+    remove-world: "&7Deixa de gerenciar este mundo. O arquivo dele é movido para a pasta &eworlds/.removed&7, e você pode restaurá-lo manualmente."
+    # {0} = world
+    confirm-remove-world: "&fRemover o mundo &e{0}&f?"
+    no-worlds: "&7Nenhum mundo é gerenciado ainda."
+    no-worlds-to-add: "&7Não há mais mundos carregados para adicionar."
+    # {0} = number of worlds a change to the profile reaches
+    affects-worlds: "&7Mundos afetados: &e{0}"
+    duplicate-profile: "&7Cria uma cópia deste perfil com todos os valores dele. O nome da cópia será pedido no chat."
+    click-duplicate: "&7Clique para duplicar este perfil."
+    delete-profile: "&7Exclui este perfil e move o arquivo dele para a pasta &eprofiles/.removed&7, e você pode restaurá-lo manualmente."
+    delete-profile-rule: "&7Um perfil que mundos usam não pode ser excluído, e o perfil &edefault&7 nunca pode ser excluído."
+    click-delete: "&7Clique para excluir este perfil."
+    # {0} = profile
+    confirm-delete-profile: "&fExcluir o perfil &e{0}&f?"
+    # {0} = priority
+    priority: "&7Prioridade: &e{0}"
+    # {0} = permission
+    permission: "&7Permissão: &e{0}"
+    priority-help: "&7Decide qual tier vale quando um jogador tem a permissão de mais de um tier: vale o tier com o maior número. Os valores que esse tier não define seguem o mundo em que o jogador está."
+    permission-help: "&7Os jogadores recebem este tier somente se tiverem esta permissão. Conceda-a a um jogador ou a um grupo pelo seu plugin de permissões."
+    tier-settings-help: "&7Escolhe os valores que os jogadores com este tier recebem. Um valor que você não definir aqui segue o mundo em que o jogador está."
+    no-tiers: "&7Nenhum tier existe ainda. Para criar um, clique em &fNovo tier&7, no canto inferior direito."
+    duplicate-tier: "&7Cria uma cópia deste tier com todos os valores dele. O nome da cópia será pedido no chat."
+    click-duplicate-tier: "&7Clique para duplicar este tier."
+    delete-tier: "&7Exclui este tier e move o arquivo dele para a pasta &etiers/.removed&7, e você pode restaurá-lo manualmente. Os jogadores que têm a permissão dele deixam de recebê-lo."
+    click-delete-tier: "&7Clique para excluir este tier."
+    # {0} = tier
+    confirm-delete-tier: "&fExcluir o tier &e{0}&f?"
+    click-restore-tier: "&7Clique com o botão direito para voltar a usar o valor de cada mundo."
+    language-current: "&7Atual: &aSim"
+    click-select: "&7Clique para usar este idioma."
+
+  # Chat messages sent to the administrator while the plugin waits for a typed value.
+  input:
+    # {0} = the word that cancels, {1} = seconds to answer
+    cancel-line: "<prefix> &7Para cancelar, digite &e{0}&7 ou clique no botão abaixo. Você tem &e{1} segundos&7 para responder."
+    cancel-button: "&c&l[Cancelar]"
+    # The word an administrator types to cancel; the English word cancel always works too.
+    cancel-word: "cancelar"
+    timeout: "<prefix> &7O tempo para responder acabou e nada foi alterado. Digite &e/dnp&7 para abrir o menu de novo."
+    cancelled: "<prefix> &7O pedido foi cancelado e nada foi alterado."
+    # {0} = setting
+    number: "<prefix> &7Digite o novo valor de &f{0}&7."
+    minimum: "<prefix> &7Mínimo: &e{0}"
+    maximum: "<prefix> &7Máximo: &e{0}"
+    decimal: "<prefix> &7Valores decimais são aceitos; use ponto como separador. Por exemplo, &e0.5&7."
+    # {0} = setting
+    list-item: "<prefix> &7Digite o número que será adicionado à lista da configuração &f{0}&7."
+    sound:
+      # {0} = setting
+      what: "<prefix> &7Digite o nome do som da configuração &f{0}&7. O nome pode começar com &eminecraft:&7 ou não."
+      example: "<prefix> &7Exemplo: &eentity.chicken.ambient"
+      list: "<prefix> &7Para ver os sons disponíveis, digite &e/playsound &7no chat sem enviar e pressione a tecla Tab."
+    follow-world:
+      # {0} = world being edited
+      what: "<prefix> &7Digite o nome do mundo que &e{0}&7 deve seguir. Os mundos aceitos estão listados abaixo."
+      # {0} = world
+      world: "<prefix> &7Mundo: &e{0}"
+      none: "<prefix> &7Nenhum outro mundo pode ser seguido agora. Um mundo só pode seguir um mundo gerenciado que tenha dia e noite próprios e que não dependa deste mundo. Digite &e/dnp&7 para abrir o menu de novo."
+    profile-name: "<prefix> &7Digite o nome do novo perfil. Use letras minúsculas, números, hífens e sublinhados, com até &e32 caracteres&7. Por exemplo, &evip-players&7."
+    # {0} = profile being duplicated
+    duplicate-name: "<prefix> &7Digite o nome da cópia do perfil &e{0}&7. Use letras minúsculas, números, hífens e sublinhados, com até &e32 caracteres&7. Por exemplo, &evip-players&7."
+    tier-name: "<prefix> &7Digite o nome do novo tier. Use letras minúsculas, números, hífens e sublinhados, com até &e32 caracteres&7. Por exemplo, &evip-plus&7."
+    # {0} = tier being duplicated
+    tier-duplicate-name: "<prefix> &7Digite o nome da cópia do tier &e{0}&7. Use letras minúsculas, números, hífens e sublinhados, com até &e32 caracteres&7. Por exemplo, &evip-plus&7."
+
+  # Chat messages sent to the administrator about what happened in the menu.
+  feedback:
+    permission-lost: "<prefix> &7Você não tem mais &cpermissão &7para usar este menu."
+    # {0} = setting, {1} = new value
+    saved: "<prefix> &aA alteração foi salva. &f{0} &7agora é {1}&7."
+    # {0} = setting
+    restored: "<prefix> &aA configuração &f{0}&a foi restaurada ao padrão."
+    # {0} = setting
+    restored-tier: "<prefix> &aO tier deixou de definir &f{0}&a, então os jogadores com ele voltam a usar o valor do mundo."
+    save-failed: "<prefix> &cNão foi possível salvar a alteração&7, então nada foi mudado. Por favor, confira se o arquivo é válido e se o servidor consegue gravá-lo, e tente novamente. O console do servidor tem os detalhes."
+    target-gone: "<prefix> &7O mundo, perfil ou tier que você estava editando &cnão existe mais&7, então nada foi alterado. Você voltou ao menu."
+    # {0} = world, {1} = profile
+    world-added: "<prefix> &aO mundo &e{0} &afoi adicionado com o perfil &e{1}&a."
+    # {0} = world
+    world-removed: "<prefix> &aO mundo &e{0} &afoi removido. &7O arquivo dele foi movido para a pasta &eworlds/.removed&7, e você pode restaurá-lo manualmente."
+    # {0} = world, {1} = profile
+    profile-changed: "<prefix> &aO perfil do mundo &e{0} &afoi alterado para &e{1}&a."
+    # {0} = world
+    world-unreadable: "<prefix> &7O arquivo do mundo &e{0}&7 &cnão pôde ser lido&7, então o mundo não pode ser alterado. Por favor, corrija o arquivo e recarregue o plugin, ou remova o mundo na lista de mundos."
+    # {0} = world
+    world-already-removed: "<prefix> &7O arquivo do mundo &e{0}&7 &cnão existe mais&7, então não havia nada para remover. A lista de mundos foi atualizada."
+    # {0} = profile
+    profile-created: "<prefix> &aO perfil &e{0} &afoi criado. &7Para usá-lo, abra um mundo e escolha este perfil."
+    # {0} = original profile, {1} = copy
+    duplicated: "<prefix> &aO perfil &e{0} &afoi duplicado como &e{1}&a."
+    # {0} = profile
+    deleted: "<prefix> &aO perfil &e{0} &afoi excluído. &7O arquivo dele foi movido para a pasta &eprofiles/.removed&7, e você pode restaurá-lo manualmente."
+    delete-blocked-default: "<prefix> &7O perfil &edefault&7 &cnão pode ser excluído&7. Ele é o perfil com que os mundos novos começam. Digite &e/dnp&7 para abrir o menu de novo."
+    # {0} = profile, {1} = the worlds that use it, one per line
+    delete-blocked-in-use: "<prefix> &7O perfil &e{0}&7 &cnão pode ser excluído&7 enquanto estes mundos o usam:\n{1}\n&7Por favor, troque primeiro o perfil desses mundos e tente novamente. Digite &e/dnp&7 para abrir o menu de novo."
+    # {0} = profile
+    profile-file-gone: "<prefix> &7O arquivo do perfil &e{0}&7 &cnão existe mais&7, então nada foi alterado. A lista de perfis foi atualizada."
+    # Written for any kind of name, so the names of tiers can use it too
+    name-invalid: "<prefix> &7Esse nome &cnão é válido&7. Por favor, use apenas letras minúsculas, números, hífens e sublinhados, sem espaços e com até &e32 caracteres&7. Por exemplo, &evip-players&7."
+    # {0} = the name typed
+    name-taken: "<prefix> &7O nome &e{0}&7 &cjá está em uso&7. Por favor, digite um nome diferente."
+    # {0} = tier
+    tier-created: "<prefix> &aO tier &e{0} &afoi criado. &7Por favor, defina a prioridade e os valores dele na tela que foi aberta e conceda aos jogadores a permissão mostrada nela."
+    # {0} = original tier, {1} = copy
+    tier-duplicated: "<prefix> &aO tier &e{0} &afoi duplicado como &e{1}&a. &7A cópia começa com a mesma prioridade do original."
+    # {0} = tier
+    tier-deleted: "<prefix> &aO tier &e{0} &afoi excluído. &7O arquivo dele foi movido para a pasta &etiers/.removed&7, e você pode restaurá-lo manualmente."
+    # {0} = language code
+    language-changed: "<prefix> &aO idioma foi alterado para &e{0}&a."
+    # {0} = language code
+    language-file-gone: "<prefix> &7O arquivo do idioma &e{0}&7 &cnão existe mais&7, então nada foi alterado. A lista de idiomas foi atualizada."

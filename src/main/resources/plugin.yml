@@ -1,50 +1,30 @@
 name: DayNightPvP
-version: '${project.version}'
+version: '${version}'
 author: needkg
 main: org.callv2.daynightpvp.DayNightPvP
-api-version: '1.16'
+api-version: '26.1'
 softdepend: [ PlaceholderAPI, GriefPrevention, Vault, WorldGuard ]
 load: POSTWORLD
 
 commands:
-  daynightpvp:
-    description: "Show all available commands"
-    usage: "/dnp"
-    aliases: [ dnp ]
-    permission: dnp.admin
-  daynightpvp reload:
-    description: "Reload the plugin"
-    usage: "/dnp reload"
-    aliases: [ dnp reload ]
-    permission: dnp.admin
-  daynightpvp addworld:
-    description: "Adds a world to the configuration file"
-    usage: "/dnp addworld"
-    aliases: [ dnp addworld ]
-    permission: dnp.admin
-  daynightpvp delworld:
-    description: "Deletes a world from the configuration file"
-    usage: "/dnp delworld"
-    aliases: [ dnp delworld ]
-    permission: dnp.admin
-  daynightpvp editworld:
-    description: "Edit world settings in the configuration file."
-    usage: "/dnp editworld"
-    aliases: [ dnp editworld ]
-    permission: dnp.admin
-  daynightpvp lang:
-    description: "Change the plugin language"
-    usage: "/dnp lang"
-    aliases: [ dnp lang ]
-    permission: dnp.admin
+  dnp:
+    description: Opens the DayNightPvP menu, shows the PvP status of the worlds and reloads the plugin.
+    usage: /dnp help
+    aliases: [ daynightpvp ]
 
 permissions:
   dnp.admin:
-    description: Ensures access to all DNP commands.
+    description: Opens the /dnp menu and allows /dnp help, /dnp status for every world and /dnp reload.
     default: op
+  dnp.status:
+    description: Allows /dnp status, which shows the combat status of the world the player is in.
+    default: true
+  dnp.top:
+    description: Allows /dnp top, which shows the ranking of kills and deaths.
+    default: true
   dnp.bypass:
-    description: Allows the user to engage in combat even during the day.
+    description: Allows the player to hit any player who is not immune or protected, ignoring the day rule, claims and the WorldGuard flag.
     default: false
   dnp.immune:
-    description: Allows the user to become immune to PvP.
+    description: Makes the player immune to PvP and unable to attack players.
     default: false

@@ -13,8 +13,12 @@
 # we use maven!
 /build.xml
 
-# maven
+# maven (1.x branch)
 /target
+
+# gradle
+.gradle/
+.kotlin/
 
 # vim
 .*.sw[a-p]
@@ -39,10 +43,13 @@ dependency-reduced-pom.xml
 .vscode
 
 # Servidor de desenvolvimento
+run/
 *.bat
 *.sh
 server/
 *.jar
+!gradle/wrapper/gradle-wrapper.jar
+!gradlew.bat
 *.log
 eula.txt
 logs/
@@ -61,3 +68,11 @@ bukkit.yml
 commands.yml
 permissions.yml
 help.yml
+
+# Documentação não finalizada
+/*-out/
+/docs
+/.*
+!.github
+*.md
+!README.md

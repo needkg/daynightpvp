@@ -1,0 +1,20 @@
+# Example tier. Give the permission dnp.tier.vip to a player or a group to apply it.
+# The tier with the highest priority is the one applied, and any setting it leaves out follows the world.
+
+# When a player has the permission of more than one tier, the tier with the highest number is the one applied.
+priority: 10
+pvp:
+  keep:
+    # The percentage of hotbar stacks a player keeps when killed by another player.
+    hotbar: 100
+    # The percentage of main inventory stacks a player keeps when killed by another player.
+    inventory: 50
+    # The percentage of armor pieces a player keeps when killed by another player.
+    armor: 100
+    # The percentage of the offhand item a player keeps when killed by another player.
+    offhand: 100
+    # When true, the percentage applies to the items inside each stack, so a player can keep part of a stack.
+    split-stacks: true
+protection:
+  # How many seconds of protection from combat a player gets after respawning.
+  respawn-seconds: 30
