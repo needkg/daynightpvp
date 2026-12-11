@@ -1,6 +1,7 @@
 package org.callv2.daynightpvp.pvp;
 
 import org.callv2.daynightpvp.pvp.PvpRules.Result;
+import org.callv2.daynightpvp.time.PvpMode;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -11,22 +12,22 @@ class BlockCauseTest {
 
     @Test
     void worldBlockSplitsByMode() {
-        assertEquals(BlockCause.WORLD_DAY_ONLY, BlockCause.of(Result.BLOCK_WORLD, "cycle"));
-        assertEquals(BlockCause.WORLD_DISABLED, BlockCause.of(Result.BLOCK_WORLD, "never"));
+        assertEquals(BlockCause.WORLD_DAY_ONLY, BlockCause.of(Result.BLOCK_WORLD, PvpMode.CYCLE));
+        assertEquals(BlockCause.WORLD_DISABLED, BlockCause.of(Result.BLOCK_WORLD, PvpMode.NEVER));
     }
 
     @Test
     void eachDnpResultMapsToItsCause() {
-        assertEquals(BlockCause.SELF_IMMUNE, BlockCause.of(Result.BLOCK_SELF_IMMUNE, "cycle"));
-        assertEquals(BlockCause.TARGET_IMMUNE, BlockCause.of(Result.BLOCK_VICTIM_IMMUNE, "cycle"));
-        assertEquals(BlockCause.TARGET_PROTECTED, BlockCause.of(Result.BLOCK_VICTIM_PROTECTED, "cycle"));
-        assertEquals(BlockCause.CLAIM, BlockCause.of(Result.BLOCK_CLAIM, "cycle"));
+        assertEquals(BlockCause.SELF_IMMUNE, BlockCause.of(Result.BLOCK_SELF_IMMUNE, PvpMode.CYCLE));
+        assertEquals(BlockCause.TARGET_IMMUNE, BlockCause.of(Result.BLOCK_VICTIM_IMMUNE, PvpMode.CYCLE));
+        assertEquals(BlockCause.TARGET_PROTECTED, BlockCause.of(Result.BLOCK_VICTIM_PROTECTED, PvpMode.CYCLE));
+        assertEquals(BlockCause.CLAIM, BlockCause.of(Result.BLOCK_CLAIM, PvpMode.CYCLE));
     }
 
     @Test
     void allowedResultIsRejected() {
-        assertThrows(IllegalArgumentException.class, () -> BlockCause.of(Result.ALLOW, "cycle"));
-        assertThrows(IllegalArgumentException.class, () -> BlockCause.of(Result.ALLOW_BYPASS, "cycle"));
+        assertThrows(IllegalArgumentException.class, () -> BlockCause.of(Result.ALLOW, PvpMode.CYCLE));
+        assertThrows(IllegalArgumentException.class, () -> BlockCause.of(Result.ALLOW_BYPASS, PvpMode.CYCLE));
     }
 
     @Test

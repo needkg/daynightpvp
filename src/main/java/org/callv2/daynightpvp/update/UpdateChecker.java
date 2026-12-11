@@ -10,6 +10,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.callv2.daynightpvp.DayNightPvP;
+import org.callv2.daynightpvp.Permissions;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -81,7 +82,7 @@ public final class UpdateChecker implements Listener {
     public void onJoin(PlayerJoinEvent e) {
         String found = latest;
         Player p = e.getPlayer();
-        if (found == null || !p.hasPermission("dnp.admin")) return;
+        if (found == null || !p.hasPermission(Permissions.ADMIN)) return;
         // Delayed so the notice is not buried under the other join messages.
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
             if (p.isOnline()) sendNotice(p, found);

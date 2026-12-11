@@ -16,8 +16,8 @@ public final class Integrations {
 
     private final DayNightPvP plugin;
     private final Set<String> warned = new HashSet<>();
-    private Predicate<Location> claims = l -> false;
-    private Predicate<Location> dayFlag = l -> false;
+    private final Guarded claims = new Guarded("GriefPrevention", "claim protection is unavailable");
+    private final Guarded dayFlag = new Guarded("WorldGuard", "the allow-pvp-on-day flag is unavailable");
     private boolean vault;
     private boolean worldGuard;
 
@@ -30,7 +30,7 @@ public final class Integrations {
         if (plugin.getServer().getPluginManager().getPlugin("WorldGuard") == null) return;
         try {
             WorldGuardHook.registerFlag();
-            dayFlag = new WorldGuardHook();
+            dayFlag.hook = new WorldGuardHook();
             worldGuard = true;
         } catch (Throwable t) {
             warn("WorldGuard", "the allow-pvp-on-day flag is unavailable", t);
@@ -40,7 +40,7 @@ public final class Integrations {
     public void onEnable() {
         if (present("GriefPrevention")) {
             try {
-                claims = new GriefPreventionHook();
+                claims.hook = new GriefPreventionHook();
             } catch (Throwable t) {
                 warn("GriefPrevention", "claim protection is unavailable", t);
             }
@@ -70,12 +70,21 @@ public final class Integrations {
         }
     }
 
+    /** Whether claim protection is running, so callers can skip reading locations that would not be asked about. */
+    public boolean hasClaims() {
+        return claims.hook != null;
+    }
+
+    public boolean hasDayFlag() {
+        return dayFlag.hook != null;
+    }
+
     public boolean inClaim(Location location) {
-        return guarded("GriefPrevention", "claim protection is unavailable", claims, location);
+        return claims.test(location);
     }
 
     public boolean dayFlagAllows(Location location) {
-        return guarded("WorldGuard", "the allow-pvp-on-day flag is unavailable", dayFlag, location);
+        return dayFlag.test(location);
     }
 
     /** Whether a WorldGuard region forbids combat here; false when WorldGuard is missing or fails. */
@@ -90,14 +99,26 @@ public final class Integrations {
         }
     }
 
-    private boolean guarded(String name, String effect, Predicate<Location> hook, Location location) {
-        try {
-            return hook.test(location);
-        } catch (Throwable t) {
-            warn(name, effect, t);
-            if (hook == claims) claims = l -> false;
-            else dayFlag = l -> false;
-            return false;
+    /** A hook that switches itself off, with one warning, the first time it throws. */
+    private final class Guarded {
+        private final String name;
+        private final String effect;
+        Predicate<Location> hook; // null while absent or after a failure
+
+        Guarded(String name, String effect) {
+            this.name = name;
+            this.effect = effect;
+        }
+
+        boolean test(Location location) {
+            if (hook == null) return false;
+            try {
+                return hook.test(location);
+            } catch (Throwable t) {
+                warn(name, effect, t);
+                hook = null;
+                return false;
+            }
         }
     }
 

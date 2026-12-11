@@ -49,8 +49,8 @@ class PvpRulesTest {
     }
 
     @Test
-    void everyBlockHasAMessageAndNoAllowDoes() {
-        for (Result r : Result.values()) assertEquals(r.allowed(), r.messageKey() == null);
+    void onlyBlockResultsRefuseTheHit() {
+        for (Result r : Result.values()) assertEquals(!r.name().startsWith("BLOCK_"), r.allowed());
         assertTrue(Result.ALLOW_FLAG.allowed());
         assertFalse(Result.BLOCK_CLAIM.allowed());
     }

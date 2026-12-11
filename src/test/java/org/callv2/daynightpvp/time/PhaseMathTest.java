@@ -58,10 +58,12 @@ class PhaseMathTest {
 
     @Test
     void modes() {
-        assertTrue(PhaseMath.allowed("always", PvpPhase.DAY));
-        assertFalse(PhaseMath.allowed("never", PvpPhase.NIGHT));
-        assertFalse(PhaseMath.allowed("cycle", PvpPhase.DAY));
-        assertTrue(PhaseMath.allowed("cycle", PvpPhase.NIGHT));
+        assertTrue(PhaseMath.allowed(PvpMode.ALWAYS, PvpPhase.DAY));
+        assertFalse(PhaseMath.allowed(PvpMode.NEVER, PvpPhase.NIGHT));
+        assertFalse(PhaseMath.allowed(PvpMode.CYCLE, PvpPhase.DAY));
+        assertTrue(PhaseMath.allowed(PvpMode.CYCLE, PvpPhase.NIGHT));
+        assertEquals(PvpMode.NEVER, PvpMode.of("never"));
+        assertEquals("cycle", PvpMode.CYCLE.word());
     }
 
     private static Map<String, String> leaders(Map<String, String> follow, Map<String, Boolean> clock, List<String> warnings) {

@@ -102,20 +102,36 @@ public final class PhaseService implements Listener {
         return settings.containsKey(world.getName());
     }
 
+    /** What a hit needs to know about a world, read from the clock at the moment it is asked and never kept. */
+    public record State(PvpPhase phase, PvpMode mode, boolean allowed) {
+    }
+
+    /** Phase, mode and whether PvP is allowed, from a single lookup of the clock world and of the override. */
+    public State state(World world) {
+        WorldSettings s = settings.get(world.getName());
+        if (s == null) return new State(PvpPhase.NIGHT, PvpMode.ALWAYS, true);
+        PvpMode mode = modeOf(s, world.getName());
+        World src = source(world);
+        if (src == null) return new State(PvpPhase.NIGHT, mode, mode != PvpMode.NEVER); // no clock to cycle on
+        PvpPhase phase = PhaseMath.phase(src.getTime(), dayEnd(settings.get(src.getName())));
+        return new State(phase, mode, PhaseMath.allowed(mode, phase));
+    }
+
     /** Live phase of a managed world; NIGHT when the world has no clock to read. */
     public PvpPhase phase(World world) {
-        World src = source(world);
-        if (src == null) return PvpPhase.NIGHT;
-        return PhaseMath.phase(src.getTime(), dayEnd(settings.get(src.getName())));
+        return state(world).phase();
     }
 
     /** The pvp mode that rules the world right now: cycle, always or never. */
-    public String effectiveMode(World world) {
+    public PvpMode effectiveMode(World world) {
         WorldSettings s = settings.get(world.getName());
-        if (s == null) return "always";
-        return overrides.get(world.getName(), System.currentTimeMillis())
-                .map(e -> e.mode() == PvpOverrides.Mode.ALWAYS ? "always" : "never")
-                .orElseGet(() -> s.string("pvp.mode"));
+        return s == null ? PvpMode.ALWAYS : modeOf(s, world.getName());
+    }
+
+    private PvpMode modeOf(WorldSettings s, String world) {
+        PvpOverrides.Mode forced = overrides.active(world, System.currentTimeMillis());
+        if (forced == null) return PvpMode.of(s.string("pvp.mode"));
+        return forced == PvpOverrides.Mode.ALWAYS ? PvpMode.ALWAYS : PvpMode.NEVER;
     }
 
     /** Forces combat on or off in a managed world until {@code forOrNull} has passed, or until it is cleared when null. */
@@ -150,29 +166,34 @@ public final class PhaseService implements Listener {
 
     /** Whether the world rules allow PvP right now (zones, protections and plugins are not considered). */
     public boolean pvpAllowed(World world) {
-        WorldSettings s = settings.get(world.getName());
-        if (s == null) return true;
-        String mode = effectiveMode(world);
-        if (source(world) == null) return !mode.equals("never"); // no clock to cycle on
-        return PhaseMath.allowed(mode, phase(world));
+        return state(world).allowed();
     }
 
-    /** Estimated real time until the phase flips; empty when the clock is stopped or the world has none. */
-    public Optional<Duration> timeUntilChange(World world) {
+    /** @param left time until the phase flips; empty while the clock is stopped */
+    public record View(PvpPhase phase, Optional<Duration> left, double progress) {
+    }
+
+    /** Phase, time left and progress from one read of the clock; empty when the world has no clock to read. */
+    public Optional<View> view(World world) {
         World src = source(world);
         if (src == null) return Optional.empty();
         WorldSettings s = settings.get(src.getName());
         long t = src.getTime();
-        double rate = rate(s, src, PhaseMath.phase(t, dayEnd(s)));
-        if (rate <= 0) return Optional.empty();
-        return Optional.of(Duration.ofMillis(Math.round(PhaseMath.ticksToBoundary(t, dayEnd(s)) / rate * 50)));
+        PvpPhase phase = PhaseMath.phase(t, dayEnd(s));
+        double rate = rate(s, src, phase);
+        Optional<Duration> left = rate <= 0 ? Optional.empty()
+                : Optional.of(Duration.ofMillis(Math.round(PhaseMath.ticksToBoundary(t, dayEnd(s)) / rate * 50)));
+        return Optional.of(new View(phase, left, PhaseMath.progress(t, dayEnd(s))));
+    }
+
+    /** Estimated real time until the phase flips; empty when the clock is stopped or the world has none. */
+    public Optional<Duration> timeUntilChange(World world) {
+        return view(world).flatMap(View::left);
     }
 
     /** Fraction of the current phase already elapsed; empty when the world has no clock to read. */
     public OptionalDouble progress(World world) {
-        World src = source(world);
-        if (src == null) return OptionalDouble.empty();
-        return OptionalDouble.of(PhaseMath.progress(src.getTime(), dayEnd(settings.get(src.getName()))));
+        return view(world).map(v -> OptionalDouble.of(v.progress())).orElse(OptionalDouble.empty());
     }
 
     @EventHandler
@@ -227,6 +248,8 @@ public final class PhaseService implements Listener {
             }
             String leader = leaders.get(name);
             World src = leader == null ? null : Bukkit.getWorld(leader);
+            // Leader just unloaded: its phase is unknown until the queued refresh() picks a new one, so keep the last snapshot.
+            if (leader != null && src == null) continue;
             PvpPhase now = phase(w);
             long time = src == null ? 0 : src.getTime();
             long game = src == null ? 0 : src.getGameTime();
@@ -255,15 +278,8 @@ public final class PhaseService implements Listener {
 
     /** Recomputes who follows whom and which worlds need the custom clock; call after any config or world change. */
     private void refresh() {
-        Map<String, String> follow = new HashMap<>();
-        Map<String, Boolean> clock = new HashMap<>();
-        for (Map.Entry<String, WorldSettings> e : settings.entrySet()) {
-            follow.put(e.getKey(), e.getValue().string("time.follow-world"));
-            World w = Bukkit.getWorld(e.getKey());
-            if (w != null) clock.put(e.getKey(), hasClock(w));
-        }
         List<String> warnings = new ArrayList<>();
-        leaders = PhaseMath.resolveLeaders(follow, clock, warnings);
+        leaders = PhaseMath.resolveLeaders(followMap(settings), clockMap(settings), warnings);
         warnings.forEach(this::warnOnce);
 
         List<String> custom = new ArrayList<>();
@@ -349,6 +365,23 @@ public final class PhaseService implements Listener {
 
     private static int dayEnd(WorldSettings s) {
         return s.integer("time.night-starts-at");
+    }
+
+    /** Which world each configured world asks to follow. */
+    public static Map<String, String> followMap(Map<String, WorldSettings> worlds) {
+        Map<String, String> follow = new HashMap<>();
+        worlds.forEach((name, s) -> follow.put(name, s.string("time.follow-world")));
+        return follow;
+    }
+
+    /** Whether each loaded configured world ticks a clock; worlds that are not loaded are left out. */
+    public static Map<String, Boolean> clockMap(Map<String, WorldSettings> worlds) {
+        Map<String, Boolean> clock = new HashMap<>();
+        for (String name : worlds.keySet()) {
+            World w = Bukkit.getWorld(name);
+            if (w != null) clock.put(name, hasClock(w));
+        }
+        return clock;
     }
 
     /** Overworld and End tick a clock; the Nether and custom dimensions do not (setTime throws on Paper). */

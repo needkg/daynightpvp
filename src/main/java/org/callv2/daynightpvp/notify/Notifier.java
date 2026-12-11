@@ -17,6 +17,7 @@ import org.callv2.daynightpvp.DayNightPvP;
 import org.callv2.daynightpvp.api.PvpPhase;
 import org.callv2.daynightpvp.api.PvpPhaseChangeEvent;
 import org.callv2.daynightpvp.config.WorldSettings;
+import org.callv2.daynightpvp.time.PhaseService;
 import org.callv2.daynightpvp.time.PvpOverrides;
 
 import java.time.Duration;
@@ -24,7 +25,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
-import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Set;
 
@@ -83,13 +83,15 @@ public final class Notifier implements Listener {
         Sound sound = s.bool("notify.sound.enabled") ? sound(s, p) : null;
         float volume = (float) s.dbl("notify.sound." + p + ".volume");
         float pitch = (float) s.dbl("notify.sound." + p + ".pitch");
+        String chatText = chat ? plugin.lang().get("phase." + p + ".chat") : null;
+        String titleText = title ? plugin.lang().get("phase." + p + ".title") : null;
+        String subtitleText = title ? plugin.lang().get("phase." + p + ".subtitle") : null;
+        int fadeIn = NotifyMath.ticks(s.dbl("notify.title.fade-in"));
+        int stay = NotifyMath.ticks(s.dbl("notify.title.stay"));
+        int fadeOut = NotifyMath.ticks(s.dbl("notify.title.fade-out"));
         for (Player pl : world.getPlayers()) {
-            if (chat) pl.sendMessage(plugin.lang().get("phase." + p + ".chat"));
-            if (title) {
-                pl.sendTitle(plugin.lang().get("phase." + p + ".title"), plugin.lang().get("phase." + p + ".subtitle"),
-                        NotifyMath.ticks(s.dbl("notify.title.fade-in")), NotifyMath.ticks(s.dbl("notify.title.stay")),
-                        NotifyMath.ticks(s.dbl("notify.title.fade-out")));
-            }
+            if (chat) pl.sendMessage(chatText);
+            if (title) pl.sendTitle(titleText, subtitleText, fadeIn, stay, fadeOut);
             if (sound != null) pl.playSound(pl.getLocation(), sound, volume, pitch);
         }
     }
@@ -134,12 +136,12 @@ public final class Notifier implements Listener {
             boolean countdown = s.bool("notify.countdown.enabled"), bar = s.bool("notify.boss-bar.enabled");
             if (!countdown && !bar) continue;
             if (!NotifyMath.announcesPhase(plugin.phases().effectiveMode(world))) continue;
-            Optional<Duration> left = plugin.phases().timeUntilChange(world);
-            if (left.isEmpty()) continue; // paused or clockless: nothing to count down
-            PvpPhase phase = plugin.phases().phase(world);
-            if (countdown) countdown(world, s, phase, left.get());
+            Optional<PhaseService.View> view = plugin.phases().view(world);
+            if (view.isEmpty() || view.get().left().isEmpty()) continue; // paused or clockless: nothing to count down
+            PhaseService.View v = view.get();
+            if (countdown) countdown(world, s, v.phase(), v.left().get());
             if (bar) {
-                updateBar(world, s, phase, left.get());
+                updateBar(world, s, v, v.left().get());
                 live.add(world.getName());
             }
         }
@@ -158,8 +160,8 @@ public final class Notifier implements Listener {
         world.getPlayers().forEach(pl -> pl.sendMessage(msg));
     }
 
-    private void updateBar(World world, WorldSettings s, PvpPhase phase, Duration left) {
-        boolean day = phase == PvpPhase.DAY;
+    private void updateBar(World world, WorldSettings s, PhaseService.View view, Duration left) {
+        boolean day = view.phase() == PvpPhase.DAY;
         BossBar bar = bars.computeIfAbsent(world.getName(), n -> Bukkit.createBossBar("", BarColor.WHITE, BarStyle.SOLID));
         BarColor color = BarColor.valueOf(s.string(day ? "notify.boss-bar.color.day" : "notify.boss-bar.color.night"));
         BarStyle style = BarStyle.valueOf(s.string("notify.boss-bar.style"));
@@ -167,8 +169,7 @@ public final class Notifier implements Listener {
         if (bar.getStyle() != style) bar.setStyle(style);
         String title = plugin.lang().get(day ? "phase.boss-bar.until-night" : "phase.boss-bar.until-day", NotifyMath.clock(left));
         if (!title.equals(bar.getTitle())) bar.setTitle(title);
-        OptionalDouble progress = plugin.phases().progress(world);
-        bar.setProgress(Math.max(0, Math.min(1, progress.orElse(0))));
+        bar.setProgress(Math.max(0, Math.min(1, view.progress())));
         Set<Player> inBar = new HashSet<>(bar.getPlayers());
         for (Player pl : world.getPlayers()) if (!inBar.remove(pl)) bar.addPlayer(pl);
         inBar.forEach(bar::removePlayer); // left over = no longer in this world
