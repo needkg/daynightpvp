@@ -7,7 +7,7 @@
 **Dynamic PvP for your Minecraft server: on at night, off by day.**
 
 [![Build](https://github.com/needkg/DayNightPvP/actions/workflows/gradle.yml/badge.svg)](https://github.com/needkg/DayNightPvP/actions/workflows/gradle.yml)
-[![License: MIT](https://img.shields.io/github/license/needkg/DayNightPvP)](LICENSE)
+[![License: GPL v3](https://img.shields.io/github/license/needkg/DayNightPvP)](LICENSE)
 [![Modrinth downloads](https://img.shields.io/modrinth/dt/daynightpvp?logo=modrinth&label=Modrinth)](https://modrinth.com/plugin/daynightpvp)
 [![Spigot downloads](https://img.shields.io/spiget/downloads/102250?label=Spigot)](https://www.spigotmc.org/resources/daynightpvp-dynamic-pvp-for-day-night.102250/)
 
@@ -76,4 +76,4 @@ Questions or suggestions? Join the [Discord](https://discord.gg/GCtT4wEXBu) or o
 
 ## License
 
-[MIT](LICENSE)
+[GNU General Public License v3.0](LICENSE)
