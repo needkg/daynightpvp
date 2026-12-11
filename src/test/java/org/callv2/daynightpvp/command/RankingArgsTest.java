@@ -5,6 +5,7 @@ import org.callv2.daynightpvp.command.RankingArgs.Reset;
 import org.callv2.daynightpvp.command.RankingArgs.Restore;
 import org.callv2.daynightpvp.command.RankingArgs.Stats;
 import org.callv2.daynightpvp.command.RankingArgs.Top;
+import org.callv2.daynightpvp.command.RankingArgs.Topic;
 import org.callv2.daynightpvp.command.RankingArgs.Usage;
 import org.callv2.daynightpvp.ranking.Period;
 import org.junit.jupiter.api.Test;
@@ -38,10 +39,10 @@ class RankingArgsTest {
 
     @Test
     void topRefusesWhatItCannotRead() {
-        assertEquals(new Usage(), RankingArgs.top(a("all", "confirm"), WORLDS));
-        assertEquals(new Usage(), RankingArgs.top(a("week", "all"), WORLDS));
-        assertEquals(new Usage(), RankingArgs.top(a("a", "b"), WORLDS));
-        assertEquals(new Usage(), RankingArgs.top(a("week", "w", "extra"), WORLDS));
+        assertEquals(new Usage(Topic.TOP), RankingArgs.top(a("all", "confirm"), WORLDS));
+        assertEquals(new Usage(Topic.TOP), RankingArgs.top(a("week", "all"), WORLDS));
+        assertEquals(new Usage(Topic.TOP), RankingArgs.top(a("a", "b"), WORLDS));
+        assertEquals(new Usage(Topic.TOP), RankingArgs.top(a("week", "w", "extra"), WORLDS));
     }
 
     @Test
@@ -49,13 +50,13 @@ class RankingArgsTest {
         assertEquals(new Stats("Ana"), RankingArgs.top(a("Ana"), WORLDS));
         assertEquals(new Top(Period.WEEK, "world"), RankingArgs.top(a("world"), WORLDS));
         assertEquals(new Top(Period.ALL, null), RankingArgs.top(a("all"), WORLDS));
-        assertEquals(new Usage(), RankingArgs.top(a("confirm"), WORLDS));
+        assertEquals(new Usage(Topic.TOP), RankingArgs.top(a("confirm"), WORLDS));
     }
 
     @Test
     void aPlayerCannotBeCombinedWithAPeriodOrAWorld() {
-        assertEquals(new Usage(), RankingArgs.top(a("Ana", "Beto"), WORLDS));
-        assertEquals(new Usage(), RankingArgs.top(a("week", "w", "Ana"), WORLDS));
+        assertEquals(new Usage(Topic.TOP), RankingArgs.top(a("Ana", "Beto"), WORLDS));
+        assertEquals(new Usage(Topic.TOP), RankingArgs.top(a("week", "w", "Ana"), WORLDS));
     }
 
     @Test
@@ -75,13 +76,50 @@ class RankingArgsTest {
 
     @Test
     void everythingElseIsUsage() {
-        assertEquals(new Usage(), RankingArgs.ranking(a()));
-        assertEquals(new Usage(), RankingArgs.ranking(a("reset")));
-        assertEquals(new Usage(), RankingArgs.ranking(a("reset", "month")));
-        assertEquals(new Usage(), RankingArgs.ranking(a("reset", "all", "confirm", "world")));
-        assertEquals(new Usage(), RankingArgs.ranking(a("remove")));
-        assertEquals(new Usage(), RankingArgs.ranking(a("remove", "confirm")));
-        assertEquals(new Usage(), RankingArgs.ranking(a("restore", "Ana", "confirm")));
-        assertEquals(new Usage(), RankingArgs.ranking(a("foo", "Ana")));
+        assertEquals(new Usage(Topic.OVERVIEW), RankingArgs.ranking(a()));
+        assertEquals(new Usage(Topic.OVERVIEW), RankingArgs.ranking(a("foo", "Ana")));
+    }
+
+    @Test
+    void eachSubcommandAsksForItsOwnArguments() {
+        assertEquals(new Usage(Topic.RESET), RankingArgs.ranking(a("reset")));
+        assertEquals(new Usage(Topic.RESET), RankingArgs.ranking(a("reset", "month")));
+        assertEquals(new Usage(Topic.RESET), RankingArgs.ranking(a("reset", "all", "confirm", "world")));
+        assertEquals(new Usage(Topic.REMOVE), RankingArgs.ranking(a("remove")));
+        assertEquals(new Usage(Topic.REMOVE), RankingArgs.ranking(a("remove", "confirm")));
+        assertEquals(new Usage(Topic.REMOVE), RankingArgs.ranking(a("remove", "Ana", "extra")));
+        assertEquals(new Usage(Topic.RESTORE), RankingArgs.ranking(a("restore")));
+        assertEquals(new Usage(Topic.RESTORE), RankingArgs.ranking(a("restore", "Ana", "confirm")));
+    }
+
+    @Test
+    void confirmCommandForResetWithoutWorld() {
+        assertEquals("/dnp ranking reset week confirm", RankingArgs.confirmCommand(new Reset(Period.WEEK, null, false)));
+    }
+
+    @Test
+    void confirmCommandForResetWithWorld() {
+        assertEquals("/dnp ranking reset all world_nether confirm",
+                RankingArgs.confirmCommand(new Reset(Period.ALL, "world_nether", false)));
+    }
+
+    @Test
+    void confirmCommandForRemove() {
+        assertEquals("/dnp ranking remove Steve confirm", RankingArgs.confirmCommand(new Remove("Steve", false)));
+    }
+
+    @Test
+    void confirmCommandsParseBackAsConfirmed() {
+        for (Period period : Period.values()) {
+            for (String world : new String[]{null, "w"}) {
+                String[] tokens = tokens(RankingArgs.confirmCommand(new Reset(period, world, false)));
+                assertEquals(new Reset(period, world, true), RankingArgs.ranking(tokens));
+            }
+        }
+        assertEquals(new Remove("Steve", true), RankingArgs.ranking(tokens(RankingArgs.confirmCommand(new Remove("Steve", false)))));
+    }
+
+    private static String[] tokens(String command) {
+        return command.substring("/dnp ranking ".length()).split(" ");
     }
 }

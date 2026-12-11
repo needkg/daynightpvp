@@ -160,6 +160,10 @@ why:
 # Ligar ou desligar o combate por um tempo, /dnp pvp.
 override:
   usage: "<prefix> &7Para usar este comando, digite &e/dnp pvp <mundo> always|never|auto&7 e, se quiser, quanto tempo dura, por exemplo &e30m&7, &e2h&7 ou &e1h30m&7. O tempo pode ser de um minuto a sete dias."
+  # {0} = mundo
+  usage-state: "<prefix> &7Para mudar o combate no mundo &e{0}&7, digite &e/dnp pvp {0} always|never|auto&7. A palavra &ealways&7 permite o combate o tempo todo, a palavra &enever&7 o proíbe e a palavra &eauto&7 devolve ao mundo a sua regra normal."
+  # {0} = mundo
+  usage-auto: "<prefix> &7A palavra &eauto&7 remove a mudança na hora, por isso não leva um tempo. Para remover a mudança no mundo &e{0}&7, digite &e/dnp pvp {0} auto&7."
   bad-duration: "<prefix> &7Esse tempo não é válido. Digite horas e minutos, por exemplo &e30m&7, &e2h&7 ou &e1h30m&7, de um minuto a sete dias."
   # {0} = o nome que foi digitado
   not-managed: "<prefix> &7O mundo &e{0} &7não é gerenciado, então o combate dele não pode ser alterado."
@@ -225,17 +229,28 @@ ranking:
     world-line: "&7Mundo: &e{0} &7Abates: &e{1} &7Mortes: &e{2}"
     # {0} = abates, {1} = mortes
     total-line: "&7Total em todos os mundos. Abates: &e{0} &7Mortes: &e{1}"
+  # O botão que acompanha o aviso quando um jogador executa uma exclusão.
+  confirm-button: "&a&l[Confirmar]"
+  # {0} = o comando que o botão executa
+  confirm-hover: "&7Clique para confirmar. Isto executa &e{0}&7."
   reset:
+    usage: "<prefix> &7Para apagar os resultados do ranking, digite &e/dnp ranking reset <week|all> [mundo]&7. A palavra &eweek&7 apaga os resultados desta semana, a palavra &eall&7 apaga os resultados de todo o período e, se quiser, o nome de um mundo apaga só os resultados desse mundo."
     # {0} = escopo, {1} = período, {2} = o comando a digitar de novo
     confirm-needed: "<prefix> &7Isto apaga os resultados de &e{0}&7 em &e{1}&7 e não pode ser desfeito. Para confirmar, digite &e{2}&7."
+    # Mostrada aos jogadores, seguida do botão de confirmar. {0} = escopo, {1} = período
+    confirm-click: "<prefix> &7Isto apaga os resultados de &e{0}&7 em &e{1}&7 e não pode ser desfeito."
     # {0} = quantidade de registros apagados
     done: "<prefix> &aOs resultados foram apagados&7. Registros apagados: &e{0}&7."
   remove:
+    usage: "<prefix> &7Para apagar todos os resultados de um jogador e deixar de contá-lo, digite &e/dnp ranking remove <jogador>&7."
     # {0} = jogador, {1} = o comando a digitar de novo
     confirm-needed: "<prefix> &7Isto apaga todos os resultados de &b{0}&7 e deixa de contá-lo, e não pode ser desfeito. Para confirmar, digite &e{1}&7."
+    # Mostrada aos jogadores, seguida do botão de confirmar. {0} = jogador
+    confirm-click: "<prefix> &7Isto apaga todos os resultados de &b{0}&7 e deixa de contá-lo, e não pode ser desfeito."
     # {0} = jogador
     done: "<prefix> &aOs resultados de &b{0} &aforam apagados&7. Eles não serão contados até você digitar &e/dnp ranking restore {0}&7."
   restore:
+    usage: "<prefix> &7Para voltar a contar um jogador no ranking, digite &e/dnp ranking restore <jogador>&7. Os resultados que foram apagados não voltam."
     # {0} = jogador
     done: "<prefix> &b{0} &7voltará a ser contado no ranking. Os resultados que foram apagados não voltam."
 

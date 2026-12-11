@@ -3,6 +3,7 @@ package org.callv2.daynightpvp.command;
 import org.callv2.daynightpvp.command.PvpArgs.BadDuration;
 import org.callv2.daynightpvp.command.PvpArgs.Clear;
 import org.callv2.daynightpvp.command.PvpArgs.Set;
+import org.callv2.daynightpvp.command.PvpArgs.Reason;
 import org.callv2.daynightpvp.command.PvpArgs.Usage;
 import org.callv2.daynightpvp.time.PvpOverrides.Mode;
 import org.junit.jupiter.api.Test;
@@ -30,7 +31,7 @@ class PvpArgsTest {
 
     @Test
     void autoWithADurationIsAUsageError() {
-        assertEquals(new Usage(), PvpArgs.parse(a("pvp", "world", "auto", "30m")));
+        assertEquals(new Usage(Reason.AUTO_HAS_NO_TIME, "world"), PvpArgs.parse(a("pvp", "world", "auto", "30m")));
     }
 
     @Test
@@ -40,10 +41,14 @@ class PvpArgsTest {
     }
 
     @Test
-    void everythingElseIsUsage() {
-        assertEquals(new Usage(), PvpArgs.parse(a("pvp")));
-        assertEquals(new Usage(), PvpArgs.parse(a("pvp", "world")));
-        assertEquals(new Usage(), PvpArgs.parse(a("pvp", "world", "sometimes")));
-        assertEquals(new Usage(), PvpArgs.parse(a("pvp", "world", "always", "30m", "extra")));
+    void aMissingOrUnknownStateAsksForOneAndKeepsTheWorld() {
+        assertEquals(new Usage(Reason.NEEDS_STATE, "world"), PvpArgs.parse(a("pvp", "world")));
+        assertEquals(new Usage(Reason.NEEDS_STATE, "world"), PvpArgs.parse(a("pvp", "world", "sometimes")));
+    }
+
+    @Test
+    void aMissingWorldOrTooManyWordsShowsTheWholeCommand() {
+        assertEquals(new Usage(Reason.OVERVIEW, null), PvpArgs.parse(a("pvp")));
+        assertEquals(new Usage(Reason.OVERVIEW, null), PvpArgs.parse(a("pvp", "world", "always", "30m", "extra")));
     }
 }

@@ -20,7 +20,13 @@ final class PvpCommand {
 
     static void run(DayNightPvP plugin, CommandSender sender, String[] args) {
         switch (PvpArgs.parse(args)) {
-            case PvpArgs.Usage u -> say(plugin, sender, "override.usage");
+            case PvpArgs.Usage u -> {
+                switch (u.reason()) {
+                    case OVERVIEW -> say(plugin, sender, "override.usage");
+                    case NEEDS_STATE -> say(plugin, sender, "override.usage-state", u.worldOrNull());
+                    case AUTO_HAS_NO_TIME -> say(plugin, sender, "override.usage-auto", u.worldOrNull());
+                }
+            }
             case PvpArgs.BadDuration b -> say(plugin, sender, "override.bad-duration");
             case PvpArgs.Clear c -> {
                 World w = managed(plugin, sender, c.world());

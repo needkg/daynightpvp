@@ -29,7 +29,10 @@ final class RankingArgs {
     record Restore(String player) implements Parsed {
     }
 
-    record Usage() implements Parsed {
+    /** Which command the usage message explains: all of ranking, one of its subcommands, or top. */
+    enum Topic { OVERVIEW, RESET, REMOVE, RESTORE, TOP }
+
+    record Usage(Topic topic) implements Parsed {
     }
 
     private static final String CONFIRM = "confirm";
@@ -49,48 +52,58 @@ final class RankingArgs {
         Period period = null;
         String world = null;
         for (String a : args) {
-            if (a.equalsIgnoreCase(CONFIRM)) return new Usage();
+            if (a.equalsIgnoreCase(CONFIRM)) return new Usage(Topic.TOP);
             Optional<Period> p = Period.parse(a);
             if (p.isPresent() && period == null) period = p.get();
             else if (world == null && p.isEmpty()) world = a;
-            else return new Usage();
+            else return new Usage(Topic.TOP);
         }
         return new Top(period == null ? Period.WEEK : period, world);
     }
 
     static Parsed ranking(String[] args) {
-        if (args.length == 0) return new Usage();
+        if (args.length == 0) return new Usage(Topic.OVERVIEW);
         String[] rest = Arrays.copyOfRange(args, 1, args.length);
         return switch (args[0].toLowerCase(Locale.ROOT)) {
             case "reset" -> reset(rest);
             case "remove" -> remove(rest);
-            case "restore" -> rest.length == 1 && !rest[0].equalsIgnoreCase(CONFIRM) ? new Restore(rest[0]) : new Usage();
-            default -> new Usage();
+            case "restore" -> rest.length == 1 && !rest[0].equalsIgnoreCase(CONFIRM) ? new Restore(rest[0]) : new Usage(Topic.RESTORE);
+            default -> new Usage(Topic.OVERVIEW);
         };
+    }
+
+    /** The command that runs the reset for real, as a player would type it. */
+    static String confirmCommand(Reset reset) {
+        String world = reset.worldOrNull() == null ? "" : " " + reset.worldOrNull();
+        return "/dnp ranking reset " + reset.period().word() + world + " " + CONFIRM;
+    }
+
+    static String confirmCommand(Remove remove) {
+        return "/dnp ranking remove " + remove.player() + " " + CONFIRM;
     }
 
     private static Parsed reset(String[] rest) {
         Optional<Period> period = rest.length == 0 ? Optional.empty() : Period.parse(rest[0]);
-        if (period.isEmpty()) return new Usage();
+        if (period.isEmpty()) return new Usage(Topic.RESET);
         String world = null;
         boolean confirmed = false;
         for (int i = 1; i < rest.length; i++) {
             boolean last = i == rest.length - 1;
             if (rest[i].equalsIgnoreCase(CONFIRM)) {
-                if (!last) return new Usage();
+                if (!last) return new Usage(Topic.RESET);
                 confirmed = true;
             } else if (world == null) {
                 world = rest[i];
             } else {
-                return new Usage();
+                return new Usage(Topic.RESET);
             }
         }
         return new Reset(period.get(), world, confirmed);
     }
 
     private static Parsed remove(String[] rest) {
-        if (rest.length == 0 || rest.length > 2 || rest[0].equalsIgnoreCase(CONFIRM)) return new Usage();
+        if (rest.length == 0 || rest.length > 2 || rest[0].equalsIgnoreCase(CONFIRM)) return new Usage(Topic.REMOVE);
         if (rest.length == 1) return new Remove(rest[0], false);
-        return rest[1].equalsIgnoreCase(CONFIRM) ? new Remove(rest[0], true) : new Usage();
+        return rest[1].equalsIgnoreCase(CONFIRM) ? new Remove(rest[0], true) : new Usage(Topic.REMOVE);
     }
 }

@@ -160,6 +160,10 @@ why:
 # Forcing combat on or off for a while, /dnp pvp.
 override:
   usage: "<prefix> &7To use this command, type &e/dnp pvp <world> always|never|auto&7 and, if you want, how long it lasts, for example &e30m&7, &e2h&7 or &e1h30m&7. The time can be from one minute to seven days."
+  # {0} = world
+  usage-state: "<prefix> &7To change combat in the world &e{0}&7, type &e/dnp pvp {0} always|never|auto&7. The word &ealways&7 allows combat at all times, the word &enever&7 forbids it and the word &eauto&7 gives the world back to its normal rule."
+  # {0} = world
+  usage-auto: "<prefix> &7The word &eauto&7 removes the change right away, so it does not take a time. To remove the change in the world &e{0}&7, type &e/dnp pvp {0} auto&7."
   bad-duration: "<prefix> &7That time is not valid. Type hours and minutes, for example &e30m&7, &e2h&7 or &e1h30m&7, from one minute to seven days."
   # {0} = the name that was typed
   not-managed: "<prefix> &7The world &e{0} &7is not managed, so its combat cannot be changed."
@@ -225,17 +229,28 @@ ranking:
     world-line: "&7World: &e{0} &7Kills: &e{1} &7Deaths: &e{2}"
     # {0} = kills, {1} = deaths
     total-line: "&7Total in all worlds. Kills: &e{0} &7Deaths: &e{1}"
+  # The button that follows the warning when a player runs a deletion.
+  confirm-button: "&a&l[Confirm]"
+  # {0} = the command the button runs
+  confirm-hover: "&7Click to confirm. This runs &e{0}&7."
   reset:
+    usage: "<prefix> &7To delete the results of the leaderboard, type &e/dnp ranking reset <week|all> [world]&7. The word &eweek&7 deletes the results of this week, the word &eall&7 deletes the results of all time and, if you want, the name of a world deletes only the results of that world."
     # {0} = scope, {1} = period, {2} = the command to type again
     confirm-needed: "<prefix> &7This deletes the results of &e{0}&7 for &e{1}&7 and cannot be undone. To confirm, type &e{2}&7."
+    # Shown to players, followed by the confirm button. {0} = scope, {1} = period
+    confirm-click: "<prefix> &7This deletes the results of &e{0}&7 for &e{1}&7 and cannot be undone."
     # {0} = number of entries deleted
     done: "<prefix> &aThe results were deleted&7. Entries deleted: &e{0}&7."
   remove:
+    usage: "<prefix> &7To delete all the results of a player and stop counting them, type &e/dnp ranking remove <player>&7."
     # {0} = player, {1} = the command to type again
     confirm-needed: "<prefix> &7This deletes all the results of &b{0}&7 and stops counting them, and the deletion cannot be undone. To confirm, type &e{1}&7."
+    # Shown to players, followed by the confirm button. {0} = player
+    confirm-click: "<prefix> &7This deletes all the results of &b{0}&7 and stops counting them, and the deletion cannot be undone."
     # {0} = player
     done: "<prefix> &aThe results of &b{0} &awere deleted&7. They will not be counted until you type &e/dnp ranking restore {0}&7."
   restore:
+    usage: "<prefix> &7To count a player on the leaderboard again, type &e/dnp ranking restore <player>&7. The results that were deleted do not come back."
     # {0} = player
     done: "<prefix> &b{0} &7will be counted on the leaderboard again. The results that were deleted do not come back."
 

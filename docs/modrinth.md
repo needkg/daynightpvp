@@ -39,6 +39,8 @@ DayNightPvP follows the in-game clock: players can fight at night and are safe b
 | `/dnp why [player]` | Shows why each hit between players was blocked or allowed |
 | `/dnp top [week\|all] [world]` | The leaderboard |
 | `/dnp top <player>` | Kills and deaths of a player |
+| `/dnp ranking reset <week\|all> [world]` | Deletes leaderboard results, after you click to confirm |
+| `/dnp ranking remove\|restore <player>` | Removes a player from the leaderboard, or counts them again |
 
 ## Permissions
 

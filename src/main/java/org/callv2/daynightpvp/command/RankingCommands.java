@@ -1,7 +1,13 @@
 package org.callv2.daynightpvp.command;
 
 import org.bukkit.Bukkit;
+import net.md_5.bungee.api.chat.BaseComponent;
+import net.md_5.bungee.api.chat.ClickEvent;
+import net.md_5.bungee.api.chat.HoverEvent;
+import net.md_5.bungee.api.chat.TextComponent;
+import net.md_5.bungee.api.chat.hover.content.Text;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 import org.callv2.daynightpvp.DayNightPvP;
 import org.callv2.daynightpvp.ranking.Period;
 import org.callv2.daynightpvp.ranking.RankingService;
@@ -27,15 +33,15 @@ final class RankingCommands {
     static void run(DayNightPvP plugin, CommandSender sender, Route.Action action, String[] args) {
         String[] rest = Arrays.copyOfRange(args, 1, args.length);
         switch (action) {
-            case TOP -> handle(plugin, sender, RankingArgs.top(rest, plugin.config().worlds()::containsKey), "ranking.top-usage");
-            default -> handle(plugin, sender, RankingArgs.ranking(rest), "ranking.usage");
+            case TOP -> handle(plugin, sender, RankingArgs.top(rest, plugin.config().worlds()::containsKey));
+            default -> handle(plugin, sender, RankingArgs.ranking(rest));
         }
     }
 
-    private static void handle(DayNightPvP plugin, CommandSender sender, RankingArgs.Parsed parsed, String usageKey) {
+    private static void handle(DayNightPvP plugin, CommandSender sender, RankingArgs.Parsed parsed) {
         RankingService ranking = plugin.ranking();
-        if (parsed instanceof RankingArgs.Usage) {
-            say(plugin, sender, usageKey);
+        if (parsed instanceof RankingArgs.Usage usage) {
+            say(plugin, sender, usageKey(usage.topic()));
         } else if (parsed instanceof RankingArgs.Top top) {
             top(plugin, sender, ranking, top);
         } else if (parsed instanceof RankingArgs.Stats s) {
@@ -51,6 +57,17 @@ final class RankingCommands {
         } else if (parsed instanceof RankingArgs.Restore r) {
             restore(plugin, sender, ranking, r);
         }
+    }
+
+    // the keys are spelled out so KeyUsageTest can see that each one is used
+    private static String usageKey(RankingArgs.Topic topic) {
+        return switch (topic) {
+            case OVERVIEW -> "ranking.usage";
+            case RESET -> "ranking.reset.usage";
+            case REMOVE -> "ranking.remove.usage";
+            case RESTORE -> "ranking.restore.usage";
+            case TOP -> "ranking.top-usage";
+        };
     }
 
     private static void top(DayNightPvP plugin, CommandSender sender, RankingService ranking, RankingArgs.Top top) {
@@ -111,8 +128,7 @@ final class RankingCommands {
         String scope = scopeText(plugin, r.worldOrNull());
         String period = periodText(plugin, r.period());
         if (!r.confirmed()) {
-            say(plugin, sender, "ranking.reset.confirm-needed", scope, period,
-                    "/dnp ranking reset " + r.period().word() + (r.worldOrNull() == null ? "" : " " + r.worldOrNull()) + " confirm");
+            askConfirm(plugin, sender, "ranking.reset.confirm-click", "ranking.reset.confirm-needed", RankingArgs.confirmCommand(r), scope, period);
             return;
         }
         ranking.reset(ranking.periodKey(r.period()), r.worldOrNull())
@@ -122,10 +138,29 @@ final class RankingCommands {
 
     private static void remove(DayNightPvP plugin, CommandSender sender, RankingService ranking, RankingArgs.Remove r) {
         if (!r.confirmed()) {
-            say(plugin, sender, "ranking.remove.confirm-needed", r.player(), "/dnp ranking remove " + r.player() + " confirm");
+            askConfirm(plugin, sender, "ranking.remove.confirm-click", "ranking.remove.confirm-needed", RankingArgs.confirmCommand(r), r.player());
             return;
         }
         withPlayer(plugin, sender, ranking, r.player(), ranking::remove, "ranking.remove.done");
+    }
+
+    /** Players get a button that runs the command; the console cannot click, so it is told what to type. */
+    private static void askConfirm(DayNightPvP plugin, CommandSender sender, String clickKey, String typeKey,
+                                    String command, Object... args) {
+        if (!(sender instanceof Player player)) {
+            Object[] withCommand = Arrays.copyOf(args, args.length + 1);
+            withCommand[args.length] = command;
+            say(plugin, sender, typeKey, withCommand);
+            return;
+        }
+        BaseComponent button = TextComponent.fromLegacy(plugin.lang().get("ranking.confirm-button"));
+        button.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command));
+        button.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new Text(plugin.lang().get("ranking.confirm-hover", command))));
+        TextComponent line = new TextComponent();
+        line.addExtra(TextComponent.fromLegacy(plugin.lang().get(clickKey, args)));
+        line.addExtra(" ");
+        line.addExtra(button);
+        player.spigot().sendMessage(line);
     }
 
     private static void restore(DayNightPvP plugin, CommandSender sender, RankingService ranking, RankingArgs.Restore r) {
