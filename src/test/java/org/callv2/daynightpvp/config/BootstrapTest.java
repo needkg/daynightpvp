@@ -36,7 +36,8 @@ class BootstrapTest {
     void emptyDirIsFreshAndEverythingIsMissing() {
         assertTrue(Bootstrap.isFresh(data()));
         assertEquals(List.of("config.yml", "profiles/default.yml", "worlds/world.yml",
-                "tiers/vip.yml", "lang/en-US.yml", "lang/pt-BR.yml"), Bootstrap.missing(data(), true));
+                "tiers/vip.yml", "lang/en-US.yml", "lang/pt-BR.yml", "lang/es-ES.yml", "lang/ru-RU.yml"),
+                Bootstrap.missing(data(), true));
     }
 
     @Test
@@ -57,7 +58,7 @@ class BootstrapTest {
         touch("lang/pt-BR.yml");
         touch("profiles/default.yml");
         touch("tiers/vip.yml");
-        assertEquals(List.of("lang/en-US.yml"), Bootstrap.missing(data(), false));
+        assertEquals(List.of("lang/en-US.yml", "lang/es-ES.yml", "lang/ru-RU.yml"), Bootstrap.missing(data(), false));
     }
 
     @Test

@@ -7,7 +7,7 @@ config-version: 2
 # When true, administrators are told when they join if a newer version of the plugin is available.
 update-checker: true
 
-# The language of the plugin's messages. Use en-US, pt-BR or the name of any file you add to lang/<code>.yml.
+# The language of the plugin's messages. Use en-US, pt-BR, es-ES, ru-RU or the name of any file you add to lang/<code>.yml.
 language: en-US
 
 # The leaderboard of kills and deaths between players. Use /dnp top to see it.
