@@ -46,7 +46,7 @@ public final class WorldList extends Screen {
         for (int i = pager.from(); i < pager.to(); i++) inv.setItem(i - pager.from(), item(shown.get(i)));
         if (shown.isEmpty()) inv.setItem(0, Items.button(Material.PAPER, lang.get("gui.lore.no-worlds"), List.of()));
         Items.navigation(inv, lang, pager);
-        inv.setItem(inv.getSize() - 9 + Pager.ACTION, Items.button(Material.LIME_DYE, lang.get("gui.buttons.add-world"), List.of()));
+        Items.actionButton(inv, lang.get("gui.buttons.add-world"));
         return inv;
     }
 
@@ -71,10 +71,9 @@ public final class WorldList extends Screen {
         Pager pager = Pager.of(shown.size(), page);
         int control = pager.controlAt(slot);
         if (control >= 0) {
-            if (control == Pager.BACK) plugin.gui().open(who, new MainMenu(plugin));
-            else if (control == Pager.PREVIOUS && pager.page() > 0) plugin.gui().open(who, new WorldList(plugin, pager.page() - 1));
-            else if (control == Pager.NEXT && pager.page() < pager.pages() - 1) plugin.gui().open(who, new WorldList(plugin, pager.page() + 1));
-            else if (control == Pager.ACTION) plugin.gui().open(who, new AddWorldList(plugin, 0));
+            if (!Nav.handle(plugin, who, pager, control, () -> new MainMenu(plugin), p -> new WorldList(plugin, p)) && control == Pager.ACTION) {
+                plugin.gui().open(who, new AddWorldList(plugin, 0));
+            }
             return;
         }
         int index = pager.itemAt(slot);

@@ -4,26 +4,17 @@ package org.callv2.daynightpvp.pvp;
 public final class PvpRules {
 
     public enum Result {
-        ALLOW_BYPASS(null), ALLOW_FLAG(null), ALLOW(null),
-        BLOCK_SELF_IMMUNE("pvp-blocked.self-immune"),
-        BLOCK_VICTIM_IMMUNE("pvp-blocked.target-immune"),
-        BLOCK_VICTIM_PROTECTED("pvp-blocked.target-protected"),
-        BLOCK_WORLD("pvp-blocked.daytime"),
-        BLOCK_CLAIM("pvp-blocked.claim");
+        ALLOW_BYPASS(true), ALLOW_FLAG(true), ALLOW(true),
+        BLOCK_SELF_IMMUNE(false), BLOCK_VICTIM_IMMUNE(false), BLOCK_VICTIM_PROTECTED(false), BLOCK_WORLD(false), BLOCK_CLAIM(false);
 
-        private final String messageKey;
+        private final boolean allowed;
 
-        Result(String messageKey) {
-            this.messageKey = messageKey;
+        Result(boolean allowed) {
+            this.allowed = allowed;
         }
 
         public boolean allowed() {
-            return messageKey == null;
-        }
-
-        /** Lang key told to the attacker, or null when the hit is allowed. */
-        public String messageKey() {
-            return messageKey;
+            return allowed;
         }
     }
 

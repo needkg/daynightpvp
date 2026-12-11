@@ -33,7 +33,7 @@ public final class WorldScreen extends TargetScreen {
         SectionList.place(inv, lang, SectionList.sections(target.settings()));
         inv.setItem(BACK, Items.button(Material.ARROW, lang.get("gui.buttons.back"), List.of()));
         inv.setItem(REMOVE, Items.button(Material.TNT, lang.get("gui.buttons.remove-world"), Lore.of(List.of(
-                Wrap.lines(lang.get("gui.lore.remove-world"), Items.LORE_WIDTH), List.of(lang.get("gui.lore.click-remove-world"))))));
+                Lore.wrapped(lang, "gui.lore.remove-world"), List.of(lang.get("gui.lore.click-remove-world"))))));
         Items.fillEmpty(inv);
         return inv;
     }
@@ -57,8 +57,8 @@ public final class WorldScreen extends TargetScreen {
     static void askRemoval(DayNightPvP plugin, Player who, String world, Screen back) {
         Lang lang = plugin.lang();
         List<List<String>> blocks = new ArrayList<>();
-        if (plugin.config().brokenWorlds().contains(world)) blocks.add(Wrap.lines(lang.get("gui.lore.unreadable-file"), Items.LORE_WIDTH));
-        blocks.add(Wrap.lines(lang.get("gui.lore.remove-world"), Items.LORE_WIDTH));
+        if (plugin.config().brokenWorlds().contains(world)) blocks.add(Lore.wrapped(lang, "gui.lore.unreadable-file"));
+        blocks.add(Lore.wrapped(lang, "gui.lore.remove-world"));
         plugin.gui().open(who, new ConfirmScreen(plugin, lang.get("gui.lore.confirm-remove-world", world), Lore.of(blocks),
                 () -> remove(plugin, who, world, back), back));
     }

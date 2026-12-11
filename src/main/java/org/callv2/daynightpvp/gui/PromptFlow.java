@@ -25,8 +25,8 @@ public final class PromptFlow {
     }
 
     public static Outcome decide(String text, Collection<String> cancelWords, Function<String, Optional<String>> validate) {
-        if (PromptInput.isCancel(text, cancelWords)) return new Cancel();
         String typed = text.strip();
+        if (cancelWords.stream().anyMatch(typed::equalsIgnoreCase)) return new Cancel();
         return validate.apply(typed).<Outcome>map(Invalid::new).orElseGet(() -> new Accept(typed));
     }
 }

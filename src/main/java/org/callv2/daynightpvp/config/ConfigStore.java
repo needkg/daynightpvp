@@ -2,6 +2,7 @@ package org.callv2.daynightpvp.config;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -21,7 +22,7 @@ import java.util.regex.Pattern;
 public final class ConfigStore {
 
     public static final String DEFAULT_PROFILE = "default";
-    private static final Pattern RANK_NAME = Pattern.compile("[a-z0-9_-]+");
+    private static final Pattern RANK_NAME = Pattern.compile(NameRules.SLUG_CHARS + "+");
     private static final Pattern LANG_CODE = Pattern.compile("[A-Za-z0-9_-]{1,32}");
 
     public static boolean isLangCode(String s) {
@@ -35,7 +36,7 @@ public final class ConfigStore {
      */
     public record Loaded(String language, boolean updateChecker, Map<String, WorldSettings> worlds,
                          Set<String> brokenWorlds, List<String> warnings, Map<String, Rank> ranks,
-                         Map<String, Map<String, Object>> profiles) {
+                         Map<String, Map<String, Object>> profiles, RankingConfig ranking) {
     }
 
     private ConfigStore() {
@@ -54,6 +55,7 @@ public final class ConfigStore {
 
         String language = "en-US";
         boolean updateChecker = true;
+        RankingConfig ranking = RankingConfig.defaults();
         File configFile = new File(dir, "config.yml");
         if (configFile.isFile()) {
             YamlConfiguration y = read(configFile, warnings);
@@ -69,6 +71,7 @@ public final class ConfigStore {
                 } else if (y.contains("update-checker")) {
                     warnings.add("config.yml: update-checker must be true or false, using true");
                 }
+                ranking = RankingConfig.read(y, warnings);
             }
         }
 
@@ -110,7 +113,7 @@ public final class ConfigStore {
             }
         }
         return new Loaded(language, updateChecker, worlds, broken, warnings, loadRanks(dir, previous, warnings),
-                Map.copyOf(profiles));
+                Map.copyOf(profiles), ranking);
     }
 
     private static Map<String, Rank> loadRanks(File dir, Loaded previous, List<String> warnings) {
@@ -231,7 +234,7 @@ public final class ConfigStore {
     }
 
     public static String decodeFileName(String name) {
-        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] bytes = name.getBytes(StandardCharsets.UTF_8);
         for (int i = 0; i < bytes.length; i++) {
             if (bytes[i] == '%' && i + 2 < bytes.length && isHex(bytes[i + 1]) && isHex(bytes[i + 2])) {

@@ -1,6 +1,5 @@
 package org.callv2.daynightpvp.config;
 
-import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -18,16 +17,9 @@ public final class WorldFiles {
     public static File find(File dataDir, String world) {
         File direct = new File(dataDir, "worlds/" + ConfigStore.encodeFileName(world) + ".yml");
         if (direct.isFile()) return direct;
-        File[] files = new File(dataDir, "worlds").listFiles(f -> f.isFile() && f.getName().endsWith(".yml"));
-        if (files == null) return null;
-        for (File f : files) {
-            YamlConfiguration y = new YamlConfiguration();
-            try {
-                y.load(f);
-            } catch (IOException | InvalidConfigurationException e) {
-                continue;
-            }
-            if (world.equals(y.getString("world"))) return f;
+        for (File f : ConfigStore.yamlFiles(new File(dataDir, "worlds"))) {
+            YamlConfiguration y = ConfigFiles.tryLoad(f);
+            if (y != null && world.equals(y.getString("world"))) return f;
         }
         return null;
     }
@@ -36,13 +28,8 @@ public final class WorldFiles {
     public static String ownProfile(File dataDir, String world) {
         File file = find(dataDir, world);
         if (file == null) return null;
-        YamlConfiguration y = new YamlConfiguration();
-        try {
-            y.load(file);
-        } catch (IOException | InvalidConfigurationException e) {
-            return null;
-        }
-        return y.getString("profile");
+        YamlConfiguration y = ConfigFiles.tryLoad(file);
+        return y == null ? null : y.getString("profile");
     }
 
     /** Creates the file with the profile and the given overrides (dotted keys); fails if the world already has one. */

@@ -57,7 +57,7 @@ public final class SectionList extends TargetScreen {
         for (int i = 0; i < slots.length; i++) {
             String section = sections.get(i);
             inv.setItem(slots[i], Items.button(icon(section), "§e" + lang.get("gui.sections." + section + ".label"), Lore.of(List.of(
-                    Wrap.lines(lang.get("gui.sections." + section + ".description"), Items.LORE_WIDTH),
+                    Lore.wrapped(lang, "gui.sections." + section + ".description"),
                     List.of(lang.get("gui.lore.click-open"))))));
         }
     }
@@ -71,6 +71,7 @@ public final class SectionList extends TargetScreen {
             case "notify" -> Material.BELL;
             case "death-penalty" -> Material.GOLD_INGOT;
             case "ranks" -> Material.NAME_TAG;
+            case "ranking" -> Material.PLAYER_HEAD;
             default -> Material.BOOK;
         };
     }

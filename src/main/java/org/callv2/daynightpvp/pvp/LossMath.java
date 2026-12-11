@@ -10,6 +10,11 @@ public final class LossMath {
     private LossMath() {
     }
 
+    /** Whether the node could be a dnp.losemoney.N one; lets a caller skip lowercasing the thousands of others. */
+    public static boolean isLossNode(String node) {
+        return node.regionMatches(true, 0, PREFIX, 0, PREFIX.length());
+    }
+
     /** Highest N (1-100) among the dnp.losemoney.N nodes; other suffixes (wildcards, junk) are ignored. 0 = none. */
     public static int percent(Collection<String> grantedNodes) {
         int best = 0;

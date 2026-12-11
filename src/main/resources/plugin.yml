@@ -19,6 +19,9 @@ permissions:
   dnp.status:
     description: Allows /dnp status, which shows the combat status of the world the player is in.
     default: true
+  dnp.top:
+    description: Allows /dnp top, which shows the ranking of kills and deaths.
+    default: true
   dnp.bypass:
     description: Allows the player to hit any player who is not immune or protected, ignoring the day rule, claims and the WorldGuard flag.
     default: false

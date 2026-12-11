@@ -44,6 +44,12 @@ class PromptFlowTest {
     }
 
     @Test
+    void cancelWordMatchesTheWholeMessageIgnoringCaseAndEdgeSpaces() {
+        assertEquals(new PromptFlow.Cancel(), PromptFlow.decide("  Cancel ", WORDS, WHOLE_NUMBERS));
+        assertEquals(new PromptFlow.Cancel(), PromptFlow.decide("cancelar", WORDS, WHOLE_NUMBERS));
+    }
+
+    @Test
     void aCancelWordInsideALongerTextIsJustText() {
         assertEquals(new PromptFlow.Accept("cancelar tudo"), PromptFlow.decide("cancelar tudo", WORDS, text -> Optional.empty()));
     }

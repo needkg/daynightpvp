@@ -108,17 +108,11 @@ public final class ProfileScreen extends TargetScreen {
             case OK -> {
                 return true;
             }
-            case DEFAULT -> refuse(who, lang.get("gui.feedback.delete-blocked-default"));
-            case IN_USE -> refuse(who, lang.get("gui.feedback.delete-blocked-in-use", ref.name(), ProfileLore.blockingWorlds(lang, users)));
+            case DEFAULT -> Edit.tell(who, lang.get("gui.feedback.delete-blocked-default"));
+            case IN_USE -> Edit.tell(who, lang.get("gui.feedback.delete-blocked-in-use", ref.name(), ProfileLore.blockingWorlds(lang, users)));
             case FILE_GONE -> fileGone(who);
         }
         return false;
-    }
-
-    private void refuse(Player who, String message) {
-        // chat stays hidden behind an open chest, so the chest closes to let the message be read
-        who.closeInventory();
-        who.sendMessage(message);
     }
 
     private void fileGone(Player who) {

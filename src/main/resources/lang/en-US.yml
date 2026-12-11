@@ -30,6 +30,7 @@ phase:
 # Told to the player whose hit was cancelled.
 pvp-blocked:
   daytime: "&8[&c&l!&8] &7Combat is &cnot allowed &7during daytime"
+  disabled: "&8[&c&l!&8] &7Combat is &cnot allowed &7in this world"
   claim: "&8[&c&l!&8] &7Combat is &cnot allowed &7inside protected land"
   target-immune: "&8[&c&l!&8] &7This player is &cimmune &7to combat"
   self-immune: "&8[&c&l!&8] &7You are &cimmune &7to combat"
@@ -38,15 +39,15 @@ pvp-blocked:
 # Newbie and respawn protection.
 protection:
   # {0} = seconds
-  started: "&8[&a&l!&8] &7You are protected from combat.\n&7Duration in seconds: &e{0}"
+  started: "&8[&a&l!&8] &7You are protected from combat. Duration in seconds: &e{0}"
   ended: "&8[&e&l!&8] &7Your combat protection has &eended"
 
 # Money lost or won when a player kills another.
 death:
   # {0} = killer, {1} = amount lost
-  lose-money: "&8[&c&l!&8] &7You were &cdefeated &7by &b{0}.\n&7Money lost: &e${1}"
+  lose-money: "&8[&c&l!&8] &7You were &cdefeated &7by &b{0}&7 and lost &e${1}&7."
   # {0} = victim, {1} = amount won
-  win-money: "&8[&a&l!&8] &7You &adefeated &b{0}.\n&7Money gained: &e${1}"
+  win-money: "&8[&a&l!&8] &7You &adefeated &b{0}&7 and gained &e${1}&7."
 
 # /dnp status for administrators and the console.
 status:
@@ -54,6 +55,10 @@ status:
   # {0} = world, {1} = phase, {2} = PvP state, {3} = time left
   world: "<prefix> &7World: &e{0}\n&7Phase: {1}\n&7Combat: {2}\n&7Time left: &e{3}"
   none: "<prefix> &7No world is managed yet. To add one, an administrator can type &e/dnp&7 in the game to open the menu, then click &fWorlds&7."
+  # {0} = world, {1} = what combat was set to, {2} = time left
+  override-timed: "<prefix> &7Combat in &e{0} &7was set by an administrator to {1}&7. Time left: &e{2}&7."
+  # {0} = world, {1} = what combat was set to
+  override-open: "<prefix> &7Combat in &e{0} &7was set by an administrator to {1}&7. The change stays until an administrator removes it."
   # What a player without administrator permission sees: only the world they are in.
   player:
     # {0} = the phase, colored
@@ -74,6 +79,8 @@ placeholders:
     night: "&cNight"
   time-paused: "&7Paused"
   world-unmanaged: "&7Not available"
+  ranking:
+    empty: "&7-"
 
 # Update notice shown to admins when they join.
 update:
@@ -93,6 +100,11 @@ commands:
     help: "Shows this list of commands."
     status: "Shows the phase, whether combat is allowed and the time left in every managed world. Type the name of a world after the command to see only that world."
     reload: "Reads the configuration and language files again and applies them without restarting the server. Default files that were deleted are created again."
+    pvp: "Forces combat on or off in one world for a time you choose, or gives the world back to its normal rule with auto. Type the name of the world, then always, never or auto, then optionally how long it lasts, for example 30m, 2h or 1h30m."
+    why: "Turns on or off the monitor that shows in your chat the reason why each hit between players was blocked. Type the name of a player after the command to see only the hits of that player."
+    top: "Shows the leaderboard of kills and deaths between players. You can type week or all, and the name of a world to see only that world."
+    stats: "Shows the kills and deaths of a player in each world. Type the name of the player after the command."
+    ranking: "Manages the leaderboard. The word reset deletes the results of a week or of all time, the word remove deletes the results of a player and stops counting them, and the word restore counts that player again. Deleting asks you to type the word confirm at the end of the command."
     menu: "<prefix> &7To open the menu where you manage worlds, profiles, ranks and the language, type &e/dnp&7."
   errors:
     not-found: "&8[&c&l!&8] &7That command &cwas not found&7. Please check what you typed."
@@ -105,6 +117,108 @@ commands:
   world:
     # {0} = world
     not-configured: "<prefix> &7World &e{0} &7is &cnot configured&7."
+
+# Messages of the blocked-hit monitor, /dnp why.
+why:
+  enabled: "<prefix> &7The blocked-hit monitor is now &aon&7. Type &e/dnp why&7 again to turn it off."
+  # {0} = player
+  enabled-filter: "<prefix> &7The blocked-hit monitor is now &aon &7and shows only the hits of &b{0}&7. Type &e/dnp why&7 again to turn it off."
+  disabled: "<prefix> &7The blocked-hit monitor is now &coff&7."
+  console-only: "<prefix> &7The blocked-hit monitor can only be used inside the game."
+  # {0} = the name that was typed
+  player-not-found: "<prefix> &7The player &b{0} &7is not online."
+  # {0} = attacker, {1} = victim, {2} = seconds of protection left
+  cause:
+    self-immune: "<prefix> &7The hit of &b{0} &7on &b{1} &7was blocked because &b{0} &cis immune to combat and cannot attack&7."
+    target-immune: "<prefix> &7The hit of &b{0} &7on &b{1} &7was blocked because &b{1} &cis immune to combat between players&7."
+    target-protected: "<prefix> &7The hit of &b{0} &7on &b{1} &7was blocked because &b{1} &cis protected from combat&7. Seconds left: &e{2}&7."
+    world-day-only: "<prefix> &7The hit of &b{0} &7on &b{1} &7was blocked because &ccombat is only allowed at night in this world&7."
+    world-disabled: "<prefix> &7The hit of &b{0} &7on &b{1} &7was blocked because &ccombat is turned off in this world&7."
+    claim: "<prefix> &7The hit of &b{0} &7on &b{1} &7was blocked because &cone of them is inside land protected by GriefPrevention&7."
+    worldguard: "<prefix> &7The hit of &b{0} &7on &b{1} &7was blocked because &cWorldGuard does not allow combat at this place&7."
+    other-plugin: "<prefix> &7The hit of &b{0} &7on &b{1} &7was blocked by &canother plugin&7, which could not be identified."
+
+# Forcing combat on or off for a while, /dnp pvp.
+override:
+  usage: "<prefix> &7To use this command, type &e/dnp pvp <world> always|never|auto&7 and, if you want, how long it lasts, for example &e30m&7, &e2h&7 or &e1h30m&7. The time can be from one minute to seven days."
+  bad-duration: "<prefix> &7That time is not valid. Type hours and minutes, for example &e30m&7, &e2h&7 or &e1h30m&7, from one minute to seven days."
+  # {0} = the name that was typed
+  not-managed: "<prefix> &7The world &e{0} &7is not managed, so its combat cannot be changed."
+  # {0} = world
+  none-to-clear: "<prefix> &7The world &e{0} &7has no combat change to remove."
+  # {0} = world
+  cleared: "<prefix> &7The combat change in the world &e{0} &7was removed. The normal rule of the world applies again."
+  # {0} = world, {1} = what combat was set to, {2} = how long it lasts
+  set-timed: "<prefix> &7Combat in the world &e{0} &7is now {1} &7for &e{2}&7."
+  # {0} = world
+  set-open: "<prefix> &7Combat in the world &e{0} &7is now {1}&7. To remove this change, type &e/dnp pvp {0} auto&7."
+  state:
+    always: "&callowed at all times"
+    never: "&aforbidden"
+  units:
+    hour: "hour"
+    hours: "hours"
+    minute: "minute"
+    minutes: "minutes"
+    and: "and"
+  # Told to the players of the world.
+  announce:
+    # {0} = how long it lasts
+    always-timed: "&8[&c&l!&8] &7Combat is now &callowed &7in this world for &e{0}&7."
+    always-open: "&8[&c&l!&8] &7Combat is now &callowed &7in this world until an administrator removes this change."
+    never-timed: "&8[&a&l!&8] &7Combat is now &aforbidden &7in this world for &e{0}&7."
+    never-open: "&8[&a&l!&8] &7Combat is now &aforbidden &7in this world until an administrator removes this change."
+    ended: "&8[&e&l!&8] &7Combat in this world follows its normal rule again."
+
+# The leaderboard of kills and deaths, /dnp top, /dnp stats and /dnp ranking.
+ranking:
+  # Told to administrators.
+  disabled: "<prefix> &7The leaderboard is turned off. To turn it on, set &eenabled&7 to &etrue&7 in the section &eranking&7 of the file &econfig.yml&7 and type &e/dnp reload&7."
+  unavailable: "<prefix> &7The leaderboard is not available right now. Please check the server console for the reason and try again later."
+  error: "<prefix> &cThe leaderboard could not finish that command&7. Please check the server console for the reason."
+  usage: "<prefix> &7To manage the leaderboard, type &e/dnp ranking reset <week|all> [world]&7, &e/dnp ranking remove <player>&7 or &e/dnp ranking restore <player>&7."
+  stats-usage: "<prefix> &7To see the results of a player, type &e/dnp stats <player>&7."
+  # {0} = player
+  player-unknown: "<prefix> &7No player named &b{0} &7is on the leaderboard."
+  scope:
+    all: "all worlds"
+  period:
+    week: "this week"
+    all: "all time"
+  # Told to players and administrators.
+  top:
+    disabled: "&7The leaderboard is turned off on this server."
+    unavailable: "&7The leaderboard is not available right now. Please try again later."
+    empty: "&7Nobody is on the leaderboard yet."
+    # {0} = world
+    world-unknown: "&7The world &e{0} &7has no leaderboard."
+    # {0} = scope, {1} = period
+    header: "&8[&e&l!&8] &7Leaderboard for &e{0}&7, &e{1}&7:"
+    # {0} = position, {1} = player, {2} = kills, {3} = deaths
+    line: "&e{0}. &b{1} &8- &7Kills: &e{2} &7Deaths: &e{3}"
+  top-usage: "&7To see the leaderboard, type &e/dnp top&7 and, if you want, the word &eweek&7 or &eall&7 and the name of a world."
+  stats:
+    # {0} = player
+    header: "<prefix> &7These are the results of &b{0}&7."
+    # {0} = player
+    none: "<prefix> &b{0} &7has no results on the leaderboard yet."
+    # {0} = world, {1} = kills, {2} = deaths
+    world-line: "&7World: &e{0} &7Kills: &e{1} &7Deaths: &e{2}"
+    # {0} = kills, {1} = deaths
+    total-line: "&7Total in all worlds. Kills: &e{0} &7Deaths: &e{1}"
+  reset:
+    # {0} = scope, {1} = period, {2} = the command to type again
+    confirm-needed: "<prefix> &7This deletes the results of &e{0}&7 for &e{1}&7 and cannot be undone. To confirm, type &e{2}&7."
+    # {0} = number of entries deleted
+    done: "<prefix> &aThe results were deleted&7. Entries deleted: &e{0}&7."
+  remove:
+    # {0} = player, {1} = the command to type again
+    confirm-needed: "<prefix> &7This deletes all the results of &b{0}&7 and stops counting them, and the deletion cannot be undone. To confirm, type &e{1}&7."
+    # {0} = player
+    done: "<prefix> &aThe results of &b{0} &awere deleted&7. They will not be counted until you type &e/dnp ranking restore {0}&7."
+  restore:
+    # {0} = player
+    done: "<prefix> &b{0} &7will be counted on the leaderboard again. The results that were deleted do not come back."
 
 # Settings menu opened by /dnp.
 gui:
@@ -131,6 +245,9 @@ gui:
     ranks:
       label: "Ranks"
       description: "&7Lets players who have the permission of a rank receive that rank's benefits in this world."
+    ranking:
+      label: "Leaderboard"
+      description: "&7Sets how the kills and deaths between players are counted for the leaderboard in this world."
 
   # One entry per setting. "zero" says what a value of 0 means, where 0 is special.
   # Descriptions are gray; quantities in them are yellow and return to gray.
@@ -278,6 +395,11 @@ gui:
       enabled:
         label: "Ranks in this world"
         description: "&7When on, players who have the permission of a rank receive its benefits in this world. When off, ranks are ignored here and every player uses the values of the world."
+    ranking:
+      repeat-kill-minutes:
+        label: "Minutes between kills of the same pair"
+        description: "&7How many minutes must pass before the same player killing the same player again counts for the leaderboard. This stops two players from taking turns killing each other to climb the leaderboard."
+        zero: "Every kill counts"
 
   # Names of the choices offered by settings with a list of options.
   options:
@@ -532,32 +654,32 @@ gui:
   feedback:
     permission-lost: "<prefix> &7You no longer have &cpermission &7to use this menu."
     # {0} = setting, {1} = new value
-    saved: "<prefix> &aThe change was saved.\n&7Setting: &f{0}\n&7Value: {1}"
+    saved: "<prefix> &aThe change was saved. &f{0} &7is now {1}&7."
     # {0} = setting
-    restored: "<prefix> &aThe setting was restored to its default.\n&7Setting: &f{0}"
+    restored: "<prefix> &aThe setting &f{0}&a was restored to its default."
     # {0} = setting
-    restored-rank: "<prefix> &aThe rank no longer sets this value, so players with it use the value of the world again.\n&7Setting: &f{0}"
+    restored-rank: "<prefix> &aThe rank no longer sets &f{0}&a, so players with it use the value of the world again."
     save-failed: "<prefix> &cThe change could not be saved&7, so nothing was changed. Please check that the file is valid and that the server can write to it, then try again. The server console has the details."
     target-gone: "<prefix> &7The world, profile or rank you were editing &cno longer exists&7, so nothing was changed. You were taken back to the menu."
     # {0} = world, {1} = profile
-    world-added: "<prefix> &aThe world was added.\n&7World: &e{0}\n&7Profile: &e{1}"
+    world-added: "<prefix> &aThe world &e{0} &awas added with the profile &e{1}&a."
     # {0} = world
-    world-removed: "<prefix> &aThe world was removed.\n&7World: &e{0}\n&7Its file was moved to the folder &eworlds/.removed&7, so you can restore it by hand."
+    world-removed: "<prefix> &aThe world &e{0} &awas removed. &7Its file was moved to the folder &eworlds/.removed&7, so you can restore it by hand."
     # {0} = world, {1} = profile
-    profile-changed: "<prefix> &aThe profile of the world was changed.\n&7World: &e{0}\n&7Profile: &e{1}"
+    profile-changed: "<prefix> &aThe profile of the world &e{0} &awas changed to &e{1}&a."
     # {0} = world
     world-unreadable: "<prefix> &7The file of the world &e{0}&7 &ccould not be read&7, so the world cannot be changed. Please correct the file and reload the plugin, or remove the world in the list of worlds."
     # {0} = world
     world-already-removed: "<prefix> &7The file of the world &e{0}&7 &cno longer exists&7, so there was nothing to remove. The list of worlds was updated."
     # {0} = profile
-    profile-created: "<prefix> &aThe profile was created.\n&7Profile: &e{0}\n&7To use it, open a world and choose this profile."
+    profile-created: "<prefix> &aThe profile &e{0} &awas created. &7To use it, open a world and choose this profile."
     # {0} = original profile, {1} = copy
-    duplicated: "<prefix> &aThe profile was duplicated.\n&7Original: &e{0}\n&7Copy: &e{1}"
+    duplicated: "<prefix> &aThe profile &e{0} &awas duplicated as &e{1}&a."
     # {0} = profile
-    deleted: "<prefix> &aThe profile was deleted.\n&7Profile: &e{0}\n&7Its file was moved to the folder &eprofiles/.removed&7, so you can restore it by hand."
+    deleted: "<prefix> &aThe profile &e{0} &awas deleted. &7Its file was moved to the folder &eprofiles/.removed&7, so you can restore it by hand."
     delete-blocked-default: "<prefix> &7The profile &edefault&7 &ccannot be deleted&7. It is the profile that new worlds start with. Type &e/dnp&7 to open the menu again."
     # {0} = profile, {1} = the worlds that use it, one per line
-    delete-blocked-in-use: "<prefix> &7This profile &ccannot be deleted&7 while worlds use it.\n&7Profile: &e{0}\n&7Used by:\n{1}\n&7Please change the profile of these worlds first, then try again. Type &e/dnp&7 to open the menu again."
+    delete-blocked-in-use: "<prefix> &7The profile &e{0}&7 &ccannot be deleted&7 while these worlds use it:\n{1}\n&7Please change the profile of these worlds first, then try again. Type &e/dnp&7 to open the menu again."
     # {0} = profile
     profile-file-gone: "<prefix> &7The file of the profile &e{0}&7 &cno longer exists&7, so nothing was changed. The list of profiles was updated."
     # Written for any kind of name, so the names of ranks can use it too
@@ -565,12 +687,12 @@ gui:
     # {0} = the name typed
     name-taken: "<prefix> &7The name &e{0}&7 is &calready in use&7. Please type a different name."
     # {0} = rank
-    rank-created: "<prefix> &aThe rank was created.\n&7Rank: &e{0}\n&7Please set its priority and its values on the screen that opened, and give players the permission shown there."
+    rank-created: "<prefix> &aThe rank &e{0} &awas created. &7Please set its priority and its values on the screen that opened, and give players the permission shown there."
     # {0} = original rank, {1} = copy
-    rank-duplicated: "<prefix> &aThe rank was duplicated.\n&7Original: &e{0}\n&7Copy: &e{1}\n&7The copy starts with the same priority as the original."
+    rank-duplicated: "<prefix> &aThe rank &e{0} &awas duplicated as &e{1}&a. &7The copy starts with the same priority as the original."
     # {0} = rank
-    rank-deleted: "<prefix> &aThe rank was deleted.\n&7Rank: &e{0}\n&7Its file was moved to the folder &eranks/.removed&7, so you can restore it by hand."
+    rank-deleted: "<prefix> &aThe rank &e{0} &awas deleted. &7Its file was moved to the folder &eranks/.removed&7, so you can restore it by hand."
     # {0} = language code
-    language-changed: "<prefix> &aThe language was changed.\n&7Language: &e{0}"
+    language-changed: "<prefix> &aThe language was changed to &e{0}&a."
     # {0} = language code
     language-file-gone: "<prefix> &7The file of the language &e{0}&7 &cno longer exists&7, so nothing was changed. The list of languages was updated."

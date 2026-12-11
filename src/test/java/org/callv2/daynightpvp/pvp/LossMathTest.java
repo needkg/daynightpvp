@@ -21,6 +21,14 @@ class LossMathTest {
     }
 
     @Test
+    void lossNodesAreRecognizedIgnoringCase() {
+        assertEquals(true, LossMath.isLossNode("dnp.losemoney.10"));
+        assertEquals(true, LossMath.isLossNode("DNP.LoseMoney.10"));
+        assertEquals(false, LossMath.isLossNode("dnp.admin"));
+        assertEquals(false, LossMath.isLossNode("dnp.lose"));
+    }
+
+    @Test
     void amountIsRoundedToCentsAndCapped() {
         assertEquals(33.0, LossMath.amount(100.0, 33, 0), 1e-9);
         assertEquals(0.33, LossMath.amount(1.0, 33, 0), 1e-9);

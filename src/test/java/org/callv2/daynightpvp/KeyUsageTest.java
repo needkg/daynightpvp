@@ -27,7 +27,7 @@ class KeyUsageTest {
 
     /** Setting keys and lang keys share root names (protection), so a literal is fine if either file knows it. */
     private static final Pattern KEY_LITERAL = Pattern.compile("\"((?:time|pvp|protection|difficulty|notify|death-penalty|ranks"
-            + "|phase|pvp-blocked|death|status|placeholders|update|commands|gui)(?:\\.[a-z0-9-]+)+)\"");
+            + "|phase|pvp-blocked|death|status|placeholders|update|commands|gui|why|override)(?:\\.[a-z0-9-]+)+)\"");
     /** The menu builds these from Settings and Checks.Rejection; GuiLangCoverageTest checks that none is missing. */
     private static final Pattern BUILT_AT_RUNTIME = Pattern.compile("^gui\\.(?:settings|options|sections|reject)\\.");
     private static final Pattern REMOVED_LITERAL = Pattern.compile("\"(?:clock|economy|grief-prevention|rewards)\\.");
@@ -70,7 +70,11 @@ class KeyUsageTest {
 
     /** Notifier builds these as "phase." + day|night + ... and "notify.sound." + day|night + ..., which no literal scan sees. */
     private static List<String> dynamicLangKeys() {
-        return Stream.of("day", "night").flatMap(p -> Stream.of("chat", "title", "subtitle").map(x -> "phase." + p + "." + x)).toList();
+        return Stream.concat(
+                Stream.of("day", "night").flatMap(p -> Stream.of("chat", "title", "subtitle").map(x -> "phase." + p + "." + x)),
+                // BlockCause#monitorKey builds these from the enum names
+                Stream.of("self-immune", "target-immune", "target-protected", "world-day-only", "world-disabled", "claim",
+                        "worldguard", "other-plugin").map(x -> "why.cause." + x)).toList();
     }
 
     @Test

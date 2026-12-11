@@ -31,7 +31,7 @@ class GuiLangCoverageTest {
     private static final Pattern ADMIN_MESSAGE = Pattern.compile("<prefix> &(?:[0-9a-f]|#[0-9a-fA-F]{6}).*", Pattern.DOTALL);
     /** Settings where 0 means something other than "zero" and the menu says so. */
     private static final List<String> ZERO_MEANS_SOMETHING = List.of("protection.newbie-seconds", "protection.respawn-seconds",
-            "death-penalty.max-amount");
+            "death-penalty.max-amount", "ranking.repeat-kill-minutes");
 
     /** For settings with no maximum, where "from {0} to {1}" would show a missing number. */
     private static final String OUT_OF_RANGE_MINIMUM = "gui.reject.out-of-range-minimum";

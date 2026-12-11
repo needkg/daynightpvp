@@ -95,7 +95,7 @@ public final class DeathListener implements Listener {
         if (bank == null) return;
         List<String> granted = new ArrayList<>();
         for (PermissionAttachmentInfo p : victim.getEffectivePermissions()) {
-            if (p.getValue()) granted.add(p.getPermission().toLowerCase(Locale.ROOT));
+            if (p.getValue() && LossMath.isLossNode(p.getPermission())) granted.add(p.getPermission().toLowerCase(Locale.ROOT));
         }
         double amount = LossMath.amount(bank.balance(victim), LossMath.percent(granted),
                 s.dbl("death-penalty.max-amount"));

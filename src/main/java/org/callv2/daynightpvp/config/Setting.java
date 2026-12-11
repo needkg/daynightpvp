@@ -2,17 +2,37 @@ package org.callv2.daynightpvp.config;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * One configurable key: its type, default and accepted range.
  * Single source of truth for validation, defaults, the menu and the generated default profile.
  */
-public record Setting(String key, Type type, Object def, Number min, Number max, List<String> options, String description) {
+public record Setting(String key, Type type, Object def, Number min, Number max, List<String> options, String description,
+                      Format format, Scope scope) {
 
-    public enum Type { BOOL, INT, DOUBLE, STRING, ENUM, STRING_LIST, INT_LIST }
+    public enum Type { BOOL, INT, DOUBLE, STRING, ENUM, INT_LIST }
+
+    /** How a STRING is checked and asked for: free text, a managed world, or a sound from the registry. */
+    public enum Format { PLAIN, WORLD_REF, SOUND_NAME }
+
+    /** Where a value may be set: only in a world file, in a profile or world file, or also in a rank file. */
+    public enum Scope { WORLD_ONLY, SHARED, RANKABLE }
+
+    public Setting(String key, Type type, Object def, Number min, Number max, List<String> options, String description) {
+        this(key, type, def, min, max, options, description, Format.PLAIN, Scope.SHARED);
+    }
+
+    public Setting withFormat(Format format) {
+        return new Setting(key, type, def, min, max, options, description, format, scope);
+    }
+
+    public Setting withScope(Scope scope) {
+        return new Setting(key, type, def, min, max, options, description, format, scope);
+    }
 
     public boolean isScalar() {
-        return type != Type.STRING_LIST && type != Type.INT_LIST;
+        return type != Type.INT_LIST;
     }
 
     /** Validates and normalizes a raw YAML value (or text typed in the menu); throws with a user-facing reason. */
@@ -26,11 +46,6 @@ public record Setting(String key, Type type, Object def, Number min, Number max,
             case DOUBLE -> inRange(toDouble(raw));
             case STRING -> scalarText(raw);
             case ENUM -> toEnum(scalarText(raw));
-            case STRING_LIST -> {
-                List<String> out = new ArrayList<>();
-                for (Object o : list(raw)) out.add(scalarText(o));
-                yield List.copyOf(out);
-            }
             case INT_LIST -> {
                 List<Integer> out = new ArrayList<>();
                 for (Object o : list(raw)) out.add((int) inRange(toLong(o)));
@@ -92,7 +107,7 @@ public record Setting(String key, Type type, Object def, Number min, Number max,
     }
 
     private static String scalarText(Object raw) {
-        if (raw instanceof List<?> || raw instanceof java.util.Map<?, ?>) {
+        if (raw instanceof List<?> || raw instanceof Map<?, ?>) {
             throw new IllegalArgumentException("expected a single value");
         }
         return String.valueOf(raw);

@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
@@ -29,6 +30,7 @@ public final class Protection implements Listener {
 
     private final DayNightPvP plugin;
     private final NamespacedKey newbieKey;
+    private final NamespacedKey pendingKey;
     private final Map<UUID, Integer> respawn = new HashMap<>();
     // online players' remaining newbie seconds; the player data is only rewritten on quit, stop and every minute
     private final Map<UUID, Integer> newbie = new HashMap<>();
@@ -38,6 +40,7 @@ public final class Protection implements Listener {
     public Protection(DayNightPvP plugin) {
         this.plugin = plugin;
         this.newbieKey = new NamespacedKey(plugin, "newbie_remaining");
+        this.pendingKey = new NamespacedKey(plugin, "newbie_pending");
     }
 
     public void start() {
@@ -47,10 +50,7 @@ public final class Protection implements Listener {
 
     public void stop() {
         if (task != null) task.cancel();
-        newbie.keySet().forEach(id -> {
-            Player p = Bukkit.getPlayer(id);
-            if (p != null) save(p);
-        });
+        saveOnline();
         newbie.clear();
     }
 
@@ -58,8 +58,14 @@ public final class Protection implements Listener {
         return respawn.containsKey(p.getUniqueId()) || newbie.containsKey(p.getUniqueId());
     }
 
+    /** Seconds left of the longer of the player's protections; 0 when they have none. */
+    public int remainingSeconds(Player p) {
+        return Math.max(respawn.getOrDefault(p.getUniqueId(), 0), newbie.getOrDefault(p.getUniqueId(), 0));
+    }
+
     /** Ends the player's protection early (they attacked); tells them only if they had any. */
     public void end(Player p) {
+        p.getPersistentDataContainer().remove(pendingKey); // attacking before the grant forfeits it
         boolean had = respawn.remove(p.getUniqueId()) != null;
         if (newbie.remove(p.getUniqueId()) != null) {
             p.getPersistentDataContainer().remove(newbieKey);
@@ -73,10 +79,23 @@ public final class Protection implements Listener {
         Player p = e.getPlayer();
         if (p.hasPlayedBefore()) {
             load(p);
-            return;
+        } else {
+            p.getPersistentDataContainer().set(pendingKey, PersistentDataType.BYTE, (byte) 1);
         }
+        grantPending(p);
+    }
+
+    // First join can happen in a lobby the plugin does not manage, so the grant waits for the first managed world.
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onWorldChange(PlayerChangedWorldEvent e) {
+        grantPending(e.getPlayer());
+    }
+
+    private void grantPending(Player p) {
+        if (!p.getPersistentDataContainer().has(pendingKey, PersistentDataType.BYTE)) return;
         int seconds = seconds(p.getWorld(), "protection.newbie-seconds", null);
         if (seconds <= 0) return;
+        p.getPersistentDataContainer().remove(pendingKey);
         newbie.put(p.getUniqueId(), seconds);
         save(p);
         p.sendMessage(plugin.lang().get("protection.started", seconds));
@@ -100,10 +119,14 @@ public final class Protection implements Listener {
     private void tick() {
         countDown(respawn, null);
         countDown(newbie, p -> p.getPersistentDataContainer().remove(newbieKey));
-        if (++ticks % 60 == 0) newbie.keySet().forEach(id -> {
+        if (++ticks % 60 == 0) saveOnline();
+    }
+
+    private void saveOnline() {
+        for (UUID id : newbie.keySet()) {
             Player p = Bukkit.getPlayer(id);
             if (p != null) save(p);
-        });
+        }
     }
 
     /** One second off every entry; an entry that reaches zero ends (and {@code onEnd} runs for that player). */

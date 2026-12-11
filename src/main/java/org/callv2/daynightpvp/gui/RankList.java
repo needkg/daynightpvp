@@ -37,7 +37,7 @@ public final class RankList extends Screen {
         }
         if (ranks.isEmpty()) inv.setItem(0, Items.button(Material.PAPER, lang.get("gui.lore.no-ranks"), List.of()));
         Items.navigation(inv, lang, pager);
-        inv.setItem(inv.getSize() - 9 + Pager.ACTION, Items.button(Material.LIME_DYE, lang.get("gui.buttons.new-rank"), List.of()));
+        Items.actionButton(inv, lang.get("gui.buttons.new-rank"));
         return inv;
     }
 
@@ -47,10 +47,7 @@ public final class RankList extends Screen {
         Pager pager = Pager.of(shown.size(), page);
         int control = pager.controlAt(slot);
         if (control >= 0) {
-            if (control == Pager.BACK) plugin.gui().open(who, new MainMenu(plugin));
-            else if (control == Pager.PREVIOUS && pager.page() > 0) plugin.gui().open(who, new RankList(plugin, pager.page() - 1));
-            else if (control == Pager.NEXT && pager.page() < pager.pages() - 1) plugin.gui().open(who, new RankList(plugin, pager.page() + 1));
-            else if (control == Pager.ACTION) create(who);
+            if (!Nav.handle(plugin, who, pager, control, () -> new MainMenu(plugin), p -> new RankList(plugin, p)) && control == Pager.ACTION) create(who);
             return;
         }
         int index = pager.itemAt(slot);
