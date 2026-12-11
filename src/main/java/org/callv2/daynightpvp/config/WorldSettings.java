@@ -82,11 +82,6 @@ public final class WorldSettings {
     }
 
     @SuppressWarnings("unchecked")
-    public List<String> strings(String key) {
-        return (List<String>) get(key);
-    }
-
-    @SuppressWarnings("unchecked")
     public List<Integer> ints(String key) {
         return (List<Integer>) get(key);
     }

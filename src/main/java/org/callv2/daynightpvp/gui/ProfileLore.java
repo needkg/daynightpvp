@@ -16,18 +16,18 @@ final class ProfileLore {
     }
 
     static List<String> duplicateButton(Lang lang) {
-        return Lore.of(List.of(Wrap.lines(lang.get("gui.lore.duplicate-profile"), Items.LORE_WIDTH),
+        return Lore.of(List.of(Lore.wrapped(lang, "gui.lore.duplicate-profile"),
                 List.of(lang.get("gui.lore.click-duplicate"))));
     }
 
     static List<String> deleteButton(Lang lang) {
-        return Lore.of(List.of(deleteQuestion(lang), Wrap.lines(lang.get("gui.lore.delete-profile-rule"), Items.LORE_WIDTH),
+        return Lore.of(List.of(deleteQuestion(lang), Lore.wrapped(lang, "gui.lore.delete-profile-rule"),
                 List.of(lang.get("gui.lore.click-delete"))));
     }
 
     /** What deleting does, for the button and for the confirmation. */
     static List<String> deleteQuestion(Lang lang) {
-        return Wrap.lines(lang.get("gui.lore.delete-profile"), Items.LORE_WIDTH);
+        return Lore.wrapped(lang, "gui.lore.delete-profile");
     }
 
     /** The worlds that stop a deletion, one per line, as one chat message argument. */

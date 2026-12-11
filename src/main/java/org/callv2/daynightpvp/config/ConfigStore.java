@@ -2,6 +2,7 @@ package org.callv2.daynightpvp.config;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -21,7 +22,7 @@ import java.util.regex.Pattern;
 public final class ConfigStore {
 
     public static final String DEFAULT_PROFILE = "default";
-    private static final Pattern RANK_NAME = Pattern.compile("[a-z0-9_-]+");
+    private static final Pattern RANK_NAME = Pattern.compile(NameRules.SLUG_CHARS + "+");
     private static final Pattern LANG_CODE = Pattern.compile("[A-Za-z0-9_-]{1,32}");
 
     public static boolean isLangCode(String s) {
@@ -233,7 +234,7 @@ public final class ConfigStore {
     }
 
     public static String decodeFileName(String name) {
-        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] bytes = name.getBytes(StandardCharsets.UTF_8);
         for (int i = 0; i < bytes.length; i++) {
             if (bytes[i] == '%' && i + 2 < bytes.length && isHex(bytes[i + 1]) && isHex(bytes[i + 2])) {

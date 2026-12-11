@@ -50,12 +50,12 @@ public final class PhaseMath {
         return delta >= elapsed * minRate - 2 && delta <= elapsed * maxRate + 2;
     }
 
-    /** Whether PvP is allowed for a world in {@code phase}; {@code mode} is cycle|always|never. */
-    public static boolean allowed(String mode, PvpPhase phase) {
+    /** Whether PvP is allowed for a world in {@code phase}. */
+    public static boolean allowed(PvpMode mode, PvpPhase phase) {
         return switch (mode) {
-            case "always" -> true;
-            case "never" -> false;
-            default -> phase == PvpPhase.NIGHT;
+            case ALWAYS -> true;
+            case NEVER -> false;
+            case CYCLE -> phase == PvpPhase.NIGHT;
         };
     }
 

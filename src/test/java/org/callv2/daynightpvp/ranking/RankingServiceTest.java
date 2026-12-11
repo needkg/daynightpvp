@@ -30,6 +30,7 @@ class RankingServiceTest {
         final List<Delta> applied = new ArrayList<>();
         final Set<UUID> excluded = new java.util.HashSet<>();
         int reads;
+        final List<String> pruned = new ArrayList<>();
         boolean failApply, closed;
         List<Row> rows = List.of();
 
@@ -44,7 +45,7 @@ class RankingServiceTest {
         @Override public void setExcluded(UUID u, boolean e) { if (e) excluded.add(u); else excluded.remove(u); }
         @Override public void removeStats(UUID u) { applied.removeIf(d -> d.uuid().equals(u)); }
         @Override public int reset(String p, String w) { return 0; }
-        @Override public void pruneWeeksBefore(String w) { }
+        @Override public void pruneWeeksBefore(String w) { pruned.add(w); }
         @Override public Optional<UUID> findByName(String n) { return Optional.empty(); }
         @Override public void close() { closed = true; }
     }
@@ -105,7 +106,10 @@ class RankingServiceTest {
         service.record(ANA, "Ana", BETO, "Beto", "world", 10);
         service.record(BETO, "Beto", ANA, "Ana", "world", 10);
         service.flush();
-        assertEquals(8, store.applied.size());
+        // one row per player and period, each with the kill and the death
+        assertEquals(4, store.applied.size());
+        assertTrue(store.applied.contains(new Delta(ANA, "Ana", "world", "ALL", 1, 1)));
+        assertTrue(store.applied.contains(new Delta(BETO, "Beto", "world", WEEK, 1, 1)));
     }
 
     @Test
@@ -113,7 +117,61 @@ class RankingServiceTest {
         service.record(ANA, "Ana", BETO, "Beto", "world", 0);
         service.record(ANA, "Ana", BETO, "Beto", "world", 0);
         service.flush();
-        assertEquals(8, store.applied.size());
+        assertTrue(store.applied.contains(new Delta(ANA, "Ana", "world", "ALL", 2, 0)));
+        assertTrue(store.applied.contains(new Delta(BETO, "Beto", "world", "ALL", 0, 2)));
+    }
+
+    @Test
+    void mergeAddsTheAmountsOfTheSameRowAndKeepsTheLatestName() {
+        List<Delta> merged = RankingService.merge(List.of(
+                new Delta(ANA, "Old", "w", "ALL", 1, 0), new Delta(BETO, "Beto", "w", "ALL", 0, 1),
+                new Delta(ANA, "New", "w", "ALL", 2, 3), new Delta(ANA, "New", "w2", "ALL", 1, 0)));
+        assertEquals(List.of(new Delta(ANA, "New", "w", "ALL", 3, 3), new Delta(BETO, "Beto", "w", "ALL", 0, 1),
+                new Delta(ANA, "New", "w2", "ALL", 1, 0)), merged);
+    }
+
+    @Test
+    void anUnchangedCacheIsNotReadAgainUntilTheFallbackComesDue() {
+        service.refreshCache();
+        int reads = store.reads;
+        service.refreshCache();
+        assertEquals(reads, store.reads);
+        now.addAndGet(RankingService.FALLBACK_REFRESH_MS + 1);
+        service.refreshCache();
+        assertTrue(store.reads > reads);
+    }
+
+    @Test
+    void oldWeeksAreDeletedAgainWhenANewWeekStartsNotOnEveryRefresh() {
+        int atOpen = store.pruned.size();
+        service.refreshCache();
+        service.refreshCache();
+        assertEquals(atOpen, store.pruned.size());
+        now.addAndGet(7 * 24 * 60 * 60_000L);
+        service.refreshCache();
+        assertEquals(atOpen + 1, store.pruned.size());
+        service.refreshCache();
+        assertEquals(atOpen + 1, store.pruned.size());
+    }
+
+    @Test
+    void savingResultsMakesTheNextRefreshRead() {
+        service.refreshCache();
+        int reads = store.reads;
+        service.record(ANA, "Ana", BETO, "Beto", "world", 0);
+        service.flush();
+        service.refreshCache();
+        assertTrue(store.reads > reads);
+    }
+
+    @Test
+    void theCurrentWeekFollowsTheClockEvenThoughItIsRemembered() {
+        assertEquals(WEEK, service.currentWeek());
+        assertEquals(WEEK, service.currentWeek());
+        now.addAndGet(7 * 24 * 60 * 60_000L);
+        assertEquals("2026-W51", service.currentWeek());
+        now.addAndGet(-14 * 24 * 60 * 60_000L);
+        assertEquals("2026-W49", service.currentWeek());
     }
 
     @Test

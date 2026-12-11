@@ -19,9 +19,8 @@ import org.bukkit.potion.PotionEffectTypeCategory;
 import org.callv2.daynightpvp.DayNightPvP;
 import org.callv2.daynightpvp.config.WorldSettings;
 
+import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
 
 /** Cancels player-versus-player damage that {@link PvpGate} refuses, whatever the source. */
@@ -31,7 +30,7 @@ public final class DamageListener implements Listener {
 
     private final DayNightPvP plugin;
     private final PvpGate gate;
-    private final Map<UUID, Long> lastMessage = new HashMap<>();
+    private final Cooldown<UUID> messages = new Cooldown<>();
 
     public DamageListener(DayNightPvP plugin, PvpGate gate) {
         this.plugin = plugin;
@@ -44,7 +43,7 @@ public final class DamageListener implements Listener {
         Player attacker = attackerOf(e.getDamager());
         if (attacker == null || attacker.equals(victim)) return;
         if (blocked(attacker, victim)) {
-            plugin.why().markOwnCancel(e);
+            if (plugin.why().active()) plugin.why().markOwnCancel(e);
             e.setCancelled(true);
         }
     }
@@ -53,8 +52,8 @@ public final class DamageListener implements Listener {
     public void onSplash(PotionSplashEvent e) {
         if (!(e.getPotion().getShooter() instanceof Player attacker) || !harmful(e.getPotion().getEffects())) return;
         for (LivingEntity target : e.getAffectedEntities()) {
-            if (target instanceof Player victim && !victim.equals(attacker) && blocked(attacker, victim)) {
-                e.setIntensity(victim, 0);
+            if (blocks(attacker, target)) {
+                e.setIntensity(target, 0);
             }
         }
     }
@@ -63,15 +62,15 @@ public final class DamageListener implements Listener {
     public void onCloud(AreaEffectCloudApplyEvent e) {
         AreaEffectCloud cloud = e.getEntity();
         if (!(cloud.getSource() instanceof Player attacker)) return;
-        Collection<PotionEffect> effects = new java.util.ArrayList<>(cloud.getCustomEffects());
+        Collection<PotionEffect> effects = new ArrayList<>(cloud.getCustomEffects());
         if (cloud.getBasePotionType() != null) effects.addAll(cloud.getBasePotionType().getPotionEffects());
         if (!harmful(effects)) return;
-        e.getAffectedEntities().removeIf(t -> t instanceof Player victim && !victim.equals(attacker) && blocked(attacker, victim));
+        e.getAffectedEntities().removeIf(t -> blocks(attacker, t));
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
-        lastMessage.remove(e.getPlayer().getUniqueId());
+        messages.remove(e.getPlayer().getUniqueId());
         plugin.why().remove(e.getPlayer().getUniqueId());
     }
 
@@ -86,6 +85,10 @@ public final class DamageListener implements Listener {
 
     private static boolean harmful(Collection<PotionEffect> effects) {
         return effects.stream().anyMatch(fx -> fx.getType().getCategory() == PotionEffectTypeCategory.HARMFUL);
+    }
+
+    private boolean blocks(Player attacker, Entity target) {
+        return target instanceof Player victim && !victim.equals(attacker) && blocked(attacker, victim);
     }
 
     private boolean blocked(Player attacker, Player victim) {
@@ -108,10 +111,7 @@ public final class DamageListener implements Listener {
             WorldSettings s = plugin.settings(victim.getWorld());
             if (s == null || !s.bool("notify.chat.pvp-blocked")) return;
         }
-        long now = System.currentTimeMillis();
-        Long last = lastMessage.get(attacker.getUniqueId());
-        if (last != null && now - last < MESSAGE_COOLDOWN_MS) return;
-        lastMessage.put(attacker.getUniqueId(), now);
+        if (!messages.tryAcquire(attacker.getUniqueId(), System.currentTimeMillis(), MESSAGE_COOLDOWN_MS)) return;
         attacker.sendMessage(plugin.lang().get(cause.attackerKey()));
     }
 }

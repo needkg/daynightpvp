@@ -60,6 +60,7 @@ public final class DayNightPvP extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        printBanner();
         Bootstrap.prepare(this);
         integrations.onEnable();
         phases = new PhaseService(this);
@@ -93,6 +94,13 @@ public final class DayNightPvP extends JavaPlugin {
         getLogger().info("DayNightPvP " + getDescription().getVersion() + " enabled: " + config.worlds().size() + " managed world(s)");
     }
 
+    private void printBanner() {
+        // getBukkitVersion() is 26.1.2-R0.1-SNAPSHOT on Spigot but 26.1.2.build.74-alpha on Paper; keep the numbers
+        String platform = getServer().getName() + " " + getServer().getBukkitVersion().replaceFirst("^(\\d+(\\.\\d+)*).*$", "$1");
+        Banner.lines(getDescription().getVersion(), getDescription().getAuthors(), platform, System.getProperty("java.specification.version"))
+                .forEach(getServer().getConsoleSender()::sendMessage);
+    }
+
     /** Recreates deleted default files; only /dnp reload needs it, startup already ran Bootstrap.prepare. */
     public List<String> restoreDefaults() {
         List<String> restored = Bootstrap.restoreMissing(this);
@@ -102,10 +110,25 @@ public final class DayNightPvP extends JavaPlugin {
 
     /** Re-reads config.yml, profiles/, worlds/ and the language file; invalid values warn and fall back. */
     public void reloadAll() {
+        reload(true);
+    }
+
+    /**
+     * Like {@link #reloadAll()}, for a change made in the menu: the language files are only read again when the
+     * language itself changed, since nothing in the menu edits them.
+     */
+    public void reloadConfig() {
+        reload(false);
+    }
+
+    private void reload(boolean readLang) {
         File dir = getDataFolder();
+        String previousLanguage = config == null ? null : config.language();
         config = ConfigStore.load(dir, config);
         config.warnings().forEach(w -> getLogger().warning(w));
-        lang = Lang.load(new File(dir, "lang"), config.language(), code -> getResource("lang/" + code + ".yml"));
+        if (readLang || lang == null || !config.language().equals(previousLanguage)) {
+            lang = Lang.load(new File(dir, "lang"), config.language(), code -> getResource("lang/" + code + ".yml"));
+        }
         phases.reload(config.worlds());
         notifier.applyAllDifficulties();
         applyRanking();

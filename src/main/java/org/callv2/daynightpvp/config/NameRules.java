@@ -8,7 +8,9 @@ public final class NameRules {
 
     public enum Result { OK, INVALID, TAKEN }
 
-    private static final Pattern SLUG = Pattern.compile("[a-z0-9_-]{1,32}");
+    /** The characters a profile or rank name may hold; a rank file found on disk is checked against this without the length limit. */
+    static final String SLUG_CHARS = "[a-z0-9_-]";
+    private static final Pattern SLUG = Pattern.compile(SLUG_CHARS + "{1,32}");
 
     private NameRules() {
     }

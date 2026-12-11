@@ -17,13 +17,22 @@ public final class Items {
     private Items() {
     }
 
+    /** Built on first use, not when the class loads: creating an item needs a running server, which unit tests do not have. */
+    private static final class PaneHolder {
+        static final ItemStack PANE = build();
+
+        private static ItemStack build() {
+            ItemStack item = new ItemStack(Material.BLACK_STAINED_GLASS_PANE);
+            ItemMeta meta = item.getItemMeta();
+            meta.setHideTooltip(true);
+            item.setItemMeta(meta);
+            return item;
+        }
+    }
+
     /** Black glass pane with no name and no tooltip, so empty slots look intentional. */
     public static ItemStack pane() {
-        ItemStack item = new ItemStack(Material.BLACK_STAINED_GLASS_PANE);
-        ItemMeta meta = item.getItemMeta();
-        meta.setHideTooltip(true);
-        item.setItemMeta(meta);
-        return item;
+        return PaneHolder.PANE.clone();
     }
 
     public static ItemStack button(Material material, String name, List<String> lore) {
@@ -33,6 +42,11 @@ public final class Items {
         meta.setLore(lore);
         item.setItemMeta(meta);
         return item;
+    }
+
+    /** The green button at the end of the control row, for the one extra action of a list screen (adding or creating). */
+    public static void actionButton(Inventory inv, String name) {
+        inv.setItem(inv.getSize() - ROW + Pager.ACTION, button(Material.LIME_DYE, name, List.of()));
     }
 
     /** Panes in every empty slot, for screens with a fixed size. */

@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -19,7 +20,6 @@ import java.util.TreeSet;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
@@ -37,6 +37,8 @@ public final class RankingService {
     private static final long LOG_EVERY_MS = 10 * 60_000L;
     private static final long MAX_REPEAT_WINDOW_MS = 1440 * 60_000L;
     private static final char SEP = '\u0001';
+    // Other servers may write to a shared database without this one knowing, so the cache is rebuilt now and then anyway.
+    static final long FALLBACK_REFRESH_MS = 5 * 60_000L;
 
     public interface StoreFactory {
         RankingStore open() throws SQLException;
@@ -60,11 +62,17 @@ public final class RankingService {
     private final ArrayDeque<Delta> queue = new ArrayDeque<>();
     private final Cooldown<Pair> repeats = new Cooldown<>();
     private final Cooldown<String> logGate = new Cooldown<>();
-    private final Set<String> seenWorlds = ConcurrentHashMap.newKeySet();
     private volatile RankingStore store;
     private volatile Set<UUID> excluded = Set.of();
     private volatile Map<String, List<Row>> topCache = Map.of();
     private volatile Map<String, Map<UUID, int[]>> totalsCache = Map.of();  // key(period, world)
+    private volatile WeekKey.Window week;
+    // set whenever something this server changed (or a failure) makes the cache stale; read by the ranking thread
+    private volatile boolean dirty = true;
+    private long lastRefreshMs;
+    private String lastRefreshWeek;
+    private Set<UUID> lastRefreshOnline = Set.of();
+    private Set<String> lastRefreshWorlds = Set.of();
     private int recorded;
 
     public RankingService(RankingConfig config, StoreFactory factory, Env env) {
@@ -85,8 +93,20 @@ public final class RankingService {
         return store != null;
     }
 
+    /** The week key now; the week is only worked out again when the clock leaves the one remembered. */
     public String currentWeek() {
-        return WeekKey.of(Instant.ofEpochMilli(env.now().getAsLong()), config.timezone());
+        long now = env.now().getAsLong();
+        WeekKey.Window w = week;
+        if (w == null || !w.contains(now)) {
+            w = WeekKey.windowOf(Instant.ofEpochMilli(now), config.timezone());
+            week = w;
+        }
+        return w.key();
+    }
+
+    /** The stored period key: {@link WeekKey#ALL} or the current week. */
+    public String periodKey(Period period) {
+        return period == Period.ALL ? WeekKey.ALL : currentWeek();
     }
 
     /** Opens the database. Blocks, so call it off the main thread. */
@@ -98,18 +118,24 @@ public final class RankingService {
         if (store != null) return;
         try {
             RankingStore s = factory.open();
-            Instant oldest = Instant.ofEpochMilli(env.now().getAsLong()).minus(Duration.ofDays(7L * (config.retentionWeeks() - 1)));
-            s.pruneWeeksBefore(WeekKey.of(oldest, config.timezone()));
+            s.pruneWeeksBefore(oldestKeptWeek());
             excluded = Set.copyOf(s.excluded());
             store = s;
+            dirty = true;
         } catch (SQLException e) {
             fail("opening the database", e);
         }
     }
 
+    private String oldestKeptWeek() {
+        Instant oldest = Instant.ofEpochMilli(env.now().getAsLong()).minus(Duration.ofDays(7L * (config.retentionWeeks() - 1)));
+        return WeekKey.of(oldest, config.timezone());
+    }
+
     private synchronized void fail(String what, SQLException e) {
         RankingStore broken = store;
         store = null;
+        dirty = true;
         if (broken != null) {
             try {
                 broken.close();
@@ -131,7 +157,6 @@ public final class RankingService {
         long now = env.now().getAsLong();
         if (++recorded % 100 == 0) repeats.prune(now, MAX_REPEAT_WINDOW_MS);
         if (!repeats.tryAcquire(new Pair(killer, victim), now, repeatMinutes * 60_000L)) return;
-        seenWorlds.add(world);
         String week = currentWeek();
         synchronized (queue) {
             for (String period : List.of(WeekKey.ALL, week)) {
@@ -161,7 +186,8 @@ public final class RankingService {
         batch.removeIf(d -> out.contains(d.uuid()));
         if (batch.isEmpty()) return;
         try {
-            s.apply(batch);
+            s.apply(merge(batch));
+            dirty = true;
         } catch (SQLException e) {
             synchronized (queue) {
                 for (int i = batch.size() - 1; i >= 0; i--) queue.addFirst(batch.get(i));
@@ -171,19 +197,43 @@ public final class RankingService {
         }
     }
 
-    /** Rebuilds the cache that commands and placeholders read; also the moment a lost database is tried again. */
+    /** One row per player, world and period, so a burst of kills is a handful of upserts. The name of the last delta wins. */
+    static List<Delta> merge(List<Delta> deltas) {
+        record Key(UUID uuid, String world, String period) {
+        }
+        Map<Key, Delta> merged = new LinkedHashMap<>();
+        for (Delta d : deltas) {
+            merged.merge(new Key(d.uuid(), d.world(), d.period()), d,
+                    (a, b) -> new Delta(a.uuid(), b.name(), a.world(), a.period(), a.kills() + b.kills(), a.deaths() + b.deaths()));
+        }
+        return List.copyOf(merged.values());
+    }
+
+    /**
+     * Rebuilds the cache that commands and placeholders read; also the moment a lost database is tried again. Does
+     * nothing while the cache is current: nothing was written here, the week and the online players are the same, and
+     * the slow fallback below has not come due (other servers sharing the database write too).
+     */
     public void refreshCache() {
         if (!config.enabled()) return;
         if (store == null) tryOpen();
         RankingStore s = store;
         if (s == null) return;
+        long now = env.now().getAsLong();
+        String week = currentWeek();
+        Set<UUID> online = Set.copyOf(env.online().get());
+        Set<String> worlds = new TreeSet<>(env.worlds().get());
+        if (!dirty && week.equals(lastRefreshWeek) && online.equals(lastRefreshOnline) && worlds.equals(lastRefreshWorlds)
+                && now - lastRefreshMs < FALLBACK_REFRESH_MS) {
+            return;
+        }
+        // cleared before reading, so a flush that lands during the reads marks the next refresh instead of being lost
+        dirty = false;
         try {
-            String week = currentWeek();
-            Set<String> worlds = new TreeSet<>(env.worlds().get());
-            worlds.addAll(seenWorlds);
+            // the database was already pruned when it opened; a server that stays up for months needs it again each new week
+            if (lastRefreshWeek != null && !week.equals(lastRefreshWeek)) s.pruneWeeksBefore(oldestKeptWeek());
             Map<String, List<Row>> top = new HashMap<>();
             Map<String, Map<UUID, int[]>> totals = new HashMap<>();
-            Collection<UUID> online = env.online().get();
             for (String period : List.of(WeekKey.ALL, week)) {
                 top.put(key(period, null), s.top(period, null, TOP_SIZE));
                 for (String w : worlds) top.put(key(period, w), s.top(period, w, TOP_SIZE));
@@ -192,6 +242,10 @@ public final class RankingService {
             }
             topCache = top;
             totalsCache = totals;
+            lastRefreshMs = now;
+            lastRefreshWeek = week;
+            lastRefreshOnline = online;
+            lastRefreshWorlds = worlds;
         } catch (SQLException e) {
             fail("reading the results", e);
         }
@@ -236,6 +290,7 @@ public final class RankingService {
         return run(s -> {
             flush();
             int n = s.reset(period, worldOrNull);
+            dirty = true;
             refreshCache();
             return n;
         });
@@ -253,6 +308,7 @@ public final class RankingService {
         return run(s -> {
             s.setExcluded(uuid, true);
             s.removeStats(uuid);
+            dirty = true;
             refreshCache();
             return null;
         });
@@ -264,6 +320,7 @@ public final class RankingService {
             Set<UUID> next = new HashSet<>(excluded);
             next.remove(uuid);
             excluded = Set.copyOf(next);
+            dirty = true;
             refreshCache();
             return null;
         });

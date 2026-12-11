@@ -6,6 +6,7 @@ import org.callv2.daynightpvp.command.RankingArgs.Restore;
 import org.callv2.daynightpvp.command.RankingArgs.Stats;
 import org.callv2.daynightpvp.command.RankingArgs.Top;
 import org.callv2.daynightpvp.command.RankingArgs.Usage;
+import org.callv2.daynightpvp.ranking.Period;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,16 +19,16 @@ class RankingArgsTest {
 
     @Test
     void topDefaultsToTheWeek() {
-        assertEquals(new Top("week", null), RankingArgs.top(a()));
-        assertEquals(new Top("all", null), RankingArgs.top(a("all")));
-        assertEquals(new Top("week", "world_nether"), RankingArgs.top(a("world_nether")));
+        assertEquals(new Top(Period.WEEK, null), RankingArgs.top(a()));
+        assertEquals(new Top(Period.ALL, null), RankingArgs.top(a("all")));
+        assertEquals(new Top(Period.WEEK, "world_nether"), RankingArgs.top(a("world_nether")));
     }
 
     @Test
     void topAcceptsThePeriodAndTheWorldInEitherOrder() {
-        assertEquals(new Top("week", "world_nether"), RankingArgs.top(a("week", "world_nether")));
-        assertEquals(new Top("week", "world_nether"), RankingArgs.top(a("world_nether", "week")));
-        assertEquals(new Top("all", "w"), RankingArgs.top(a("ALL", "w")));
+        assertEquals(new Top(Period.WEEK, "world_nether"), RankingArgs.top(a("week", "world_nether")));
+        assertEquals(new Top(Period.WEEK, "world_nether"), RankingArgs.top(a("world_nether", "week")));
+        assertEquals(new Top(Period.ALL, "w"), RankingArgs.top(a("ALL", "w")));
     }
 
     @Test
@@ -47,10 +48,10 @@ class RankingArgsTest {
 
     @Test
     void resetNeedsAPeriodAndConfirmsLast() {
-        assertEquals(new Reset("week", null, false), RankingArgs.ranking(a("reset", "week")));
-        assertEquals(new Reset("all", null, true), RankingArgs.ranking(a("reset", "all", "confirm")));
-        assertEquals(new Reset("all", "world", false), RankingArgs.ranking(a("reset", "all", "world")));
-        assertEquals(new Reset("all", "world", true), RankingArgs.ranking(a("reset", "all", "world", "confirm")));
+        assertEquals(new Reset(Period.WEEK, null, false), RankingArgs.ranking(a("reset", "week")));
+        assertEquals(new Reset(Period.ALL, null, true), RankingArgs.ranking(a("reset", "all", "confirm")));
+        assertEquals(new Reset(Period.ALL, "world", false), RankingArgs.ranking(a("reset", "all", "world")));
+        assertEquals(new Reset(Period.ALL, "world", true), RankingArgs.ranking(a("reset", "all", "world", "confirm")));
     }
 
     @Test

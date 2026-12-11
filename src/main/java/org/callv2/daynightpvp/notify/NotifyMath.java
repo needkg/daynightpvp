@@ -1,5 +1,7 @@
 package org.callv2.daynightpvp.notify;
 
+import org.callv2.daynightpvp.time.PvpMode;
+
 import java.time.Duration;
 import java.util.List;
 import java.util.OptionalInt;
@@ -27,8 +29,8 @@ public final class NotifyMath {
     }
 
     /** Phase notices say whether combat turns on or off, which is only true while combat follows the clock. */
-    public static boolean announcesPhase(String effectiveMode) {
-        return effectiveMode.equals("cycle");
+    public static boolean announcesPhase(PvpMode effectiveMode) {
+        return effectiveMode == PvpMode.CYCLE;
     }
 
     public static int ticks(double seconds) {
@@ -41,6 +43,12 @@ public final class NotifyMath {
         long h = secs / 3600;
         long m = secs / 60 % 60;
         long s = secs % 60;
-        return h > 0 ? String.format("%d:%02d:%02d", h, m, s) : String.format("%02d:%02d", m, s);
+        // built by hand: this runs for every world every second and for every time_left placeholder request
+        StringBuilder out = new StringBuilder(8);
+        if (h > 0) out.append(h).append(':');
+        if (m < 10) out.append('0');
+        out.append(m).append(':');
+        if (s < 10) out.append('0');
+        return out.append(s).toString();
     }
 }

@@ -33,7 +33,7 @@ final class WorldLore {
 
     /** A world whose file cannot be read: the warning, and removal as the only thing the item leads to. */
     static List<String> broken(Lang lang) {
-        return Lore.of(List.of(Wrap.lines(lang.get("gui.lore.unreadable-file"), Items.LORE_WIDTH),
+        return Lore.of(List.of(Lore.wrapped(lang, "gui.lore.unreadable-file"),
                 List.of(lang.get("gui.lore.click-remove-world"))));
     }
 
@@ -50,20 +50,20 @@ final class WorldLore {
     /** The worlds one per line in yellow, the long lists cut with "And N more". */
     static List<String> worldLines(Lang lang, List<String> worlds) {
         List<String> out = new ArrayList<>();
-        Usage.limit(worlds, USED_BY_LINES).forEach(w -> out.add(YELLOW + w));
+        worlds.stream().limit(USED_BY_LINES).forEach(w -> out.add(YELLOW + w));
         if (worlds.size() > USED_BY_LINES) out.add(lang.get("gui.lore.list-more", worlds.size() - USED_BY_LINES));
         return out;
     }
 
     /** A profile offered to a world; {@code current} marks the one the world already uses. */
     static List<String> profileItem(Lang lang, List<String> worlds, boolean current) {
-        List<String> mark = current ? Wrap.lines(lang.get("gui.lore.current-profile"), Items.LORE_WIDTH) : List.of();
+        List<String> mark = current ? Lore.wrapped(lang, "gui.lore.current-profile") : List.of();
         return Lore.of(List.of(mark, usedBy(lang, worlds), List.of(lang.get("gui.lore.click-pick"))));
     }
 
     /** The Profile button of the world screen. */
     static List<String> profileButton(Lang lang, String profile) {
-        return Lore.of(List.of(Wrap.lines(lang.get("gui.lore.profile-help"), Items.LORE_WIDTH),
+        return Lore.of(List.of(Lore.wrapped(lang, "gui.lore.profile-help"),
                 List.of(lang.get("gui.lore.profile", profile)), List.of(lang.get("gui.lore.click-open"))));
     }
 }

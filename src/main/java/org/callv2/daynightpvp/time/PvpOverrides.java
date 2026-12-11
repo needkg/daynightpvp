@@ -30,6 +30,12 @@ public final class PvpOverrides {
         return e == null || e.endedAt(nowMs) ? Optional.empty() : Optional.of(e);
     }
 
+    /** Same as {@link #get} for the damage path, which asks on every hit and rarely finds an override. */
+    public Mode active(String world, long nowMs) {
+        Entry e = entries.get(world);
+        return e == null || e.endedAt(nowMs) ? null : e.mode();
+    }
+
     public boolean clear(String world) {
         return entries.remove(world) != null;
     }

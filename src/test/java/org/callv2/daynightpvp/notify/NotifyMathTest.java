@@ -2,6 +2,8 @@ package org.callv2.daynightpvp.notify;
 
 import org.junit.jupiter.api.Test;
 
+import org.callv2.daynightpvp.time.PvpMode;
+
 import java.time.Duration;
 import java.util.List;
 import java.util.OptionalInt;
@@ -47,8 +49,8 @@ class NotifyMathTest {
 
     @Test
     void phaseAnnouncementsOnlyMakeSenseWhenCombatFollowsTheClock() {
-        assertTrue(NotifyMath.announcesPhase("cycle"));
-        assertFalse(NotifyMath.announcesPhase("always"));
-        assertFalse(NotifyMath.announcesPhase("never"));
+        assertTrue(NotifyMath.announcesPhase(PvpMode.CYCLE));
+        assertFalse(NotifyMath.announcesPhase(PvpMode.ALWAYS));
+        assertFalse(NotifyMath.announcesPhase(PvpMode.NEVER));
     }
 }

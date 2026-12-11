@@ -9,7 +9,6 @@ import org.callv2.daynightpvp.notify.StatusText;
 import org.callv2.daynightpvp.ranking.RankingPlaceholders;
 import org.callv2.daynightpvp.ranking.RankingService;
 import org.callv2.daynightpvp.ranking.Row;
-import org.callv2.daynightpvp.ranking.WeekKey;
 
 import java.util.List;
 
@@ -78,7 +77,7 @@ final class DnpExpansion extends PlaceholderExpansion {
     private String leaderboard(OfflinePlayer player, RankingPlaceholders.Request r) {
         RankingService ranking = plugin.ranking();
         if (ranking == null || !ranking.enabled() || !ranking.available()) return empty();
-        String period = r.period().equals("all") ? WeekKey.ALL : ranking.currentWeek();
+        String period = ranking.periodKey(r.period());
         switch (r.kind()) {
             case TOP_NAME, TOP_KILLS -> {
                 List<Row> rows = ranking.cachedTop(period, r.worldOrNull());

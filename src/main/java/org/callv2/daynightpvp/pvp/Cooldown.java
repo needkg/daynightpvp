@@ -21,6 +21,10 @@ public final class Cooldown<K> {
         last.values().removeIf(t -> nowMs - t >= keepMs);
     }
 
+    public void remove(K key) {
+        last.remove(key);
+    }
+
     public int size() {
         return last.size();
     }

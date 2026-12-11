@@ -8,6 +8,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PvpOverridesTest {
@@ -18,6 +19,17 @@ class PvpOverridesTest {
         o.set("w", Mode.ALWAYS, 5000);
         assertEquals(Mode.ALWAYS, o.get("w", 100).orElseThrow().mode());
         assertTrue(o.get("other", 100).isEmpty());
+    }
+
+    @Test
+    void activeAgreesWithGet() {
+        PvpOverrides o = new PvpOverrides();
+        o.set("w", Mode.NEVER, 1000);
+        o.set("open", Mode.ALWAYS, 0);
+        assertEquals(Mode.NEVER, o.active("w", 999));
+        assertNull(o.active("w", 1000));
+        assertEquals(Mode.ALWAYS, o.active("open", Long.MAX_VALUE));
+        assertNull(o.active("other", 0));
     }
 
     @Test

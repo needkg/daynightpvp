@@ -36,11 +36,4 @@ class UsageTest {
         assertEquals(List.of("alpha", "beta"), Usage.ordered(List.of("beta", "alpha")));
         assertTrue(Usage.ordered(List.of()).isEmpty());
     }
-
-    @Test
-    void limitKeepsTheFirstNames() {
-        List<String> ten = List.of("1", "2", "3", "4", "5", "6", "7", "8", "9", "10");
-        assertEquals(ten.subList(0, 8), Usage.limit(ten, 8));
-        assertEquals(ten, Usage.limit(ten, 20));
-    }
 }

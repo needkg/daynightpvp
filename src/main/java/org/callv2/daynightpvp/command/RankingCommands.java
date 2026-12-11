@@ -3,9 +3,9 @@ package org.callv2.daynightpvp.command;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.callv2.daynightpvp.DayNightPvP;
+import org.callv2.daynightpvp.ranking.Period;
 import org.callv2.daynightpvp.ranking.RankingService;
 import org.callv2.daynightpvp.ranking.Row;
-import org.callv2.daynightpvp.ranking.WeekKey;
 import org.callv2.daynightpvp.ranking.WorldStats;
 
 import static org.callv2.daynightpvp.command.CommandText.say;
@@ -13,7 +13,9 @@ import static org.callv2.daynightpvp.command.CommandText.say;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 
 /** /dnp top, /dnp stats and /dnp ranking: the leaderboard for players and its tools for administrators. */
 final class RankingCommands {
@@ -65,14 +67,13 @@ final class RankingCommands {
             say(plugin, sender, "ranking.top.world-unknown", top.worldOrNull());
             return;
         }
-        String period = periodKey(ranking, top.period());
+        String period = ranking.periodKey(top.period());
         List<Row> rows = ranking.cachedTop(period, top.worldOrNull());
         if (rows.isEmpty()) {
             say(plugin, sender, "ranking.top.empty");
             return;
         }
-        String scope = top.worldOrNull() == null ? plugin.lang().get("ranking.scope.all") : top.worldOrNull();
-        say(plugin, sender, "ranking.top.header", scope, plugin.lang().get(top.period().equals("all") ? "ranking.period.all" : "ranking.period.week"));
+        say(plugin, sender, "ranking.top.header", scopeText(plugin, top.worldOrNull()), periodText(plugin, top.period()));
         for (int i = 0; i < rows.size(); i++) {
             Row r = rows.get(i);
             say(plugin, sender, "ranking.top.line", i + 1, r.name(), r.kills(), r.deaths());
@@ -100,14 +101,14 @@ final class RankingCommands {
     }
 
     private static void reset(DayNightPvP plugin, CommandSender sender, RankingService ranking, RankingArgs.Reset r) {
-        String scope = r.worldOrNull() == null ? plugin.lang().get("ranking.scope.all") : r.worldOrNull();
-        String period = plugin.lang().get(r.period().equals("all") ? "ranking.period.all" : "ranking.period.week");
+        String scope = scopeText(plugin, r.worldOrNull());
+        String period = periodText(plugin, r.period());
         if (!r.confirmed()) {
             say(plugin, sender, "ranking.reset.confirm-needed", scope, period,
-                    "/dnp ranking reset " + r.period() + (r.worldOrNull() == null ? "" : " " + r.worldOrNull()) + " confirm");
+                    "/dnp ranking reset " + r.period().word() + (r.worldOrNull() == null ? "" : " " + r.worldOrNull()) + " confirm");
             return;
         }
-        ranking.reset(periodKey(ranking, r.period()), r.worldOrNull())
+        ranking.reset(ranking.periodKey(r.period()), r.worldOrNull())
                 .thenAccept(rows -> onMain(plugin, () -> say(plugin, sender, "ranking.reset.done", rows)))
                 .exceptionally(ex -> failed(plugin, sender));
     }
@@ -125,7 +126,7 @@ final class RankingCommands {
     }
 
     private static void withPlayer(DayNightPvP plugin, CommandSender sender, RankingService ranking, String name,
-                                   java.util.function.Function<java.util.UUID, CompletableFuture<Void>> action, String doneKey) {
+                                   Function<UUID, CompletableFuture<Void>> action, String doneKey) {
         ranking.findByName(name).thenCompose(found -> {
             if (found.isEmpty()) return CompletableFuture.completedFuture(false);
             return action.apply(found.get()).thenApply(v -> true);
@@ -133,8 +134,12 @@ final class RankingCommands {
                 .exceptionally(ex -> failed(plugin, sender));
     }
 
-    private static String periodKey(RankingService ranking, String period) {
-        return period.equals("all") ? WeekKey.ALL : ranking.currentWeek();
+    private static String scopeText(DayNightPvP plugin, String worldOrNull) {
+        return worldOrNull == null ? plugin.lang().get("ranking.scope.all") : worldOrNull;
+    }
+
+    private static String periodText(DayNightPvP plugin, Period period) {
+        return plugin.lang().get(period == Period.ALL ? "ranking.period.all" : "ranking.period.week");
     }
 
     private static Void failed(DayNightPvP plugin, CommandSender sender) {

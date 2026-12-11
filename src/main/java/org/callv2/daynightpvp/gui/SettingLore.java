@@ -55,10 +55,6 @@ final class SettingLore {
         };
     }
 
-    static boolean isSoundName(String key) {
-        return key.startsWith("notify.sound.") && key.endsWith(".name");
-    }
-
     /** What the setting means at 0 (such as "Off"), or null when 0 is just a number. */
     static String zeroText(Lang lang, Setting s) {
         String key = "gui.settings." + s.key() + ".zero";
@@ -77,7 +73,8 @@ final class SettingLore {
         EditTarget.Origin origin = t.origin(s.key());
 
         List<String> details = new ArrayList<>();
-        if (isSoundName(s.key())) {
+        if (s.format() == Setting.Format.SOUND_NAME) {
+            // the volume and pitch of a sound sit next to its name: notify.sound.day.name, .volume and .pitch
             String base = s.key().substring(0, s.key().length() - "name".length());
             details.add(lang.get("gui.lore.sound-name", v));
             details.add(lang.get("gui.lore.sound-volume", NumberStep.format(true, (Number) t.value(base + "volume"))));
@@ -114,7 +111,7 @@ final class SettingLore {
             actions.add(lang.get(t.kind() == EditTarget.Kind.RANK ? "gui.lore.click-restore-rank" : "gui.lore.click-restore"));
         }
 
-        return Lore.of(List.of(Wrap.lines(lang.get("gui.settings." + s.key() + ".description"), Items.LORE_WIDTH), details, options, actions));
+        return Lore.of(List.of(Lore.wrapped(lang, "gui.settings." + s.key() + ".description"), details, options, actions));
     }
 
     /** The center item of the number editor. {@code zeroText} and the limits may be null. */

@@ -8,6 +8,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.callv2.daynightpvp.DayNightPvP;
+import org.callv2.daynightpvp.Permissions;
 import org.callv2.daynightpvp.notify.StatusText;
 import org.callv2.daynightpvp.time.PhaseService;
 
@@ -25,9 +26,9 @@ public final class DnpCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        boolean admin = sender.hasPermission("dnp.admin");
-        boolean status = admin || sender.hasPermission("dnp.status");
-        boolean top = admin || sender.hasPermission("dnp.top");
+        boolean admin = sender.hasPermission(Permissions.ADMIN);
+        boolean status = admin || sender.hasPermission(Permissions.STATUS);
+        boolean top = admin || sender.hasPermission(Permissions.TOP);
         // Route only answers with a player action (menu, own status, cancel) for a Player
         Route.Action action = Route.of(sender instanceof Player, admin, status, top, args);
         switch (action) {
@@ -106,16 +107,16 @@ public final class DnpCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
-        boolean admin = sender.hasPermission("dnp.admin");
+        boolean admin = sender.hasPermission(Permissions.ADMIN);
         List<String> options = new ArrayList<>();
         if (args.length == 1) {
             if (admin) options.add("help");
-            if (admin || sender.hasPermission("dnp.status")) options.add("status");
+            if (admin || sender.hasPermission(Permissions.STATUS)) options.add("status");
             if (admin) options.addAll(List.of("reload", "pvp", "why", "stats", "ranking"));
-            if (admin || sender.hasPermission("dnp.top")) options.add("top");
+            if (admin || sender.hasPermission(Permissions.TOP)) options.add("top");
         } else if (args.length == 2 && admin && args[0].equalsIgnoreCase("status")) {
             options.addAll(plugin.config().worlds().keySet());
-        } else if (args.length >= 2 && (admin || sender.hasPermission("dnp.top")) && args[0].equalsIgnoreCase("top")) {
+        } else if (args.length >= 2 && (admin || sender.hasPermission(Permissions.TOP)) && args[0].equalsIgnoreCase("top")) {
             return RankingCommands.tab(plugin, Route.Action.TOP, args);
         } else if (args.length >= 2 && admin && args[0].equalsIgnoreCase("stats")) {
             return RankingCommands.tab(plugin, Route.Action.STATS, args);

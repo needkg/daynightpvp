@@ -11,6 +11,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.scheduler.BukkitTask;
 import org.callv2.daynightpvp.DayNightPvP;
+import org.callv2.daynightpvp.Permissions;
 
 import java.util.List;
 import java.util.Map;
@@ -93,7 +94,7 @@ public final class ChatPrompt implements Listener {
 
     private void typed(Player p, Pending pd, String text) {
         if (pending.get(p.getUniqueId()) != pd) return;
-        if (!p.hasPermission("dnp.admin")) {
+        if (!p.hasPermission(Permissions.ADMIN)) {
             end(p, pd);
             p.sendMessage(plugin.lang().get("gui.feedback.permission-lost"));
             return;

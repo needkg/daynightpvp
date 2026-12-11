@@ -46,7 +46,10 @@ public final class WhyMonitor {
 
     public void remove(UUID admin) {
         watchers.remove(admin);
-        if (watchers.isEmpty()) grouped.clear();
+        if (watchers.isEmpty()) {
+            grouped.clear();
+            ownCancel = null; // otherwise the last cancelled hit, and the players it names, stays reachable
+        }
     }
 
     static boolean matches(UUID filterOrNull, UUID attacker, UUID victim) {

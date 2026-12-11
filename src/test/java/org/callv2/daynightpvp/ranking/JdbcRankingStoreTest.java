@@ -43,6 +43,40 @@ class JdbcRankingStoreTest {
         store.close();
     }
 
+    private String rawQuery(String sql) throws Exception {
+        try (java.sql.Connection c = java.sql.DriverManager.getConnection("jdbc:sqlite:" + dir.resolve("data/dnp.db").toString().replace('\\', '/'));
+             java.sql.Statement st = c.createStatement(); java.sql.ResultSet rs = st.executeQuery(sql)) {
+            return rs.next() ? rs.getString(1) : null;
+        }
+    }
+
+    private void rawUpdate(String sql) throws Exception {
+        try (java.sql.Connection c = java.sql.DriverManager.getConnection("jdbc:sqlite:" + dir.resolve("data/dnp.db").toString().replace('\\', '/'));
+             java.sql.Statement st = c.createStatement()) {
+            st.executeUpdate(sql);
+        }
+    }
+
+    @Test
+    void aNewDatabaseGetsThePeriodIndex() throws Exception {
+        assertEquals("2", rawQuery("SELECT v FROM dnp_meta WHERE k = 'schema_version'"));
+        assertEquals("dnp_stats_period_world", rawQuery("SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'dnp_stats_period_world'"));
+    }
+
+    @Test
+    void aVersionOneDatabaseIsUpgradedKeepingItsData() throws Exception {
+        store.apply(List.of(d(ANA, "Ana", "w", "ALL", 4, 1)));
+        store.close();
+        rawUpdate("DROP INDEX dnp_stats_period_world");
+        rawUpdate("UPDATE dnp_meta SET v = '1' WHERE k = 'schema_version'");
+
+        store = JdbcRankingStore.open(db(), dir.toFile());
+
+        assertEquals("2", rawQuery("SELECT v FROM dnp_meta WHERE k = 'schema_version'"));
+        assertEquals("dnp_stats_period_world", rawQuery("SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'dnp_stats_period_world'"));
+        assertEquals(new Row(ANA, "Ana", 4, 1), store.top("ALL", null, 10).get(0));
+    }
+
     private static Delta d(UUID id, String name, String world, String period, int kills, int deaths) {
         return new Delta(id, name, world, period, kills, deaths);
     }

@@ -109,17 +109,19 @@ public final class Checks {
     }
 
     private static Outcome validateText(Setting s, String t, Context ctx) {
-        if (s.key().equals("time.follow-world")) {
-            for (String w : ctx.followable()) {
-                if (w.equalsIgnoreCase(t)) return new Outcome(w, null);
+        return switch (s.format()) {
+            case WORLD_REF -> {
+                for (String w : ctx.followable()) {
+                    if (w.equalsIgnoreCase(t)) yield new Outcome(w, null);
+                }
+                yield reject(Rejection.NOT_A_FOLLOWABLE_WORLD);
             }
-            return reject(Rejection.NOT_A_FOLLOWABLE_WORLD);
-        }
-        if (s.key().startsWith("notify.sound.") && s.key().endsWith(".name")) {
-            String key = soundKey(t);
-            return key != null && ctx.soundExists().test(key) ? new Outcome(key, null) : reject(Rejection.UNKNOWN_SOUND);
-        }
-        return new Outcome(t, null);
+            case SOUND_NAME -> {
+                String key = soundKey(t);
+                yield key != null && ctx.soundExists().test(key) ? new Outcome(key, null) : reject(Rejection.UNKNOWN_SOUND);
+            }
+            case PLAIN -> new Outcome(t, null);
+        };
     }
 
     /** BOOL and ENUM go through {@link Setting#check}, whose only failure for scalar text is a wrong value. */

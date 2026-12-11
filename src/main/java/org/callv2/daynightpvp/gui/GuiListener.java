@@ -11,6 +11,7 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.Inventory;
 import org.callv2.daynightpvp.DayNightPvP;
+import org.callv2.daynightpvp.Permissions;
 
 /** Keeps items inside menus and routes clicks to the screen that was clicked. */
 final class GuiListener implements Listener {
@@ -37,7 +38,7 @@ final class GuiListener implements Listener {
         Bukkit.getScheduler().runTask(plugin, () -> {
             // drops a click queued against a replaced layout; equals, not ==, in case the platform wraps inventories per call
             if (!top.equals(who.getOpenInventory().getTopInventory())) return;
-            if (!who.hasPermission("dnp.admin")) {
+            if (!who.hasPermission(Permissions.ADMIN)) {
                 who.closeInventory();
                 who.sendMessage(plugin.lang().get("gui.feedback.permission-lost"));
             } else if (slot >= 0 && slot < top.getSize()) {
