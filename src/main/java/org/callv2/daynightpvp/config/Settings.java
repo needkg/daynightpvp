@@ -46,6 +46,7 @@ public final class Settings {
         l.add(bool("sleep.progress.action-bar", false, "When true, the same information is shown above the hotbar of the players in the world."));
 
         l.add(opt("pvp.mode", "cycle", List.of("cycle", "always", "never"), "Sets when players can fight each other. The value cycle allows combat only at night, the value always allows it at any time and the value never forbids it."));
+        l.add(bool("pvp.block-traps", true, "When true, a potion, an arrow or a fire charge fired by a dispenser does not hurt players while combat is off in this world, and never hurts a player who is protected or immune. When false, dispensers always hurt players. Players who fire at each other are not affected by this setting."));
         l.add(num("pvp.keep.hotbar", Type.INT, 0, 0, 100, "The percentage of hotbar stacks a player keeps when killed by another player. The other stacks drop where the player died.").withScope(Scope.TIERED));
         l.add(num("pvp.keep.inventory", Type.INT, 0, 0, 100, "The percentage of main inventory stacks a player keeps when killed by another player. The other stacks drop where the player died.").withScope(Scope.TIERED));
         l.add(num("pvp.keep.armor", Type.INT, 0, 0, 100, "The percentage of armor pieces a player keeps when killed by another player. The other pieces drop where the player died.").withScope(Scope.TIERED));

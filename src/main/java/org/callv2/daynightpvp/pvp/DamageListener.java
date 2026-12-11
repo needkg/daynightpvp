@@ -17,6 +17,7 @@ import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectTypeCategory;
+import org.bukkit.projectiles.BlockProjectileSource;
 import org.callv2.daynightpvp.DayNightPvP;
 import org.callv2.daynightpvp.config.WorldSettings;
 
@@ -42,13 +43,24 @@ public final class DamageListener implements Listener {
     public void onDamage(EntityDamageByEntityEvent e) {
         if (!(e.getEntity() instanceof Player victim)) return;
         Player attacker = attackerOf(e.getDamager());
-        if (attacker == null || attacker.equals(victim)) return;
+        if (attacker == null) {
+            if (firedByDispenser(e.getDamager()) && !gate.checkDispenser(victim).allowed()) e.setCancelled(true);
+            return;
+        }
+        if (attacker.equals(victim)) return;
         if (!evaluate(attacker, victim, e).allowed()) e.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onSplash(PotionSplashEvent e) {
-        if (!(e.getPotion().getShooter() instanceof Player attacker) || !harmful(e.getPotion().getEffects())) return;
+        if (!harmful(e.getPotion().getEffects())) return;
+        if (e.getPotion().getShooter() instanceof BlockProjectileSource) {
+            for (LivingEntity target : e.getAffectedEntities()) {
+                if (target instanceof Player victim && !gate.checkDispenser(victim).allowed()) e.setIntensity(target, 0);
+            }
+            return;
+        }
+        if (!(e.getPotion().getShooter() instanceof Player attacker)) return;
         for (LivingEntity target : e.getAffectedEntities()) {
             if (blocks(attacker, target)) {
                 e.setIntensity(target, 0);
@@ -59,11 +71,17 @@ public final class DamageListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onCloud(AreaEffectCloudApplyEvent e) {
         AreaEffectCloud cloud = e.getEntity();
-        if (!(cloud.getSource() instanceof Player attacker)) return;
+        boolean dispenser = cloud.getSource() instanceof BlockProjectileSource;
+        if (!dispenser && !(cloud.getSource() instanceof Player)) return;
         Collection<PotionEffect> effects = new ArrayList<>(cloud.getCustomEffects());
         if (cloud.getBasePotionType() != null) effects.addAll(cloud.getBasePotionType().getPotionEffects());
         if (!harmful(effects)) return;
-        e.getAffectedEntities().removeIf(t -> blocks(attacker, t));
+        if (dispenser) {
+            e.getAffectedEntities().removeIf(t -> t instanceof Player victim && !gate.checkDispenser(victim).allowed());
+        } else {
+            Player attacker = (Player) cloud.getSource();
+            e.getAffectedEntities().removeIf(t -> blocks(attacker, t));
+        }
     }
 
     @EventHandler
@@ -79,6 +97,10 @@ public final class DamageListener implements Listener {
         if (damager instanceof Tameable pet && pet.isTamed() && pet.getOwner() instanceof Player p) return p;
         if (damager instanceof TNTPrimed tnt && tnt.getSource() instanceof Player p) return p;
         return null;
+    }
+
+    private static boolean firedByDispenser(Entity damager) {
+        return damager instanceof Projectile proj && proj.getShooter() instanceof BlockProjectileSource;
     }
 
     private static boolean harmful(Collection<PotionEffect> effects) {

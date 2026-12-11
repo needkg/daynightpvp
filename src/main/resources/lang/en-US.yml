@@ -327,6 +327,9 @@ gui:
       mode:
         label: "PvP mode"
         description: "&7Chooses when players can fight each other in this world. 'Follows day and night' allows combat only at night, 'Always on' allows it at any time and 'Always off' never allows it."
+      block-traps:
+        label: "Protection from dispensers"
+        description: "&7When on, a potion, an arrow or a fire charge fired by a dispenser does not hurt players while combat is off in this world, and never hurts a player who is protected or immune. When off, dispensers always hurt players. Players who fire at each other are not affected by this setting."
       keep:
         hotbar:
           label: "Hotbar items kept (percent)"
