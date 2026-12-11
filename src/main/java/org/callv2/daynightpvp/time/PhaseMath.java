@@ -26,6 +26,31 @@ public final class PhaseMath {
         return t < dayEnd ? dayEnd - t : DAY_TICKS - t;
     }
 
+    /** World ticks until the next sunrise; the world day starts at 0, so the night ends at the next multiple of 24000. */
+    public static long ticksToDawn(long time) {
+        return DAY_TICKS - Math.floorMod(time, (long) DAY_TICKS);
+    }
+
+    /** World ticks gained per server tick to cover {@code ticksLeft} in {@code seconds} real seconds. */
+    public static double animationRate(long ticksLeft, int seconds) {
+        return ticksLeft / (seconds * 20.0);
+    }
+
+    /** What the clock does in one server tick: whole ticks to add now, and the fraction to carry over. */
+    public record Step(long advance, double carry) {
+    }
+
+    /**
+     * Never advances more than {@code cap}, so a fast-forward lands exactly on the sunrise; what the cap cut off is
+     * dropped rather than carried into the normal clock. Use {@code Long.MAX_VALUE} for no cap.
+     */
+    public static Step clockStep(double carry, double rate, long cap) {
+        double total = carry + rate;
+        long whole = (long) total;
+        long advance = Math.min(whole, cap);
+        return new Step(advance, advance < whole ? 0.0 : total - whole);
+    }
+
     /** How far into its phase the clock is, 0.0 to 1.0. */
     public static double progress(long time, int dayEnd) {
         long t = Math.floorMod(time, (long) DAY_TICKS);

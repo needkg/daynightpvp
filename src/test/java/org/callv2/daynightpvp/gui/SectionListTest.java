@@ -20,7 +20,7 @@ class SectionListTest {
 
     @Test
     void worldAndProfileShowEveryGroupAndRanksOnlyThePerPlayerOnes() {
-        List<String> all = List.of("time", "pvp", "protection", "difficulty", "notify", "death-penalty", "ranks", "ranking");
+        List<String> all = List.of("time", "sleep", "pvp", "protection", "difficulty", "notify", "death-penalty", "ranks", "ranking");
         assertEquals(all, SectionList.sections(Settings.ALL));
         assertEquals(all, SectionList.sections(new ProfileTarget(UNUSED, "p", Map.of()).settings()));
         assertEquals(List.of("pvp", "protection"), SectionList.sections(new RankTarget(UNUSED, new Rank("vip", 1, Map.of())).settings()));

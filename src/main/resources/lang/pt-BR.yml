@@ -42,6 +42,20 @@ protection:
   started: "&8[&a&l!&8] &7Você está protegido contra combate. Duração em segundos: &e{0}"
   ended: "&8[&e&l!&8] &7Sua proteção de combate &eacabou"
 
+# Sleeping in a world where the plugin decides whether the night passes.
+sleep:
+  # Told to a player who lies in a bed when sleeping does not make the night pass in this world.
+  cannot-sleep: "&7Você se deita, mas o sono não vem."
+  count:
+    # {0} = players asleep, {1} = players needed
+    chat: "&8[&7&l!&8] &7Dormindo: &e{0} &7de &e{1} &7necessários para a noite passar."
+    # {0} = players asleep, {1} = players needed
+    action-bar: "&7Dormindo: &e{0} &7de &e{1}"
+  skip:
+    title: "&a&lAMANHECER"
+    # {0} = time of day
+    subtitle: "&7Horário: &e{0}"
+
 # Money lost or won when a player kills another.
 death:
   # {0} = killer, {1} = amount lost
@@ -227,6 +241,9 @@ gui:
     time:
       label: "Tempo"
       description: "&7Define quando a noite começa e, se você quiser, quantos segundos reais o dia e a noite duram."
+    sleep:
+      label: "Sono"
+      description: "&7Escolhe se dormir faz a noite passar neste mundo, quantos jogadores precisam estar dormindo e as mensagens e a animação mostradas enquanto a noite passa."
     pvp:
       label: "PvP"
       description: "&7Define quando os jogadores podem lutar entre si e quais itens eles mantêm quando outro jogador os mata."
@@ -269,6 +286,30 @@ gui:
         night-seconds:
           label: "Duração da noite (segundos)"
           description: "&7Quantos segundos reais a noite dura quando a duração personalizada está ativada. Por exemplo, &e600 segundos&7 são &e10 minutos&7."
+    sleep:
+      allowed:
+        label: "Dormir faz a noite passar"
+        description: "&7Quando ligado, a noite passa quando jogadores suficientes estão dormindo. Quando desligado, os jogadores ainda podem deitar na cama e marcar o ponto de renascimento, mas a noite não passa. Isso só vale em mundos que têm um relógio próprio, então o Nether e os mundos que seguem outro mundo não são afetados."
+      players-needed-percent:
+        label: "Jogadores necessários para dormir (porcentagem)"
+        description: "&7A porcentagem dos jogadores do mundo que precisam estar dormindo para a noite passar. Por exemplo, &e50&7 significa que metade dos jogadores precisa estar dormindo. Espectadores não são contados."
+      animation:
+        enabled:
+          label: "A noite passa depressa"
+          description: "&7Quando ligado, a noite passa depressa diante dos jogadores, com um título na tela que mostra o horário do dia, em vez de pular para a manhã de uma vez."
+        seconds:
+          label: "Duração da animação da noite (segundos)"
+          description: "&7Quantos segundos reais a noite leva para passar quando a animação está ligada. Por exemplo, &e10&7 segundos."
+        clock-format:
+          label: "Formato do horário no título"
+          description: "&7Como o horário do dia é escrito no título da animação. Por exemplo, &e18:30&7 no formato de &e24 horas&7 e &e6:30 PM&7 no formato de &e12 horas&7."
+      progress:
+        chat:
+          label: "Progresso do sono no chat"
+          description: "&7Quando ligado, os jogadores do mundo recebem uma mensagem no chat dizendo quantos jogadores estão dormindo e quantos são necessários para a noite passar."
+        action-bar:
+          label: "Progresso do sono acima da barra de itens"
+          description: "&7Quando ligado, a mesma informação aparece acima da barra de itens dos jogadores do mundo."
     pvp:
       mode:
         label: "Modo de PvP"
@@ -403,6 +444,11 @@ gui:
 
   # Names of the choices offered by settings with a list of options.
   options:
+    sleep:
+      animation:
+        clock-format:
+          24h: "24 horas"
+          12h: "12 horas"
     pvp:
       mode:
         cycle: "Segue o dia e a noite"

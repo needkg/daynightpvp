@@ -30,6 +30,32 @@ class SettingsTest {
     }
 
     @Test
+    void sleepSettingsKeepTheMinecraftBehaviour() {
+        assertEquals(true, Settings.get("sleep.allowed").def());
+        assertEquals(100, Settings.get("sleep.players-needed-percent").def());
+        assertEquals(false, Settings.get("sleep.animation.enabled").def());
+        assertEquals(10, Settings.get("sleep.animation.seconds").def());
+        assertEquals(true, Settings.get("sleep.progress.chat").def());
+        assertEquals(false, Settings.get("sleep.progress.action-bar").def());
+        Setting percent = Settings.get("sleep.players-needed-percent");
+        assertEquals(1L, percent.check(1));
+        assertEquals(100L, percent.check(100));
+        assertThrows(IllegalArgumentException.class, () -> percent.check(0));
+        assertThrows(IllegalArgumentException.class, () -> percent.check(101));
+        Setting seconds = Settings.get("sleep.animation.seconds");
+        assertEquals(120L, seconds.check(120));
+        assertThrows(IllegalArgumentException.class, () -> seconds.check(0));
+        assertThrows(IllegalArgumentException.class, () -> seconds.check(121));
+        Setting format = Settings.get("sleep.animation.clock-format");
+        assertEquals("24h", format.def());
+        assertEquals(List.of("24h", "12h"), format.options());
+        assertEquals("12h", format.check("12h"));
+        assertThrows(IllegalArgumentException.class, () -> format.check("13h"));
+        assertTrue(Settings.isSection("sleep"));
+        assertTrue(Settings.isSection("sleep.progress"));
+    }
+
+    @Test
     void perPlayerKeysAllExist() {
         for (String key : Settings.PER_PLAYER) assertTrue(Settings.get(key) != null, key);
     }

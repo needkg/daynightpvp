@@ -1,9 +1,11 @@
 package org.callv2.daynightpvp.notify;
 
+import org.callv2.daynightpvp.time.PhaseMath;
 import org.callv2.daynightpvp.time.PvpMode;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Locale;
 import java.util.OptionalInt;
 
 /** Countdown and boss bar arithmetic, kept free of Bukkit. */
@@ -35,6 +37,15 @@ public final class NotifyMath {
 
     public static int ticks(double seconds) {
         return (int) Math.round(seconds * 20);
+    }
+
+    /** The time of day as {@code HH:mm}, or {@code h:mm AM/PM} for twelve hours; world tick 0 is 06:00, as in the game's own clock. */
+    public static String gameClock(long time, boolean twelveHour) {
+        long t = Math.floorMod(time, (long) PhaseMath.DAY_TICKS);
+        long hours = (t / 1000 + 6) % 24;
+        long minutes = t % 1000 * 60 / 1000;
+        if (!twelveHour) return String.format(Locale.ROOT, "%02d:%02d", hours, minutes);
+        return String.format(Locale.ROOT, "%d:%02d %s", hours % 12 == 0 ? 12 : hours % 12, minutes, hours < 12 ? "AM" : "PM");
     }
 
     /** {@code mm:ss}, or {@code h:mm:ss} from one hour up; rounds up so it never shows 00:00 before the change. */

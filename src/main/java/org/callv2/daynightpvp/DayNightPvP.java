@@ -26,6 +26,7 @@ import org.callv2.daynightpvp.pvp.WhyMonitor;
 import org.callv2.daynightpvp.ranking.JdbcRankingStore;
 import org.callv2.daynightpvp.ranking.RankingListener;
 import org.callv2.daynightpvp.ranking.RankingService;
+import org.callv2.daynightpvp.sleep.SleepWatcher;
 import org.callv2.daynightpvp.time.PhaseService;
 import org.callv2.daynightpvp.update.UpdateChecker;
 
@@ -44,6 +45,7 @@ public final class DayNightPvP extends JavaPlugin {
     private Protection protection;
     private PhaseService phases;
     private Notifier notifier;
+    private SleepWatcher sleep;
     private UpdateChecker updates;
     private Gui gui;
     private WhyMonitor why;
@@ -68,6 +70,9 @@ public final class DayNightPvP extends JavaPlugin {
         notifier = new Notifier(this);
         getServer().getPluginManager().registerEvents(notifier, this);
         notifier.start();
+        sleep = new SleepWatcher(this);
+        getServer().getPluginManager().registerEvents(sleep, this);
+        sleep.start();
         protection = new Protection(this);
         getServer().getPluginManager().registerEvents(protection, this);
         protection.start();
@@ -181,6 +186,7 @@ public final class DayNightPvP extends JavaPlugin {
         if (updates != null) updates.stop();
         if (notifier != null) notifier.stop();
         if (protection != null) protection.stop();
+        if (sleep != null) sleep.stop();
         if (phases != null) phases.stop();
         stopRanking();
         if (rankingThread != null) rankingThread.shutdown();
