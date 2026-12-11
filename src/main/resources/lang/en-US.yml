@@ -653,6 +653,8 @@ gui:
     no-worlds-to-add: "&7No loaded world is left to add."
     # {0} = number of worlds a change to the profile reaches
     affects-worlds: "&7Worlds affected: &e{0}"
+    # {0} = the setting as written in the files, for example pvp.block-traps
+    file-name: "&7Name in the file: &e{0}"
     duplicate-profile: "&7Creates a copy of this profile with all of its values. You will be asked in the chat for the name of the copy."
     click-duplicate: "&7Click to duplicate this profile."
     delete-profile: "&7Deletes this profile and moves its file to the folder &eprofiles/.removed&7, so you can restore it by hand."
