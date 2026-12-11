@@ -31,8 +31,9 @@ final class WorldGuardHook implements Predicate<Location> {
 
     /** True when a region's own pvp flag forbids combat at the location. */
     static boolean pvpDenied(Location location) {
-        return !WorldGuard.getInstance().getPlatform().getRegionContainer().createQuery()
-                .testState(BukkitAdapter.adapt(location), null, Flags.PVP);
+        // testState reads an unset flag as denied; only an explicit DENY means WorldGuard blocks combat here
+        return WorldGuard.getInstance().getPlatform().getRegionContainer().createQuery()
+                .queryState(BukkitAdapter.adapt(location), null, Flags.PVP) == StateFlag.State.DENY;
     }
 
     @Override
