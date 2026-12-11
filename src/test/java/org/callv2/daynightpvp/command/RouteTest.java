@@ -85,13 +85,18 @@ class RouteTest {
 
     @Test
     void adminToolsAreForAdministratorsIncludingTheConsole() {
-        for (String cmd : new String[]{"why", "pvp", "stats", "ranking"}) {
+        for (String cmd : new String[]{"why", "pvp", "ranking"}) {
             Action expected = Action.valueOf(cmd.toUpperCase());
             assertEquals(expected, Route.of(true, true, true, true, args(cmd)));
             assertEquals(expected, Route.of(false, true, true, true, args(cmd)));
             assertEquals(Action.DENIED, Route.of(true, false, true, true, args(cmd)));
             assertEquals(Action.DENIED, Route.of(true, false, false, false, args(cmd)));
         }
+    }
+
+    @Test
+    void statsIsNotACommandAnymore() {
+        assertEquals(Action.NOT_FOUND, Route.of(false, true, true, true, args("stats", "Ana")));
     }
 
     @Test

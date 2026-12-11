@@ -47,7 +47,7 @@ final class SettingLore {
             case OWN -> switch (kind) {
                 case WORLD -> "gui.lore.source-own-world";
                 case PROFILE -> "gui.lore.source-own-profile";
-                case RANK -> "gui.lore.source-own-rank";
+                case TIER -> "gui.lore.source-own-tier";
             };
             case INHERITED -> "gui.lore.source-inherited";
             case DEFAULT -> "gui.lore.source-default";
@@ -106,9 +106,9 @@ final class SettingLore {
 
         List<String> actions = new ArrayList<>();
         actions.add(lang.get("gui.lore.click-change"));
-        // a rank has no default of its own: removing its value hands the decision back to the world
+        // a tier has no default of its own: removing its value hands the decision back to the world
         if (origin.type() == EditTarget.Origin.Type.OWN) {
-            actions.add(lang.get(t.kind() == EditTarget.Kind.RANK ? "gui.lore.click-restore-rank" : "gui.lore.click-restore"));
+            actions.add(lang.get(t.kind() == EditTarget.Kind.TIER ? "gui.lore.click-restore-tier" : "gui.lore.click-restore"));
         }
 
         return Lore.of(List.of(Lore.wrapped(lang, "gui.settings." + s.key() + ".description"), details, options, actions));

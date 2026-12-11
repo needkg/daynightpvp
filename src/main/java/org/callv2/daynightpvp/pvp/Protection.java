@@ -156,9 +156,9 @@ public final class Protection implements Listener {
         if (v != null) p.getPersistentDataContainer().set(newbieKey, PersistentDataType.INTEGER, v);
     }
 
-    /** The world's value of key, or the player's rank value when a player is given. */
-    private int seconds(World world, String key, Player rankOf) {
+    /** The world's value of key, or the player's tier value when a player is given. */
+    private int seconds(World world, String key, Player tierOf) {
         WorldSettings s = world == null ? null : plugin.settings(world);
-        return s == null ? 0 : s.integer(key, rankOf == null ? null : plugin.rank(rankOf, s));
+        return s == null ? 0 : s.integer(key, tierOf == null ? null : plugin.tier(tierOf, s));
     }
 }

@@ -7,7 +7,7 @@ import org.callv2.daynightpvp.DayNightPvP;
 
 import java.util.Optional;
 
-/** A screen about one world, profile or rank: every draw and every click looks the target up again. */
+/** A screen about one world, profile or tier: every draw and every click looks the target up again. */
 abstract class TargetScreen extends Screen {
 
     protected final TargetRef ref;

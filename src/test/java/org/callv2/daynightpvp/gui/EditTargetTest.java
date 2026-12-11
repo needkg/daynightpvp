@@ -95,11 +95,11 @@ class EditTargetTest {
     }
 
     @Test
-    void rankTargetOnlyEditsPerPlayerKeysAndUsesTheWorldValueByDefault() throws IOException {
-        ConfigFiles.createRank(data(), "vip");
+    void tierTargetOnlyEditsPerPlayerKeysAndUsesTheWorldValueByDefault() throws IOException {
+        ConfigFiles.createTier(data(), "vip");
 
-        RankTarget t = (RankTarget) target(Kind.RANK, "vip");
-        assertEquals(Kind.RANK, t.kind());
+        TierTarget t = (TierTarget) target(Kind.TIER, "vip");
+        assertEquals(Kind.TIER, t.kind());
         assertEquals("vip", t.name());
         assertEquals(Settings.PER_PLAYER, t.settings().stream().map(Setting::key).collect(Collectors.toSet()));
         assertEquals(Settings.ALL.stream().filter(s -> Settings.PER_PLAYER.contains(s.key())).toList(), t.settings());
@@ -107,17 +107,17 @@ class EditTargetTest {
         assertEquals(new Origin(Type.WORLD_VALUE, null), t.origin("pvp.keep.hotbar"));
 
         t.set("pvp.keep.hotbar", 50);
-        t = (RankTarget) target(Kind.RANK, "vip");
+        t = (TierTarget) target(Kind.TIER, "vip");
         assertEquals(50, ((Number) t.value("pvp.keep.hotbar")).intValue());
         assertEquals(new Origin(Type.OWN, null), t.origin("pvp.keep.hotbar"));
 
         t.restore("pvp.keep.hotbar");
-        t = (RankTarget) target(Kind.RANK, "vip");
+        t = (TierTarget) target(Kind.TIER, "vip");
         assertNull(t.value("pvp.keep.hotbar"));
 
         assertEquals(0, t.priority());
         t.setPriority(40);
-        t = (RankTarget) target(Kind.RANK, "vip");
+        t = (TierTarget) target(Kind.TIER, "vip");
         assertEquals(40, t.priority());
     }
 
@@ -140,7 +140,7 @@ class EditTargetTest {
         assertTrue(Files.deleteIfExists(dir.resolve("profiles/extra.yml")));
         ConfigStore.Loaded reloaded = ConfigStore.load(data());
         assertTrue(EditTarget.find(data(), reloaded, Kind.PROFILE, "extra").isEmpty());
-        assertTrue(EditTarget.find(data(), reloaded, Kind.RANK, "nope").isEmpty());
+        assertTrue(EditTarget.find(data(), reloaded, Kind.TIER, "nope").isEmpty());
         assertTrue(EditTarget.find(data(), reloaded, Kind.WORLD, "nope").isEmpty());
 
         WorldFiles.create(data(), "dim/sub", "default", Map.of());
@@ -166,19 +166,19 @@ class EditTargetTest {
     @Test
     void keysOutsideTheTargetAreRejectedAndTheFileStaysUntouched() throws IOException {
         write("profiles/extra.yml", "pvp:\n  mode: always\n");
-        ConfigFiles.createRank(data(), "vip");
+        ConfigFiles.createTier(data(), "vip");
         WorldFiles.create(data(), "world", "default", Map.of());
-        List<Path> files = List.of(dir.resolve("profiles/extra.yml"), dir.resolve("ranks/vip.yml"), dir.resolve("worlds/world.yml"));
+        List<Path> files = List.of(dir.resolve("profiles/extra.yml"), dir.resolve("tiers/vip.yml"), dir.resolve("worlds/world.yml"));
         List<String> before = new ArrayList<>();
         for (Path f : files) before.add(Files.readString(f));
 
         EditTarget profile = target(Kind.PROFILE, "extra");
         assertRejected(profile, "time.follow-world");
         assertRejected(profile, "foo.bar");
-        EditTarget rank = target(Kind.RANK, "vip");
-        assertRejected(rank, "pvp.mode");
-        assertRejected(rank, "priority");
-        assertRejected(rank, "foo.bar");
+        EditTarget tier = target(Kind.TIER, "vip");
+        assertRejected(tier, "pvp.mode");
+        assertRejected(tier, "priority");
+        assertRejected(tier, "foo.bar");
         assertRejected(target(Kind.WORLD, "world"), "foo.bar");
 
         for (int i = 0; i < files.size(); i++) assertEquals(before.get(i), Files.readString(files.get(i)), files.get(i).toString());

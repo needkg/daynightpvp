@@ -33,12 +33,12 @@ class ConfigFilesTest {
     }
 
     @Test
-    void createdRankHasPriorityZero() throws IOException {
-        ConfigFiles.createRank(data(), "vip");
+    void createdTierHasPriorityZero() throws IOException {
+        ConfigFiles.createTier(data(), "vip");
         ConfigStore.Loaded l = ConfigStore.load(data());
-        assertEquals(0, l.ranks().get("vip").priority());
+        assertEquals(0, l.tiers().get("vip").priority());
         assertTrue(l.warnings().isEmpty(), l.warnings().toString());
-        assertThrows(IOException.class, () -> ConfigFiles.createRank(data(), "vip"));
+        assertThrows(IOException.class, () -> ConfigFiles.createTier(data(), "vip"));
     }
 
     @Test
@@ -78,12 +78,12 @@ class ConfigFilesTest {
 
     @Test
     void setAndRestorePruneEmptySections() throws IOException {
-        ConfigFiles.createRank(data(), "vip");
-        ConfigFiles.set(data(), ConfigFiles.Folder.RANKS, "vip", "pvp.keep.hotbar", 50L);
-        assertEquals(50L, ConfigStore.load(data()).ranks().get("vip").layer().get("pvp.keep.hotbar"));
+        ConfigFiles.createTier(data(), "vip");
+        ConfigFiles.set(data(), ConfigFiles.Folder.TIERS, "vip", "pvp.keep.hotbar", 50L);
+        assertEquals(50L, ConfigStore.load(data()).tiers().get("vip").layer().get("pvp.keep.hotbar"));
 
-        ConfigFiles.set(data(), ConfigFiles.Folder.RANKS, "vip", "pvp.keep.hotbar", null);
-        String text = Files.readString(ConfigFiles.file(data(), ConfigFiles.Folder.RANKS, "vip").toPath());
+        ConfigFiles.set(data(), ConfigFiles.Folder.TIERS, "vip", "pvp.keep.hotbar", null);
+        String text = Files.readString(ConfigFiles.file(data(), ConfigFiles.Folder.TIERS, "vip").toPath());
         assertEquals("priority: 0", text.trim());
     }
 
@@ -110,9 +110,9 @@ class ConfigFilesTest {
 
     @Test
     void setInCreatesAMissingFile() throws IOException {
-        File file = new File(data(), "ranks/new.yml");
+        File file = new File(data(), "tiers/new.yml");
         ConfigFiles.setIn(file, "priority", 5L);
-        assertEquals(5, ConfigStore.load(data()).ranks().get("new").priority());
+        assertEquals(5, ConfigStore.load(data()).tiers().get("new").priority());
     }
 
     @Test
@@ -120,6 +120,6 @@ class ConfigFilesTest {
         for (String bad : new String[]{"../evil", "a/b", "a\\b", ".."}) {
             assertThrows(IllegalArgumentException.class, () -> ConfigFiles.file(data(), ConfigFiles.Folder.PROFILES, bad), bad);
         }
-        assertEquals(new File(data(), "ranks/vip.yml"), ConfigFiles.file(data(), ConfigFiles.Folder.RANKS, "vip"));
+        assertEquals(new File(data(), "tiers/vip.yml"), ConfigFiles.file(data(), ConfigFiles.Folder.TIERS, "vip"));
     }
 }

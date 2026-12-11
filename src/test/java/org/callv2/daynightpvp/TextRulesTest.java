@@ -19,7 +19,7 @@ class TextRulesTest {
 
     private static final List<String> CODES = List.of("en-US", "pt-BR");
     /** Distributed files outside lang/ and the generated default profile. */
-    private static final List<String> STATIC_FILES = List.of("config.yml", "worlds/world.yml", "ranks/vip.yml", "plugin.yml");
+    private static final List<String> STATIC_FILES = List.of("config.yml", "worlds/world.yml", "tiers/vip.yml", "plugin.yml");
     private static final Pattern IMPLEMENTATION_TERM = Pattern.compile(
             "\\b(?:tick|thread|cache|throttle|delay|interval|cooldown|intervalo|atraso)s?\\b",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
@@ -34,7 +34,7 @@ class TextRulesTest {
     /** The prefix ends in dark gray, so the text after it must set its own color. */
     private static final Pattern PREFIXED_MESSAGE = Pattern.compile("<prefix> &(?:[0-9a-f]|#[0-9a-fA-F]{6}).*", Pattern.DOTALL);
     /** Fragments inserted into commands.help.line, so they are not messages by themselves. */
-    private static final List<String> HELP_DESCRIPTIONS = List.of("commands.help.help", "commands.help.status", "commands.help.reload", "commands.help.pvp", "commands.help.why", "commands.help.top", "commands.help.stats", "commands.help.ranking");
+    private static final List<String> HELP_DESCRIPTIONS = List.of("commands.help.help", "commands.help.status", "commands.help.reload", "commands.help.pvp", "commands.help.why", "commands.help.top", "commands.help.ranking");
     private static final List<String> PLAYER_GROUPS = List.of("phase", "pvp-blocked", "protection", "death", "placeholders", "sleep");
 
     private static String resourceText(String path) throws IOException {

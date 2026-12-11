@@ -5,7 +5,7 @@ import java.util.Locale;
 /** Decides what /dnp does for a sender; kept free of Bukkit so every row of the table is tested. */
 public final class Route {
 
-    public enum Action { HELP, STATUS_ALL, STATUS_OWN, RELOAD, OPEN_MENU, CANCEL, WHY, PVP, TOP, STATS, RANKING, DENIED, NOT_FOUND }
+    public enum Action { HELP, STATUS_ALL, STATUS_OWN, RELOAD, OPEN_MENU, CANCEL, WHY, PVP, TOP, RANKING, DENIED, NOT_FOUND }
 
     private Route() {
     }
@@ -26,7 +26,6 @@ public final class Route {
             case "reload" -> admin ? Action.RELOAD : Action.DENIED;
             case "why" -> admin ? Action.WHY : Action.DENIED;
             case "pvp" -> admin ? Action.PVP : Action.DENIED;
-            case "stats" -> admin ? Action.STATS : Action.DENIED;
             case "ranking" -> admin ? Action.RANKING : Action.DENIED;
             case "top" -> topPermission ? Action.TOP : Action.DENIED;
             // internal target of the clickable cancel text: everyone else sees it as an unknown command

@@ -11,7 +11,7 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.permissions.PermissionAttachmentInfo;
 import org.callv2.daynightpvp.DayNightPvP;
 import org.callv2.daynightpvp.api.PvpPhase;
-import org.callv2.daynightpvp.config.Rank;
+import org.callv2.daynightpvp.config.Tier;
 import org.callv2.daynightpvp.config.WorldSettings;
 import org.callv2.daynightpvp.integration.Bank;
 
@@ -38,7 +38,7 @@ public final class DeathListener implements Listener {
         WorldSettings s = plugin.settings(victim.getWorld());
         if (killer == null || killer.equals(victim) || s == null) return;
 
-        keepItems(e, victim, s, plugin.rank(victim, s));
+        keepItems(e, victim, s, plugin.tier(victim, s));
         if (s.bool("death-penalty.enabled")) loseMoney(victim, killer, s);
     }
 
@@ -50,12 +50,12 @@ public final class DeathListener implements Listener {
             new Slice("pvp.keep.armor", 36, 40), new Slice("pvp.keep.offhand", 40, 41));
 
     /** Keeps part of the victim's items; with every slice at 0 percent the death is left to vanilla. */
-    private void keepItems(PlayerDeathEvent e, Player victim, WorldSettings s, Rank rank) {
+    private void keepItems(PlayerDeathEvent e, Player victim, WorldSettings s, Tier tier) {
         // a world or plugin that already keeps the whole inventory is never made worse
         if (e.getKeepInventory()) return;
-        int[] percent = SLICES.stream().mapToInt(slice -> s.integer(slice.key(), rank)).toArray();
+        int[] percent = SLICES.stream().mapToInt(slice -> s.integer(slice.key(), tier)).toArray();
         if (Arrays.stream(percent).allMatch(p -> p == 0)) return;
-        boolean split = s.bool("pvp.keep.split-stacks", rank);
+        boolean split = s.bool("pvp.keep.split-stacks", tier);
         PlayerInventory inv = victim.getInventory();
         // the inventory stays on the player and its own drops are replaced by the lost items; other plugins' drops stay
         for (ItemStack item : inv.getContents()) e.getDrops().remove(item);

@@ -6,7 +6,7 @@ import org.callv2.daynightpvp.lang.Lang;
 import java.util.Collection;
 import java.util.Optional;
 
-/** The chat message for a refused profile or rank name; no Bukkit, so it is tested directly. */
+/** The chat message for a refused profile or tier name; no Bukkit, so it is tested directly. */
 final class NameText {
 
     private NameText() {

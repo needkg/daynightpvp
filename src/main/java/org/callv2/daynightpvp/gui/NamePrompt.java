@@ -9,7 +9,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/** Asks an administrator in chat for the name of a new profile or rank, and hands over only a name that passed the checks. */
+/** Asks an administrator in chat for the name of a new profile or tier, and hands over only a name that passed the checks. */
 final class NamePrompt {
 
     private NamePrompt() {

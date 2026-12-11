@@ -192,73 +192,73 @@ class ConfigStoreTest {
     }
 
     @Test
-    void rankFileLoadsItsPriorityAndPerPlayerKeys() throws IOException {
-        write("ranks/vip.yml", "priority: 10\npvp:\n  keep:\n    hotbar: 100\nprotection:\n  respawn-seconds: 30\n");
+    void tierFileLoadsItsPriorityAndPerPlayerKeys() throws IOException {
+        write("tiers/vip.yml", "priority: 10\npvp:\n  keep:\n    hotbar: 100\nprotection:\n  respawn-seconds: 30\n");
         ConfigStore.Loaded l = ConfigStore.load(dir.toFile());
-        Rank vip = l.ranks().get("vip");
+        Tier vip = l.tiers().get("vip");
         assertEquals(10, vip.priority());
         assertEquals(java.util.Map.of("pvp.keep.hotbar", 100L, "protection.respawn-seconds", 30L), vip.layer());
         assertTrue(l.warnings().isEmpty(), l.warnings().toString());
     }
 
     @Test
-    void rankKeepsLoadingWhenItSetsWorldKeysOrUnknownKeys() throws IOException {
-        write("ranks/vip.yml", "pvp: { keep: { hotbar: 100 } }\ntime: { night-starts-at: 6000 }\nsurprise: 1\n");
+    void tierKeepsLoadingWhenItSetsWorldKeysOrUnknownKeys() throws IOException {
+        write("tiers/vip.yml", "pvp: { keep: { hotbar: 100 } }\ntime: { night-starts-at: 6000 }\nsurprise: 1\n");
         ConfigStore.Loaded l = ConfigStore.load(dir.toFile());
-        assertEquals(java.util.Map.of("pvp.keep.hotbar", 100L), l.ranks().get("vip").layer());
-        assertEquals(2, l.warnings().stream().filter(w -> w.contains("ranks/vip.yml")).count(), l.warnings().toString());
+        assertEquals(java.util.Map.of("pvp.keep.hotbar", 100L), l.tiers().get("vip").layer());
+        assertEquals(2, l.warnings().stream().filter(w -> w.contains("tiers/vip.yml")).count(), l.warnings().toString());
     }
 
     @Test
-    void theBundledExampleRankLoadsWithoutWarnings() throws IOException {
-        try (var in = ConfigStoreTest.class.getResourceAsStream("/ranks/vip.yml")) {
-            write("ranks/vip.yml", new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+    void theBundledExampleTierLoadsWithoutWarnings() throws IOException {
+        try (var in = ConfigStoreTest.class.getResourceAsStream("/tiers/vip.yml")) {
+            write("tiers/vip.yml", new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
         }
         ConfigStore.Loaded l = ConfigStore.load(dir.toFile());
-        assertEquals(10, l.ranks().get("vip").priority());
-        assertEquals(Settings.PER_PLAYER.size(), l.ranks().get("vip").layer().size());
+        assertEquals(10, l.tiers().get("vip").priority());
+        assertEquals(Settings.PER_PLAYER.size(), l.tiers().get("vip").layer().size());
         assertTrue(l.warnings().isEmpty(), l.warnings().toString());
     }
 
     @Test
     void invalidPriorityIsZeroWithAWarning() throws IOException {
-        write("ranks/vip.yml", "priority: abc\n");
+        write("tiers/vip.yml", "priority: abc\n");
         ConfigStore.Loaded l = ConfigStore.load(dir.toFile());
-        assertEquals(0, l.ranks().get("vip").priority());
+        assertEquals(0, l.tiers().get("vip").priority());
         assertTrue(l.warnings().stream().anyMatch(w -> w.contains("priority")), l.warnings().toString());
     }
 
     @Test
-    void invalidRankFileNamesAreSkippedWithAWarning() throws IOException {
-        write("ranks/meu rank.yml", "priority: 1\n");
-        write("ranks/vip.yml", "priority: 1\n");
+    void invalidTierFileNamesAreSkippedWithAWarning() throws IOException {
+        write("tiers/meu tier.yml", "priority: 1\n");
+        write("tiers/vip.yml", "priority: 1\n");
         ConfigStore.Loaded l = ConfigStore.load(dir.toFile());
-        assertEquals(java.util.Set.of("vip"), l.ranks().keySet());
-        assertTrue(l.warnings().stream().anyMatch(w -> w.contains("meu rank.yml")), l.warnings().toString());
+        assertEquals(java.util.Set.of("vip"), l.tiers().keySet());
+        assertTrue(l.warnings().stream().anyMatch(w -> w.contains("meu tier.yml")), l.warnings().toString());
     }
 
     @Test
-    void aRankFileWithUppercaseLettersIsSkippedWithAWarningThatSaysWhatToDo() throws IOException {
-        write("ranks/VIP.yml", "priority: 1\n");
-        write("ranks/Gold.yml", "priority: 2\n");
-        write("ranks/silver.yml", "priority: 3\n");
+    void aTierFileWithUppercaseLettersIsSkippedWithAWarningThatSaysWhatToDo() throws IOException {
+        write("tiers/VIP.yml", "priority: 1\n");
+        write("tiers/Gold.yml", "priority: 2\n");
+        write("tiers/silver.yml", "priority: 3\n");
         ConfigStore.Loaded l = ConfigStore.load(dir.toFile());
-        assertEquals(java.util.Set.of("silver"), l.ranks().keySet());
-        java.util.List<String> own = l.warnings().stream().filter(w -> w.startsWith("ranks/")).toList();
+        assertEquals(java.util.Set.of("silver"), l.tiers().keySet());
+        java.util.List<String> own = l.warnings().stream().filter(w -> w.startsWith("tiers/")).toList();
         assertEquals(2, own.size(), own.toString());
-        assertTrue(own.stream().anyMatch(w -> w.startsWith("ranks/VIP.yml: ") && w.contains("rename the file to vip.yml")), own.toString());
-        assertTrue(own.stream().anyMatch(w -> w.startsWith("ranks/Gold.yml: ") && w.contains("rename the file to gold.yml")), own.toString());
+        assertTrue(own.stream().anyMatch(w -> w.startsWith("tiers/VIP.yml: ") && w.contains("rename the file to vip.yml")), own.toString());
+        assertTrue(own.stream().anyMatch(w -> w.startsWith("tiers/Gold.yml: ") && w.contains("rename the file to gold.yml")), own.toString());
     }
 
     @Test
-    void brokenRankFileKeepsThePreviousRankOnReload() throws IOException {
-        write("ranks/vip.yml", "priority: 10\n");
+    void brokenTierFileKeepsThePreviousTierOnReload() throws IOException {
+        write("tiers/vip.yml", "priority: 10\n");
         ConfigStore.Loaded before = ConfigStore.load(dir.toFile());
-        write("ranks/vip.yml", "pvp: { keep: [unclosed\n");
+        write("tiers/vip.yml", "pvp: { keep: [unclosed\n");
         ConfigStore.Loaded kept = ConfigStore.load(dir.toFile(), before);
-        assertEquals(10, kept.ranks().get("vip").priority());
+        assertEquals(10, kept.tiers().get("vip").priority());
         assertFalse(kept.warnings().isEmpty());
-        assertTrue(ConfigStore.load(dir.toFile()).ranks().isEmpty());
+        assertTrue(ConfigStore.load(dir.toFile()).tiers().isEmpty());
     }
 
     @Test

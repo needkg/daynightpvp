@@ -116,10 +116,9 @@ commands:
     reload: "Reads the configuration and language files again and applies them without restarting the server. Default files that were deleted are created again."
     pvp: "Forces combat on or off in one world for a time you choose, or gives the world back to its normal rule with auto. Type the name of the world, then always, never or auto, then optionally how long it lasts, for example 30m, 2h or 1h30m."
     why: "Turns on or off the monitor that shows in your chat the reason why each hit between players was blocked or allowed. Type the name of a player after the command to see only the hits of that player."
-    top: "Shows the leaderboard of kills and deaths between players. You can type week or all, and the name of a world to see only that world."
-    stats: "Shows the kills and deaths of a player in each world. Type the name of the player after the command."
+    top: "Shows the leaderboard of kills and deaths between players. You can type week or all, and the name of a world to see only that world. Type the name of a player instead to see the kills and deaths of that player in each world."
     ranking: "Manages the leaderboard. The word reset deletes the results of a week or of all time, the word remove deletes the results of a player and stops counting them, and the word restore counts that player again. Deleting asks you to type the word confirm at the end of the command."
-    menu: "<prefix> &7To open the menu where you manage worlds, profiles, ranks and the language, type &e/dnp&7."
+    menu: "<prefix> &7To open the menu where you manage worlds, profiles, tiers and the language, type &e/dnp&7."
   errors:
     not-found: "&8[&c&l!&8] &7That command &cwas not found&7. Please check what you typed."
     no-permission: "&8[&c&l!&8] &7You do not have &cpermission"
@@ -190,14 +189,13 @@ override:
     never-open: "&8[&a&l!&8] &7Combat is now &aforbidden &7in this world until an administrator removes this change."
     ended: "&8[&e&l!&8] &7Combat in this world follows its normal rule again."
 
-# The leaderboard of kills and deaths, /dnp top, /dnp stats and /dnp ranking.
+# The leaderboard of kills and deaths, /dnp top and /dnp ranking.
 ranking:
   # Told to administrators.
   disabled: "<prefix> &7The leaderboard is turned off. To turn it on, set &eenabled&7 to &etrue&7 in the section &eranking&7 of the file &econfig.yml&7 and type &e/dnp reload&7."
   unavailable: "<prefix> &7The leaderboard is not available right now. Please check the server console for the reason and try again later."
   error: "<prefix> &cThe leaderboard could not finish that command&7. Please check the server console for the reason."
   usage: "<prefix> &7To manage the leaderboard, type &e/dnp ranking reset <week|all> [world]&7, &e/dnp ranking remove <player>&7 or &e/dnp ranking restore <player>&7."
-  stats-usage: "<prefix> &7To see the results of a player, type &e/dnp stats <player>&7."
   # {0} = player
   player-unknown: "<prefix> &7No player named &b{0} &7is on the leaderboard."
   scope:
@@ -209,6 +207,7 @@ ranking:
   top:
     disabled: "&7The leaderboard is turned off on this server."
     unavailable: "&7The leaderboard is not available right now. Please try again later."
+    error: "&cThe leaderboard could not answer that command&7. Please try again later."
     empty: "&7Nobody is on the leaderboard yet."
     # {0} = world
     world-unknown: "&7The world &e{0} &7has no leaderboard."
@@ -216,12 +215,12 @@ ranking:
     header: "&8[&e&l!&8] &7Leaderboard for &e{0}&7, &e{1}&7:"
     # {0} = position, {1} = player, {2} = kills, {3} = deaths
     line: "&e{0}. &b{1} &8- &7Kills: &e{2} &7Deaths: &e{3}"
-  top-usage: "&7To see the leaderboard, type &e/dnp top&7 and, if you want, the word &eweek&7 or &eall&7 and the name of a world."
+  top-usage: "&7To see the leaderboard, type &e/dnp top&7 and, if you want, the word &eweek&7 or &eall&7 and the name of a world. To see a player, type &e/dnp top&7 and the name of the player."
   stats:
     # {0} = player
-    header: "<prefix> &7These are the results of &b{0}&7."
+    header: "&7These are the results of &b{0}&7."
     # {0} = player
-    none: "<prefix> &b{0} &7has no results on the leaderboard yet."
+    none: "&b{0} &7has no results on the leaderboard yet."
     # {0} = world, {1} = kills, {2} = deaths
     world-line: "&7World: &e{0} &7Kills: &e{1} &7Deaths: &e{2}"
     # {0} = kills, {1} = deaths
@@ -265,9 +264,9 @@ gui:
     death-penalty:
       label: "Death penalty"
       description: "&7Makes a player lose money when another player kills them."
-    ranks:
-      label: "Ranks"
-      description: "&7Lets players who have the permission of a rank receive that rank's benefits in this world."
+    tiers:
+      label: "Tiers"
+      description: "&7Lets players who have the permission of a tier receive that tier's benefits in this world."
     ranking:
       label: "Leaderboard"
       description: "&7Sets how the kills and deaths between players are counted for the leaderboard in this world."
@@ -438,10 +437,10 @@ gui:
         label: "Most money lost per death"
         description: "&7The most money a player can lose in a single death, however high the percentage is."
         zero: "No limit"
-    ranks:
+    tiers:
       enabled:
-        label: "Ranks in this world"
-        description: "&7When on, players who have the permission of a rank receive its benefits in this world. When off, ranks are ignored here and every player uses the values of the world."
+        label: "Tiers in this world"
+        description: "&7When on, players who have the permission of a tier receive its benefits in this world. When off, tiers are ignored here and every player uses the values of the world."
     ranking:
       repeat-kill-minutes:
         label: "Minutes between kills of the same pair"
@@ -528,9 +527,9 @@ gui:
     profiles: "Profiles"
     # {0} = profile
     profile: "Profile: {0}"
-    ranks: "Ranks"
-    # {0} = rank
-    rank: "Rank: {0}"
+    tiers: "Tiers"
+    # {0} = tier
+    tier: "Tier: {0}"
     languages: "Languages"
 
   # Names and descriptions of the menu buttons.
@@ -565,16 +564,16 @@ gui:
     duplicate: "&eDuplicate this profile"
     delete: "&cDelete this profile"
     used-by: "&eWorlds using this profile"
-    ranks:
-      name: "&aRanks"
-      description: "&7Shows the ranks, which give players who have the permission of a rank their own values for the items they keep after being killed by another player and for the protection after respawning. You can create, duplicate, change and delete ranks."
-    new-rank: "&aNew rank"
+    tiers:
+      name: "&aTiers"
+      description: "&7Shows the tiers, which give players who have the permission of a tier their own values for the items they keep after being killed by another player and for the protection after respawning. You can create, duplicate, change and delete tiers."
+    new-tier: "&aNew tier"
     # Written without color codes: the menu colors them and also uses them as the name of the value being changed.
     priority: "Priority"
     permission: "Permission"
-    rank-settings: "&eSettings of this rank"
-    duplicate-rank: "&eDuplicate this rank"
-    delete-rank: "&cDelete this rank"
+    tier-settings: "&eSettings of this tier"
+    duplicate-tier: "&eDuplicate this tier"
+    delete-tier: "&cDelete this tier"
     language:
       name: "&aLanguage"
       description: "&7Chooses the language of this menu and of the messages the plugin sends. The available languages are the files in the folder &elang&7."
@@ -593,7 +592,7 @@ gui:
     source-inherited: "&7Source: &fInherited from the profile &e{0}"
     source-default: "&7Source: &fDefault value of the plugin"
     source-own-profile: "&7Source: &fSet in this profile"
-    source-own-rank: "&7Source: &fSet in this rank"
+    source-own-tier: "&7Source: &fSet in this tier"
     source-world-value: "&7Source: &fThe world the player is in"
     uses-world-value: "Uses the value of each world"
     value-on: "On"
@@ -654,17 +653,17 @@ gui:
     priority: "&7Priority: &e{0}"
     # {0} = permission
     permission: "&7Permission: &e{0}"
-    priority-help: "&7Decides which rank applies when a player has the permission of more than one rank: the rank with the highest number is used. Values that rank does not set follow the world the player is in."
-    permission-help: "&7Players receive this rank only when they have this permission. Give it to a player or to a group with your permissions plugin."
-    rank-settings-help: "&7Chooses the values that players with this rank receive. A value you do not set here follows the world the player is in."
-    no-ranks: "&7No rank exists yet. To create one, click &fNew rank&7 at the bottom right."
-    duplicate-rank: "&7Creates a copy of this rank with all of its values. You will be asked in the chat for the name of the copy."
-    click-duplicate-rank: "&7Click to duplicate this rank."
-    delete-rank: "&7Deletes this rank and moves its file to the folder &eranks/.removed&7, so you can restore it by hand. Players who have its permission stop receiving it."
-    click-delete-rank: "&7Click to delete this rank."
-    # {0} = rank
-    confirm-delete-rank: "&fDelete the rank &e{0}&f?"
-    click-restore-rank: "&7Right-click to use the value of each world again."
+    priority-help: "&7Decides which tier applies when a player has the permission of more than one tier: the tier with the highest number is used. Values that tier does not set follow the world the player is in."
+    permission-help: "&7Players receive this tier only when they have this permission. Give it to a player or to a group with your permissions plugin."
+    tier-settings-help: "&7Chooses the values that players with this tier receive. A value you do not set here follows the world the player is in."
+    no-tiers: "&7No tier exists yet. To create one, click &fNew tier&7 at the bottom right."
+    duplicate-tier: "&7Creates a copy of this tier with all of its values. You will be asked in the chat for the name of the copy."
+    click-duplicate-tier: "&7Click to duplicate this tier."
+    delete-tier: "&7Deletes this tier and moves its file to the folder &etiers/.removed&7, so you can restore it by hand. Players who have its permission stop receiving it."
+    click-delete-tier: "&7Click to delete this tier."
+    # {0} = tier
+    confirm-delete-tier: "&fDelete the tier &e{0}&f?"
+    click-restore-tier: "&7Right-click to use the value of each world again."
     language-current: "&7Current: &aYes"
     click-select: "&7Click to use this language."
 
@@ -698,9 +697,9 @@ gui:
     profile-name: "<prefix> &7Type the name of the new profile. Use lowercase letters, digits, hyphens and underscores, with up to &e32 characters&7. For example, &evip-players&7."
     # {0} = profile being duplicated
     duplicate-name: "<prefix> &7Type the name of the copy of the profile &e{0}&7. Use lowercase letters, digits, hyphens and underscores, with up to &e32 characters&7. For example, &evip-players&7."
-    rank-name: "<prefix> &7Type the name of the new rank. Use lowercase letters, digits, hyphens and underscores, with up to &e32 characters&7. For example, &evip-plus&7."
-    # {0} = rank being duplicated
-    rank-duplicate-name: "<prefix> &7Type the name of the copy of the rank &e{0}&7. Use lowercase letters, digits, hyphens and underscores, with up to &e32 characters&7. For example, &evip-plus&7."
+    tier-name: "<prefix> &7Type the name of the new tier. Use lowercase letters, digits, hyphens and underscores, with up to &e32 characters&7. For example, &evip-plus&7."
+    # {0} = tier being duplicated
+    tier-duplicate-name: "<prefix> &7Type the name of the copy of the tier &e{0}&7. Use lowercase letters, digits, hyphens and underscores, with up to &e32 characters&7. For example, &evip-plus&7."
 
   # Chat messages sent to the administrator about what happened in the menu.
   feedback:
@@ -710,9 +709,9 @@ gui:
     # {0} = setting
     restored: "<prefix> &aThe setting &f{0}&a was restored to its default."
     # {0} = setting
-    restored-rank: "<prefix> &aThe rank no longer sets &f{0}&a, so players with it use the value of the world again."
+    restored-tier: "<prefix> &aThe tier no longer sets &f{0}&a, so players with it use the value of the world again."
     save-failed: "<prefix> &cThe change could not be saved&7, so nothing was changed. Please check that the file is valid and that the server can write to it, then try again. The server console has the details."
-    target-gone: "<prefix> &7The world, profile or rank you were editing &cno longer exists&7, so nothing was changed. You were taken back to the menu."
+    target-gone: "<prefix> &7The world, profile or tier you were editing &cno longer exists&7, so nothing was changed. You were taken back to the menu."
     # {0} = world, {1} = profile
     world-added: "<prefix> &aThe world &e{0} &awas added with the profile &e{1}&a."
     # {0} = world
@@ -734,16 +733,16 @@ gui:
     delete-blocked-in-use: "<prefix> &7The profile &e{0}&7 &ccannot be deleted&7 while these worlds use it:\n{1}\n&7Please change the profile of these worlds first, then try again. Type &e/dnp&7 to open the menu again."
     # {0} = profile
     profile-file-gone: "<prefix> &7The file of the profile &e{0}&7 &cno longer exists&7, so nothing was changed. The list of profiles was updated."
-    # Written for any kind of name, so the names of ranks can use it too
+    # Written for any kind of name, so the names of tiers can use it too
     name-invalid: "<prefix> &7That name is &cnot valid&7. Please use only lowercase letters, digits, hyphens and underscores, without spaces and with up to &e32 characters&7. For example, &evip-players&7."
     # {0} = the name typed
     name-taken: "<prefix> &7The name &e{0}&7 is &calready in use&7. Please type a different name."
-    # {0} = rank
-    rank-created: "<prefix> &aThe rank &e{0} &awas created. &7Please set its priority and its values on the screen that opened, and give players the permission shown there."
-    # {0} = original rank, {1} = copy
-    rank-duplicated: "<prefix> &aThe rank &e{0} &awas duplicated as &e{1}&a. &7The copy starts with the same priority as the original."
-    # {0} = rank
-    rank-deleted: "<prefix> &aThe rank &e{0} &awas deleted. &7Its file was moved to the folder &eranks/.removed&7, so you can restore it by hand."
+    # {0} = tier
+    tier-created: "<prefix> &aThe tier &e{0} &awas created. &7Please set its priority and its values on the screen that opened, and give players the permission shown there."
+    # {0} = original tier, {1} = copy
+    tier-duplicated: "<prefix> &aThe tier &e{0} &awas duplicated as &e{1}&a. &7The copy starts with the same priority as the original."
+    # {0} = tier
+    tier-deleted: "<prefix> &aThe tier &e{0} &awas deleted. &7Its file was moved to the folder &etiers/.removed&7, so you can restore it by hand."
     # {0} = language code
     language-changed: "<prefix> &aThe language was changed to &e{0}&a."
     # {0} = language code

@@ -17,7 +17,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 
-/** /dnp top, /dnp stats and /dnp ranking: the leaderboard for players and its tools for administrators. */
+/** /dnp top and /dnp ranking: the leaderboard for players and its tools for administrators. */
 final class RankingCommands {
 
     private RankingCommands() {
@@ -27,8 +27,7 @@ final class RankingCommands {
     static void run(DayNightPvP plugin, CommandSender sender, Route.Action action, String[] args) {
         String[] rest = Arrays.copyOfRange(args, 1, args.length);
         switch (action) {
-            case TOP -> handle(plugin, sender, RankingArgs.top(rest), "ranking.top-usage");
-            case STATS -> handle(plugin, sender, RankingArgs.stats(rest), "ranking.stats-usage");
+            case TOP -> handle(plugin, sender, RankingArgs.top(rest, plugin.config().worlds()::containsKey), "ranking.top-usage");
             default -> handle(plugin, sender, RankingArgs.ranking(rest), "ranking.usage");
         }
     }
@@ -39,12 +38,12 @@ final class RankingCommands {
             say(plugin, sender, usageKey);
         } else if (parsed instanceof RankingArgs.Top top) {
             top(plugin, sender, ranking, top);
+        } else if (parsed instanceof RankingArgs.Stats s) {
+            stats(plugin, sender, ranking, s);
         } else if (ranking == null || !ranking.enabled()) {
             say(plugin, sender, "ranking.disabled");
         } else if (!ranking.available()) {
             say(plugin, sender, "ranking.unavailable");
-        } else if (parsed instanceof RankingArgs.Stats s) {
-            stats(plugin, sender, ranking, s);
         } else if (parsed instanceof RankingArgs.Reset r) {
             reset(plugin, sender, ranking, r);
         } else if (parsed instanceof RankingArgs.Remove r) {
@@ -81,6 +80,14 @@ final class RankingCommands {
     }
 
     private static void stats(DayNightPvP plugin, CommandSender sender, RankingService ranking, RankingArgs.Stats s) {
+        if (ranking == null || !ranking.enabled()) {
+            say(plugin, sender, "ranking.top.disabled");
+            return;
+        }
+        if (!ranking.available()) {
+            say(plugin, sender, "ranking.top.unavailable");
+            return;
+        }
         ranking.findByName(s.player()).thenCompose(found -> {
             if (found.isEmpty()) return CompletableFuture.completedFuture((List<WorldStats>) null);
             return ranking.stats(found.get());
@@ -97,7 +104,7 @@ final class RankingCommands {
                 deaths += w.deaths();
             }
             say(plugin, sender, "ranking.stats.total-line", kills, deaths);
-        })).exceptionally(ex -> failed(plugin, sender));
+        })).exceptionally(ex -> failed(plugin, sender, "ranking.top.error"));
     }
 
     private static void reset(DayNightPvP plugin, CommandSender sender, RankingService ranking, RankingArgs.Reset r) {
@@ -110,7 +117,7 @@ final class RankingCommands {
         }
         ranking.reset(ranking.periodKey(r.period()), r.worldOrNull())
                 .thenAccept(rows -> onMain(plugin, () -> say(plugin, sender, "ranking.reset.done", rows)))
-                .exceptionally(ex -> failed(plugin, sender));
+                .exceptionally(ex -> failed(plugin, sender, "ranking.error"));
     }
 
     private static void remove(DayNightPvP plugin, CommandSender sender, RankingService ranking, RankingArgs.Remove r) {
@@ -131,7 +138,7 @@ final class RankingCommands {
             if (found.isEmpty()) return CompletableFuture.completedFuture(false);
             return action.apply(found.get()).thenApply(v -> true);
         }).thenAccept(done -> onMain(plugin, () -> say(plugin, sender, done ? doneKey : "ranking.player-unknown", name)))
-                .exceptionally(ex -> failed(plugin, sender));
+                .exceptionally(ex -> failed(plugin, sender, "ranking.error"));
     }
 
     private static String scopeText(DayNightPvP plugin, String worldOrNull) {
@@ -142,8 +149,8 @@ final class RankingCommands {
         return plugin.lang().get(period == Period.ALL ? "ranking.period.all" : "ranking.period.week");
     }
 
-    private static Void failed(DayNightPvP plugin, CommandSender sender) {
-        onMain(plugin, () -> say(plugin, sender, "ranking.error"));
+    private static Void failed(DayNightPvP plugin, CommandSender sender, String key) {
+        onMain(plugin, () -> say(plugin, sender, key));
         return null;
     }
 
@@ -161,8 +168,6 @@ final class RankingCommands {
                     options.addAll(List.of("week", "all"));
                     options.addAll(plugin.config().worlds().keySet());
                 }
-            }
-            case STATS -> {
                 if (n == 2) options.addAll(CommandText.onlinePlayers());
             }
             default -> {

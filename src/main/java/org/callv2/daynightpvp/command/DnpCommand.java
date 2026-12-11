@@ -42,7 +42,7 @@ public final class DnpCommand implements CommandExecutor, TabCompleter {
             }
             case WHY -> WhyCommand.run(plugin, sender, args);
             case PVP -> PvpCommand.run(plugin, sender, args);
-            case TOP, STATS, RANKING -> RankingCommands.run(plugin, sender, action, args);
+            case TOP, RANKING -> RankingCommands.run(plugin, sender, action, args);
             case DENIED -> say(sender, "commands.errors.no-permission");
             case NOT_FOUND -> say(sender, "commands.errors.not-found");
         }
@@ -56,8 +56,7 @@ public final class DnpCommand implements CommandExecutor, TabCompleter {
         line(sender, "/dnp reload", "commands.help.reload");
         line(sender, "/dnp pvp <world> always|never|auto [duration]", "commands.help.pvp");
         line(sender, "/dnp why [player]", "commands.help.why");
-        line(sender, "/dnp top [week|all] [world]", "commands.help.top");
-        line(sender, "/dnp stats <player>", "commands.help.stats");
+        line(sender, "/dnp top [week|all] [world] | <player>", "commands.help.top");
         line(sender, "/dnp ranking reset|remove|restore", "commands.help.ranking");
         // only an administrator or the console reaches help, and the console has no menu to open
         if (sender instanceof Player) say(sender, "commands.help.menu");
@@ -112,14 +111,12 @@ public final class DnpCommand implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             if (admin) options.add("help");
             if (admin || sender.hasPermission(Permissions.STATUS)) options.add("status");
-            if (admin) options.addAll(List.of("reload", "pvp", "why", "stats", "ranking"));
+            if (admin) options.addAll(List.of("reload", "pvp", "why", "ranking"));
             if (admin || sender.hasPermission(Permissions.TOP)) options.add("top");
         } else if (args.length == 2 && admin && args[0].equalsIgnoreCase("status")) {
             options.addAll(plugin.config().worlds().keySet());
         } else if (args.length >= 2 && (admin || sender.hasPermission(Permissions.TOP)) && args[0].equalsIgnoreCase("top")) {
             return RankingCommands.tab(plugin, Route.Action.TOP, args);
-        } else if (args.length >= 2 && admin && args[0].equalsIgnoreCase("stats")) {
-            return RankingCommands.tab(plugin, Route.Action.STATS, args);
         } else if (args.length >= 2 && admin && args[0].equalsIgnoreCase("ranking")) {
             return RankingCommands.tab(plugin, Route.Action.RANKING, args);
         } else if (args.length >= 2 && admin && args[0].equalsIgnoreCase("pvp")) {

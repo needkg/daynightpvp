@@ -36,7 +36,7 @@ class BootstrapTest {
     void emptyDirIsFreshAndEverythingIsMissing() {
         assertTrue(Bootstrap.isFresh(data()));
         assertEquals(List.of("config.yml", "profiles/default.yml", "worlds/world.yml",
-                "ranks/vip.yml", "lang/en-US.yml", "lang/pt-BR.yml"), Bootstrap.missing(data(), true));
+                "tiers/vip.yml", "lang/en-US.yml", "lang/pt-BR.yml"), Bootstrap.missing(data(), true));
     }
 
     @Test
@@ -56,7 +56,7 @@ class BootstrapTest {
         touch("config.yml");
         touch("lang/pt-BR.yml");
         touch("profiles/default.yml");
-        touch("ranks/vip.yml");
+        touch("tiers/vip.yml");
         assertEquals(List.of("lang/en-US.yml"), Bootstrap.missing(data(), false));
     }
 
@@ -67,11 +67,11 @@ class BootstrapTest {
     }
 
     @Test
-    void exampleRankIsListedOnlyWhileTheRanksFolderIsMissing() throws IOException {
-        assertTrue(Bootstrap.missing(data(), false).contains("ranks/vip.yml"));
-        Files.createDirectories(dir.resolve("ranks"));
-        assertFalse(Bootstrap.missing(data(), false).contains("ranks/vip.yml"));
-        assertFalse(Bootstrap.missing(data(), true).contains("ranks/vip.yml"));
+    void exampleTierIsListedOnlyWhileTheTiersFolderIsMissing() throws IOException {
+        assertTrue(Bootstrap.missing(data(), false).contains("tiers/vip.yml"));
+        Files.createDirectories(dir.resolve("tiers"));
+        assertFalse(Bootstrap.missing(data(), false).contains("tiers/vip.yml"));
+        assertFalse(Bootstrap.missing(data(), true).contains("tiers/vip.yml"));
     }
 
     @Test

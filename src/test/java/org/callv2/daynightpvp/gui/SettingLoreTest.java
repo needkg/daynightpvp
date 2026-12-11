@@ -1,6 +1,6 @@
 package org.callv2.daynightpvp.gui;
 
-import org.callv2.daynightpvp.config.Rank;
+import org.callv2.daynightpvp.config.Tier;
 import org.callv2.daynightpvp.config.Setting;
 import org.callv2.daynightpvp.config.Settings;
 import org.callv2.daynightpvp.config.WorldSettings;
@@ -33,8 +33,8 @@ class SettingLoreTest {
         return new WorldTarget(UNUSED, new WorldSettings("world", "pvp-night", profile, own));
     }
 
-    private static EditTarget rank(Map<String, Object> layer) {
-        return new RankTarget(UNUSED, new Rank("vip", 5, layer));
+    private static EditTarget tier(Map<String, Object> layer) {
+        return new TierTarget(UNUSED, new Tier("vip", 5, layer));
     }
 
     /** Lore without the color codes, so the assertions read like the text people see. */
@@ -102,7 +102,7 @@ class SettingLoreTest {
     }
 
     @Test
-    void worldAndRankSettingsHaveNoAffectedLine() {
+    void worldAndTierSettingsHaveNoAffectedLine() {
         EditTarget world = world(Map.of(), Map.of());
         assertFalse(String.join("\n", plain(lore(EN, "pvp.mode", world))).contains("affected"));
         assertEquals(SettingLore.lore(EN, Settings.get("pvp.mode"), world), SettingLore.lore(EN, Settings.get("pvp.mode"), world, null));
@@ -112,10 +112,10 @@ class SettingLoreTest {
     void sourceKeyCoversEveryKindAndOrigin() {
         assertEquals("gui.lore.source-own-world", SettingLore.sourceKey(Kind.WORLD, Type.OWN));
         assertEquals("gui.lore.source-own-profile", SettingLore.sourceKey(Kind.PROFILE, Type.OWN));
-        assertEquals("gui.lore.source-own-rank", SettingLore.sourceKey(Kind.RANK, Type.OWN));
+        assertEquals("gui.lore.source-own-tier", SettingLore.sourceKey(Kind.TIER, Type.OWN));
         assertEquals("gui.lore.source-inherited", SettingLore.sourceKey(Kind.WORLD, Type.INHERITED));
         assertEquals("gui.lore.source-default", SettingLore.sourceKey(Kind.PROFILE, Type.DEFAULT));
-        assertEquals("gui.lore.source-world-value", SettingLore.sourceKey(Kind.RANK, Type.WORLD_VALUE));
+        assertEquals("gui.lore.source-world-value", SettingLore.sourceKey(Kind.TIER, Type.WORLD_VALUE));
         for (Kind kind : Kind.values()) {
             for (Type type : Type.values()) {
                 String key = SettingLore.sourceKey(kind, type);
@@ -203,18 +203,18 @@ class SettingLoreTest {
     }
 
     @Test
-    void rankKeyItDoesNotSetUsesTheWorldValue() {
-        List<String> unset = plain(lore(EN, "pvp.keep.hotbar", rank(Map.of())));
+    void tierKeyItDoesNotSetUsesTheWorldValue() {
+        List<String> unset = plain(lore(EN, "pvp.keep.hotbar", tier(Map.of())));
         assertTrue(unset.contains("Current value: Uses the value of each world"));
         assertTrue(unset.contains("Source: The world the player is in"));
         assertFalse(unset.contains("Right-click to restore the default."));
 
-        List<String> set = plain(lore(EN, "pvp.keep.hotbar", rank(Map.of("pvp.keep.hotbar", 50))));
+        List<String> set = plain(lore(EN, "pvp.keep.hotbar", tier(Map.of("pvp.keep.hotbar", 50))));
         assertTrue(set.contains("Current value: 50"));
-        assertTrue(set.contains("Source: Set in this rank"));
+        assertTrue(set.contains("Source: Set in this tier"));
         assertTrue(set.contains("Right-click to use the value of each world again."));
         assertFalse(set.contains("Right-click to restore the default."));
-        assertTrue(plain(lore(PT, "pvp.keep.hotbar", rank(Map.of("pvp.keep.hotbar", 50)))).contains("Clique com o botão direito para voltar a usar o valor de cada mundo."));
+        assertTrue(plain(lore(PT, "pvp.keep.hotbar", tier(Map.of("pvp.keep.hotbar", 50)))).contains("Clique com o botão direito para voltar a usar o valor de cada mundo."));
     }
 
     @Test
@@ -247,7 +247,7 @@ class SettingLoreTest {
     @Test
     void savedAndRestoredMessagesFitOnOneLineWithTheirValues() {
         for (Lang lang : List.of(EN, PT)) {
-            for (String key : List.of("saved", "restored", "restored-rank")) {
+            for (String key : List.of("saved", "restored", "restored-tier")) {
                 String text = lang.get("gui.feedback." + key, "Label", "§aOn");
                 assertFalse(text.contains("\n"), text);
                 assertTrue(text.contains("Label"), text);

@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
 public final class ConfigStore {
 
     public static final String DEFAULT_PROFILE = "default";
-    private static final Pattern RANK_NAME = Pattern.compile(NameRules.SLUG_CHARS + "+");
+    private static final Pattern TIER_NAME = Pattern.compile(NameRules.SLUG_CHARS + "+");
     private static final Pattern LANG_CODE = Pattern.compile("[A-Za-z0-9_-]{1,32}");
 
     public static boolean isLangCode(String s) {
@@ -35,7 +35,7 @@ public final class ConfigStore {
      * @param profiles     validated layer of every profile file by name, used or not; always has "default".
      */
     public record Loaded(String language, boolean updateChecker, Map<String, WorldSettings> worlds,
-                         Set<String> brokenWorlds, List<String> warnings, Map<String, Rank> ranks,
+                         Set<String> brokenWorlds, List<String> warnings, Map<String, Tier> tiers,
                          Map<String, Map<String, Object>> profiles, RankingConfig ranking) {
     }
 
@@ -112,49 +112,49 @@ public final class ConfigStore {
                 if (old != null) worlds.put(name, old);
             }
         }
-        return new Loaded(language, updateChecker, worlds, broken, warnings, loadRanks(dir, previous, warnings),
+        return new Loaded(language, updateChecker, worlds, broken, warnings, loadTiers(dir, previous, warnings),
                 Map.copyOf(profiles), ranking);
     }
 
-    private static Map<String, Rank> loadRanks(File dir, Loaded previous, List<String> warnings) {
-        Map<String, Rank> ranks = new LinkedHashMap<>();
-        for (File f : yamlFiles(new File(dir, "ranks"))) {
-            String rel = "ranks/" + f.getName();
+    private static Map<String, Tier> loadTiers(File dir, Loaded previous, List<String> warnings) {
+        Map<String, Tier> tiers = new LinkedHashMap<>();
+        for (File f : yamlFiles(new File(dir, "tiers"))) {
+            String rel = "tiers/" + f.getName();
             String name = stripExt(f.getName()).toLowerCase(Locale.ROOT);
-            if (!RANK_NAME.matcher(name).matches()) {
-                warnings.add(rel + ": rank names may only use letters, digits, '_' and '-' (ignored)");
+            if (!TIER_NAME.matcher(name).matches()) {
+                warnings.add(rel + ": tier names may only use letters, digits, '_' and '-' (ignored)");
                 continue;
             }
             // the menu and the permission use the lowercase name, so a file named otherwise could not be found again to be edited
             if (!f.getName().equals(name + ".yml")) {
-                warnings.add(rel + ": the file name of a rank must be in lowercase, so this rank was ignored. Please rename the file to "
+                warnings.add(rel + ": the file name of a tier must be in lowercase, so this tier was ignored. Please rename the file to "
                         + name + ".yml and reload the plugin.");
                 continue;
             }
-            if (ranks.containsKey(name)) {
-                warnings.add(rel + ": rank '" + name + "' is already defined by another file, ignoring this one");
+            if (tiers.containsKey(name)) {
+                warnings.add(rel + ": tier '" + name + "' is already defined by another file, ignoring this one");
                 continue;
             }
             YamlConfiguration y = read(f, warnings);
             if (y != null) {
-                ranks.put(name, readRank(y, name, rel, warnings));
-            } else if (previous != null && previous.ranks().containsKey(name)) {
-                ranks.put(name, previous.ranks().get(name));
+                tiers.put(name, readTier(y, name, rel, warnings));
+            } else if (previous != null && previous.tiers().containsKey(name)) {
+                tiers.put(name, previous.tiers().get(name));
             }
         }
-        return ranks;
+        return tiers;
     }
 
-    private static Rank readRank(YamlConfiguration y, String name, String rel, List<String> warnings) {
+    private static Tier readTier(YamlConfiguration y, String name, String rel, List<String> warnings) {
         int priority = 0;
         if (y.isInt("priority")) priority = y.getInt("priority");
         else if (y.contains("priority")) warnings.add(rel + ": 'priority' must be a whole number (using 0)");
         Map<String, Object> layer = new HashMap<>();
         readLayer(y, rel, warnings, Set.of("priority")).forEach((key, value) -> {
             if (Settings.PER_PLAYER.contains(key)) layer.put(key, value);
-            else warnings.add(rel + ": '" + key + "' cannot be set in a rank (ignored)");
+            else warnings.add(rel + ": '" + key + "' cannot be set in a tier (ignored)");
         });
-        return new Rank(name, priority, Map.copyOf(layer));
+        return new Tier(name, priority, Map.copyOf(layer));
     }
 
     /** Validated values of the known keys present in the file; invalid or unknown keys produce a warning. */

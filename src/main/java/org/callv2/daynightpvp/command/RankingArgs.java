@@ -5,8 +5,9 @@ import org.callv2.daynightpvp.ranking.Period;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.function.Predicate;
 
-/** Reads the arguments of /dnp top, /dnp stats and /dnp ranking (everything after the subcommand). */
+/** Reads the arguments of /dnp top and /dnp ranking (everything after the subcommand). */
 final class RankingArgs {
 
     sealed interface Parsed permits Top, Stats, Reset, Remove, Restore, Usage {
@@ -36,8 +37,15 @@ final class RankingArgs {
     private RankingArgs() {
     }
 
-    /** The period and the world, in either order; week is the default. */
-    static Parsed top(String[] args) {
+    /**
+     * The period and the world, in either order (week is the default), or a single player.
+     * A lone word that is neither a period nor a world is read as a player name.
+     */
+    static Parsed top(String[] args, Predicate<String> isWorld) {
+        if (args.length == 1 && Period.parse(args[0]).isEmpty() && !isWorld.test(args[0])
+                && !args[0].equalsIgnoreCase(CONFIRM)) {
+            return new Stats(args[0]);
+        }
         Period period = null;
         String world = null;
         for (String a : args) {
@@ -48,10 +56,6 @@ final class RankingArgs {
             else return new Usage();
         }
         return new Top(period == null ? Period.WEEK : period, world);
-    }
-
-    static Parsed stats(String[] args) {
-        return args.length == 1 ? new Stats(args[0]) : new Usage();
     }
 
     static Parsed ranking(String[] args) {

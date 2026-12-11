@@ -45,8 +45,8 @@ public final class Bootstrap {
         wanted.add("config.yml");
         wanted.add(DEFAULT_PROFILE_FILE);
         if (seedWorld) wanted.add("worlds/world.yml");
-        // an existing ranks/ folder, even an empty one, is a choice: only a missing folder gets the example back
-        if (!new File(dir, "ranks").exists()) wanted.add("ranks/vip.yml");
+        // an existing tiers/ folder, even an empty one, is a choice: only a missing folder gets the example back
+        if (!new File(dir, "tiers").exists()) wanted.add("tiers/vip.yml");
         for (String code : BUNDLED_LANGS) wanted.add("lang/" + code + ".yml");
         wanted.removeIf(rel -> new File(dir, rel).exists());
         return wanted;

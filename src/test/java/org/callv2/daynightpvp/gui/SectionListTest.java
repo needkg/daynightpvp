@@ -1,6 +1,6 @@
 package org.callv2.daynightpvp.gui;
 
-import org.callv2.daynightpvp.config.Rank;
+import org.callv2.daynightpvp.config.Tier;
 import org.callv2.daynightpvp.config.Settings;
 import org.junit.jupiter.api.Test;
 
@@ -19,11 +19,11 @@ class SectionListTest {
     private static final File UNUSED = new File("unused");
 
     @Test
-    void worldAndProfileShowEveryGroupAndRanksOnlyThePerPlayerOnes() {
-        List<String> all = List.of("time", "sleep", "pvp", "protection", "difficulty", "notify", "death-penalty", "ranks", "ranking");
+    void worldAndProfileShowEveryGroupAndTiersOnlyThePerPlayerOnes() {
+        List<String> all = List.of("time", "sleep", "pvp", "protection", "difficulty", "notify", "death-penalty", "tiers", "ranking");
         assertEquals(all, SectionList.sections(Settings.ALL));
         assertEquals(all, SectionList.sections(new ProfileTarget(UNUSED, "p", Map.of()).settings()));
-        assertEquals(List.of("pvp", "protection"), SectionList.sections(new RankTarget(UNUSED, new Rank("vip", 1, Map.of())).settings()));
+        assertEquals(List.of("pvp", "protection"), SectionList.sections(new TierTarget(UNUSED, new Tier("vip", 1, Map.of())).settings()));
     }
 
     @Test

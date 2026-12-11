@@ -77,7 +77,7 @@ public final class SettingList extends TargetScreen {
 
     private void change(Player who, EditTarget target, Setting s) {
         Object value = target.value(s.key());
-        // a rank that does not set the key starts from the plugin default
+        // a tier that does not set the key starts from the plugin default
         Object current = value == null ? s.def() : value;
         switch (s.type()) {
             case BOOL -> write(who, target, s, !(Boolean) current);

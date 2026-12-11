@@ -12,11 +12,11 @@ import java.nio.file.StandardOpenOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-/** File operations on profiles/ and ranks/ (and any one YAML file): create, copy, remove, edit one key. */
+/** File operations on profiles/ and tiers/ (and any one YAML file): create, copy, remove, edit one key. */
 public final class ConfigFiles {
 
     public enum Folder {
-        PROFILES("profiles"), RANKS("ranks");
+        PROFILES("profiles"), TIERS("tiers");
 
         private final String dir;
 
@@ -44,8 +44,8 @@ public final class ConfigFiles {
         createNew(file(dataDir, Folder.PROFILES, name), ProfileTemplate.render());
     }
 
-    public static void createRank(File dataDir, String name) throws IOException {
-        createNew(file(dataDir, Folder.RANKS, name), "priority: 0\n");
+    public static void createTier(File dataDir, String name) throws IOException {
+        createNew(file(dataDir, Folder.TIERS, name), "priority: 0\n");
     }
 
     /** Fails if {@code to} exists or {@code from} does not. */

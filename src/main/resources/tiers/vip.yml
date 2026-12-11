@@ -1,7 +1,7 @@
-# Example rank. Give the permission dnp.rank.vip to a player or a group to apply it.
-# The rank with the highest priority is the one applied, and any setting it leaves out follows the world.
+# Example tier. Give the permission dnp.tier.vip to a player or a group to apply it.
+# The tier with the highest priority is the one applied, and any setting it leaves out follows the world.
 
-# When a player has the permission of more than one rank, the rank with the highest number is the one applied.
+# When a player has the permission of more than one tier, the tier with the highest number is the one applied.
 priority: 10
 pvp:
   keep:

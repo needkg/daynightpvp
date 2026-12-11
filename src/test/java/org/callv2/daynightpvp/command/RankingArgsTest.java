@@ -9,9 +9,14 @@ import org.callv2.daynightpvp.command.RankingArgs.Usage;
 import org.callv2.daynightpvp.ranking.Period;
 import org.junit.jupiter.api.Test;
 
+import java.util.Set;
+import java.util.function.Predicate;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class RankingArgsTest {
+
+    private static final Predicate<String> WORLDS = Set.of("world", "world_nether", "w")::contains;
 
     private static String[] a(String... s) {
         return s;
@@ -19,31 +24,38 @@ class RankingArgsTest {
 
     @Test
     void topDefaultsToTheWeek() {
-        assertEquals(new Top(Period.WEEK, null), RankingArgs.top(a()));
-        assertEquals(new Top(Period.ALL, null), RankingArgs.top(a("all")));
-        assertEquals(new Top(Period.WEEK, "world_nether"), RankingArgs.top(a("world_nether")));
+        assertEquals(new Top(Period.WEEK, null), RankingArgs.top(a(), WORLDS));
+        assertEquals(new Top(Period.ALL, null), RankingArgs.top(a("all"), WORLDS));
+        assertEquals(new Top(Period.WEEK, "world_nether"), RankingArgs.top(a("world_nether"), WORLDS));
     }
 
     @Test
     void topAcceptsThePeriodAndTheWorldInEitherOrder() {
-        assertEquals(new Top(Period.WEEK, "world_nether"), RankingArgs.top(a("week", "world_nether")));
-        assertEquals(new Top(Period.WEEK, "world_nether"), RankingArgs.top(a("world_nether", "week")));
-        assertEquals(new Top(Period.ALL, "w"), RankingArgs.top(a("ALL", "w")));
+        assertEquals(new Top(Period.WEEK, "world_nether"), RankingArgs.top(a("week", "world_nether"), WORLDS));
+        assertEquals(new Top(Period.WEEK, "world_nether"), RankingArgs.top(a("world_nether", "week"), WORLDS));
+        assertEquals(new Top(Period.ALL, "w"), RankingArgs.top(a("ALL", "w"), WORLDS));
     }
 
     @Test
     void topRefusesWhatItCannotRead() {
-        assertEquals(new Usage(), RankingArgs.top(a("all", "confirm")));
-        assertEquals(new Usage(), RankingArgs.top(a("week", "all")));
-        assertEquals(new Usage(), RankingArgs.top(a("a", "b")));
-        assertEquals(new Usage(), RankingArgs.top(a("week", "w", "extra")));
+        assertEquals(new Usage(), RankingArgs.top(a("all", "confirm"), WORLDS));
+        assertEquals(new Usage(), RankingArgs.top(a("week", "all"), WORLDS));
+        assertEquals(new Usage(), RankingArgs.top(a("a", "b"), WORLDS));
+        assertEquals(new Usage(), RankingArgs.top(a("week", "w", "extra"), WORLDS));
     }
 
     @Test
-    void statsNeedsExactlyOnePlayer() {
-        assertEquals(new Stats("Ana"), RankingArgs.stats(a("Ana")));
-        assertEquals(new Usage(), RankingArgs.stats(a()));
-        assertEquals(new Usage(), RankingArgs.stats(a("Ana", "Beto")));
+    void aLoneWordThatIsNotAPeriodOrAWorldIsAPlayer() {
+        assertEquals(new Stats("Ana"), RankingArgs.top(a("Ana"), WORLDS));
+        assertEquals(new Top(Period.WEEK, "world"), RankingArgs.top(a("world"), WORLDS));
+        assertEquals(new Top(Period.ALL, null), RankingArgs.top(a("all"), WORLDS));
+        assertEquals(new Usage(), RankingArgs.top(a("confirm"), WORLDS));
+    }
+
+    @Test
+    void aPlayerCannotBeCombinedWithAPeriodOrAWorld() {
+        assertEquals(new Usage(), RankingArgs.top(a("Ana", "Beto"), WORLDS));
+        assertEquals(new Usage(), RankingArgs.top(a("week", "w", "Ana"), WORLDS));
     }
 
     @Test

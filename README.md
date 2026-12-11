@@ -24,7 +24,7 @@ DayNightPvP turns PvP on and off by itself as the in-game clock moves between da
 
 ## Features
 
-- **Chest menu:** administrators type `/dnp` in the game and manage worlds, profiles, ranks and the language by clicking.
+- **Chest menu:** administrators type `/dnp` in the game and manage worlds, profiles, tiers and the language by clicking.
 - **Automatic PvP** per world: following day and night, always on or always off.
 - **Custom day length:** make day and night last any number of real seconds.
 - **Sleeping:** choose whether sleeping makes the night pass, how many players must be asleep, and whether the night passes quickly under a title that shows the time of day.
@@ -32,7 +32,7 @@ DayNightPvP turns PvP on and off by itself as the in-game clock moves between da
 - **Protections:** new-player and respawn protection, and claims protected from PvP at night.
 - **Damage rules** that cover melee, projectiles, potions, tamed pets and TNT, and resolve each hit to the real attacker.
 - **Partial keep** of items when killed by a player, and **money loss** on death.
-- **Ranks:** perks for VIPs and other groups.
+- **Tiers:** perks for VIPs and other groups.
 - **Leaderboard** of kills and deaths, by world, by week and for all time.
 - **Temporary combat changes** with `/dnp pvp`, and a live monitor of why each hit between players was blocked or allowed with `/dnp why`.
 - **Public API and events** for other plugins.
@@ -52,7 +52,7 @@ Everything else is in the [wiki](https://github.com/needkg/DayNightPvP/wiki).
 | [Getting Started](https://github.com/needkg/DayNightPvP/wiki/Getting-Started) | Install the plugin and manage your first world |
 | [Menu](https://github.com/needkg/DayNightPvP/wiki/Menu) | Change every setting by clicking |
 | [Configuration](https://github.com/needkg/DayNightPvP/wiki/Configuration) and [Settings Reference](https://github.com/needkg/DayNightPvP/wiki/Settings-Reference) | The files, how a value is chosen, and every setting |
-| [Sleeping](https://github.com/needkg/DayNightPvP/wiki/Sleeping), [Ranks](https://github.com/needkg/DayNightPvP/wiki/Ranks) and [Leaderboard](https://github.com/needkg/DayNightPvP/wiki/Leaderboard) | How each feature works |
+| [Sleeping](https://github.com/needkg/DayNightPvP/wiki/Sleeping), [Tiers](https://github.com/needkg/DayNightPvP/wiki/Tiers) and [Leaderboard](https://github.com/needkg/DayNightPvP/wiki/Leaderboard) | How each feature works |
 | [Commands](https://github.com/needkg/DayNightPvP/wiki/Commands) and [Permissions](https://github.com/needkg/DayNightPvP/wiki/Permissions) | Who can do what |
 | [PlaceholderAPI](https://github.com/needkg/DayNightPvP/wiki/PlaceholderAPI), [WorldGuard](https://github.com/needkg/DayNightPvP/wiki/WorldGuard) and [Integrations](https://github.com/needkg/DayNightPvP/wiki/Integrations) | Other plugins, all optional |
 | [Developer API](https://github.com/needkg/DayNightPvP/wiki/Developer-API) | For plugins that need the phase of a world |

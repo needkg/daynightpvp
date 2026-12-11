@@ -5,13 +5,13 @@ import org.callv2.daynightpvp.lang.Lang;
 
 import java.util.Optional;
 
-/** The range a rank's priority may be saved in; no Bukkit, so it is tested directly. */
-final class RankPriority {
+/** The range a tier's priority may be saved in; no Bukkit, so it is tested directly. */
+final class TierPriority {
 
     static final int MIN = 0;
     static final int MAX = 1000;
 
-    private RankPriority() {
+    private TierPriority() {
     }
 
     /** Empty when the value may be saved, otherwise the colored chat message that gives the allowed range. */

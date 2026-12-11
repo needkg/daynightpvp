@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 public final class Settings {
 
     public static final List<Setting> ALL;
-    /** The only keys a rank file may set: the ones that depend on who the player is, not on the world. */
+    /** The only keys a tier file may set: the ones that depend on who the player is, not on the world. */
     public static final Set<String> PER_PLAYER;
     /** Keys that belong in a world file only: in a shared profile, every world would follow the same world, itself included. */
     public static final Set<String> WORLD_ONLY;
@@ -46,14 +46,14 @@ public final class Settings {
         l.add(bool("sleep.progress.action-bar", false, "When true, the same information is shown above the hotbar of the players in the world."));
 
         l.add(opt("pvp.mode", "cycle", List.of("cycle", "always", "never"), "Sets when players can fight each other. The value cycle allows combat only at night, the value always allows it at any time and the value never forbids it."));
-        l.add(num("pvp.keep.hotbar", Type.INT, 0, 0, 100, "The percentage of hotbar stacks a player keeps when killed by another player. The other stacks drop where the player died.").withScope(Scope.RANKABLE));
-        l.add(num("pvp.keep.inventory", Type.INT, 0, 0, 100, "The percentage of main inventory stacks a player keeps when killed by another player. The other stacks drop where the player died.").withScope(Scope.RANKABLE));
-        l.add(num("pvp.keep.armor", Type.INT, 0, 0, 100, "The percentage of armor pieces a player keeps when killed by another player. The other pieces drop where the player died.").withScope(Scope.RANKABLE));
-        l.add(num("pvp.keep.offhand", Type.INT, 0, 0, 100, "The percentage of the offhand item a player keeps when killed by another player. The offhand holds a single stack, so the item is usually kept whole or dropped whole.").withScope(Scope.RANKABLE));
-        l.add(bool("pvp.keep.split-stacks", false, "When true, the percentage applies to the items inside each stack, so a player can keep part of a stack. When false, each stack is kept whole or dropped whole.").withScope(Scope.RANKABLE));
+        l.add(num("pvp.keep.hotbar", Type.INT, 0, 0, 100, "The percentage of hotbar stacks a player keeps when killed by another player. The other stacks drop where the player died.").withScope(Scope.TIERED));
+        l.add(num("pvp.keep.inventory", Type.INT, 0, 0, 100, "The percentage of main inventory stacks a player keeps when killed by another player. The other stacks drop where the player died.").withScope(Scope.TIERED));
+        l.add(num("pvp.keep.armor", Type.INT, 0, 0, 100, "The percentage of armor pieces a player keeps when killed by another player. The other pieces drop where the player died.").withScope(Scope.TIERED));
+        l.add(num("pvp.keep.offhand", Type.INT, 0, 0, 100, "The percentage of the offhand item a player keeps when killed by another player. The offhand holds a single stack, so the item is usually kept whole or dropped whole.").withScope(Scope.TIERED));
+        l.add(bool("pvp.keep.split-stacks", false, "When true, the percentage applies to the items inside each stack, so a player can keep part of a stack. When false, each stack is kept whole or dropped whole.").withScope(Scope.TIERED));
 
         l.add(num("protection.newbie-seconds", Type.INT, 0, 0, 604800, "How many seconds of protection from combat a player gets after joining the server for the first time. The time only counts while the player is online. Use 0 to turn it off."));
-        l.add(num("protection.respawn-seconds", Type.INT, 0, 0, 3600, "How many seconds of protection from combat a player gets after respawning. Use 0 to turn it off.").withScope(Scope.RANKABLE));
+        l.add(num("protection.respawn-seconds", Type.INT, 0, 0, 3600, "How many seconds of protection from combat a player gets after respawning. Use 0 to turn it off.").withScope(Scope.TIERED));
         l.add(bool("protection.allow-pvp-in-claims", false, "When true, players can fight inside GriefPrevention claims whenever combat is allowed in the world. When false, those claims are protected from combat."));
 
         l.add(bool("difficulty.enabled", false, "When true, the world uses the day difficulty from sunrise and the night difficulty from sunset."));
@@ -85,12 +85,12 @@ public final class Settings {
         l.add(bool("death-penalty.killer-gets-money", true, "When true, the money lost by the player who died is given to the player who killed them. When false, that money simply disappears."));
         l.add(num("death-penalty.max-amount", Type.DOUBLE, 0.0, 0.0, null, "The most money a player can lose in a single death, however high the percentage is. Use 0 for no limit."));
 
-        l.add(bool("ranks.enabled", true, "When true, players who have the permission of a rank (dnp.rank.<name>) receive its benefits in this world. When false, ranks are ignored here and every player uses the values of the world itself."));
+        l.add(bool("tiers.enabled", true, "When true, players who have the permission of a tier (dnp.tier.<name>) receive its benefits in this world. When false, tiers are ignored here and every player uses the values of the world itself."));
 
         l.add(num("ranking.repeat-kill-minutes", Type.INT, 10, 0, 1440, "How many minutes must pass before the same player killing the same player again counts for the leaderboard. This stops two players from taking turns killing each other to climb the leaderboard. Use 0 to count every kill."));
 
         ALL = List.copyOf(l);
-        PER_PLAYER = keysWith(Scope.RANKABLE);
+        PER_PLAYER = keysWith(Scope.TIERED);
         WORLD_ONLY = keysWith(Scope.WORLD_ONLY);
         for (Setting s : ALL) {
             BY_KEY.put(s.key(), s);

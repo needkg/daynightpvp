@@ -25,7 +25,7 @@ class SettingsTest {
             assertEquals(100L, s.check(100));
         }
         assertEquals(false, Settings.get("pvp.keep.split-stacks").def());
-        assertEquals(true, Settings.get("ranks.enabled").def());
+        assertEquals(true, Settings.get("tiers.enabled").def());
         assertNull(Settings.get("pvp.keep-inventory-on-death"));
     }
 

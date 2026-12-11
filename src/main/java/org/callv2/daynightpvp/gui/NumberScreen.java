@@ -87,7 +87,7 @@ public final class NumberScreen extends Screen {
             case TYPE_VALUE -> ask(who);
             case CONFIRM -> {
                 Number value = pending;
-                // an unchanged value is not saved: it would freeze an inherited value, or write the plugin default into a rank
+                // an unchanged value is not saved: it would freeze an inherited value, or write the plugin default into a tier
                 if (NumberStep.unchanged(spec.decimal(), value, spec.current())) plugin.gui().open(who, back);
                 else Edit.apply(plugin, who, () -> spec.save().accept(value), back);
             }

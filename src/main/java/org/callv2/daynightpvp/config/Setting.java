@@ -16,8 +16,8 @@ public record Setting(String key, Type type, Object def, Number min, Number max,
     /** How a STRING is checked and asked for: free text, a managed world, or a sound from the registry. */
     public enum Format { PLAIN, WORLD_REF, SOUND_NAME }
 
-    /** Where a value may be set: only in a world file, in a profile or world file, or also in a rank file. */
-    public enum Scope { WORLD_ONLY, SHARED, RANKABLE }
+    /** Where a value may be set: only in a world file, in a profile or world file, or also in a tier file. */
+    public enum Scope { WORLD_ONLY, SHARED, TIERED }
 
     public Setting(String key, Type type, Object def, Number min, Number max, List<String> options, String description) {
         this(key, type, def, min, max, options, description, Format.PLAIN, Scope.SHARED);

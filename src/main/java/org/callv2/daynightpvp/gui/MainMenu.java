@@ -13,7 +13,7 @@ public final class MainMenu extends Screen {
 
     private static final int WORLDS = 11;
     private static final int PROFILES = 12;
-    private static final int RANKS = 13;
+    private static final int TIERS = 13;
     private static final int LANGUAGE = 14;
     private static final int RELOAD = 15;
 
@@ -29,8 +29,8 @@ public final class MainMenu extends Screen {
                 Lore.described(lang, "gui.buttons.worlds.description", "gui.lore.click-open")));
         inv.setItem(PROFILES, Items.button(Material.BOOKSHELF, lang.get("gui.buttons.profiles.name"),
                 Lore.described(lang, "gui.buttons.profiles.description", "gui.lore.click-open")));
-        inv.setItem(RANKS, Items.button(Material.NAME_TAG, lang.get("gui.buttons.ranks.name"),
-                Lore.described(lang, "gui.buttons.ranks.description", "gui.lore.click-open")));
+        inv.setItem(TIERS, Items.button(Material.NAME_TAG, lang.get("gui.buttons.tiers.name"),
+                Lore.described(lang, "gui.buttons.tiers.description", "gui.lore.click-open")));
         inv.setItem(LANGUAGE, Items.button(Material.OAK_SIGN, lang.get("gui.buttons.language.name"),
                 Lore.described(lang, "gui.buttons.language.description", "gui.lore.click-open")));
         inv.setItem(RELOAD, Items.button(Material.REDSTONE, lang.get("gui.buttons.reload.name"),
@@ -46,7 +46,7 @@ public final class MainMenu extends Screen {
         if (slot == RELOAD) ReloadAction.run(plugin, who);
         else if (slot == WORLDS) plugin.gui().open(who, new WorldList(plugin, 0));
         else if (slot == PROFILES) plugin.gui().open(who, new ProfileList(plugin, 0));
-        else if (slot == RANKS) plugin.gui().open(who, new RankList(plugin, 0));
+        else if (slot == TIERS) plugin.gui().open(who, new TierList(plugin, 0));
         else if (slot == LANGUAGE) plugin.gui().open(who, new LanguageList(plugin, 0));
     }
 }

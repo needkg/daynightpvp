@@ -11,7 +11,7 @@ import org.callv2.daynightpvp.config.Bootstrap;
 import org.callv2.daynightpvp.config.RankingConfig;
 import org.callv2.daynightpvp.config.ConfigStore;
 import org.callv2.daynightpvp.command.DnpCommand;
-import org.callv2.daynightpvp.config.Rank;
+import org.callv2.daynightpvp.config.Tier;
 import org.callv2.daynightpvp.config.WorldSettings;
 import org.callv2.daynightpvp.gui.Gui;
 import org.callv2.daynightpvp.integration.Integrations;
@@ -226,10 +226,10 @@ public final class DayNightPvP extends JavaPlugin {
         return config.worlds().get(world.getName());
     }
 
-    /** The player's winning rank, or null when they hold none or ranks are off in this world. */
-    public Rank rank(Player p, WorldSettings s) {
-        if (config.ranks().isEmpty() || !s.bool("ranks.enabled")) return null;
-        return Rank.pick(p::hasPermission, config.ranks());
+    /** The player's winning tier, or null when they hold none or tiers are off in this world. */
+    public Tier tier(Player p, WorldSettings s) {
+        if (config.tiers().isEmpty() || !s.bool("tiers.enabled")) return null;
+        return Tier.pick(p::hasPermission, config.tiers());
     }
 
     public ConfigStore.Loaded config() {

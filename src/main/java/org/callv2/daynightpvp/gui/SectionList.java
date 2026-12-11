@@ -12,7 +12,7 @@ import org.callv2.daynightpvp.lang.Lang;
 import java.util.ArrayList;
 import java.util.List;
 
-/** One button per group of settings the target can edit; a world, a profile or a rank each get their own groups. */
+/** One button per group of settings the target can edit; a world, a profile or a tier each get their own groups. */
 public final class SectionList extends TargetScreen {
 
     private static final int SIZE = 27;
@@ -51,7 +51,7 @@ public final class SectionList extends TargetScreen {
         return null;
     }
 
-    /** Puts one button per section in the middle row; the world, profile and rank screens share it. */
+    /** Puts one button per section in the middle row; the world, profile and tier screens share it. */
     static void place(Inventory inv, Lang lang, List<String> sections) {
         int[] slots = slots(sections.size());
         for (int i = 0; i < slots.length; i++) {
@@ -71,7 +71,7 @@ public final class SectionList extends TargetScreen {
             case "difficulty" -> Material.ZOMBIE_HEAD;
             case "notify" -> Material.BELL;
             case "death-penalty" -> Material.GOLD_INGOT;
-            case "ranks" -> Material.NAME_TAG;
+            case "tiers" -> Material.NAME_TAG;
             case "ranking" -> Material.PLAYER_HEAD;
             default -> Material.BOOK;
         };

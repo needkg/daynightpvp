@@ -27,10 +27,10 @@ public final class Edit {
         void accept(T value) throws IOException;
     }
 
-    /** The edited world, profile or rank disappeared from the configuration before a delayed write. */
+    /** The edited world, profile or tier disappeared from the configuration before a delayed write. */
     static final class TargetGone extends IOException {
         TargetGone() {
-            super("the edited world, profile or rank no longer exists");
+            super("the edited world, profile or tier no longer exists");
         }
     }
 
@@ -94,7 +94,7 @@ public final class Edit {
     }
 
     static void restored(DayNightPvP plugin, Player who, Setting s, EditTarget.Kind kind) {
-        String key = kind == EditTarget.Kind.RANK ? "gui.feedback.restored-rank" : "gui.feedback.restored";
+        String key = kind == EditTarget.Kind.TIER ? "gui.feedback.restored-tier" : "gui.feedback.restored";
         who.sendMessage(plugin.lang().get(key, SettingLore.label(plugin.lang(), s)));
     }
 

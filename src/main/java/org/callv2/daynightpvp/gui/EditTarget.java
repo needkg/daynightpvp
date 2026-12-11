@@ -8,10 +8,10 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
-/** Something the settings menu edits: a world file, a profile or a rank. Built from one loaded snapshot; reload after each change. */
+/** Something the settings menu edits: a world file, a profile or a tier. Built from one loaded snapshot; reload after each change. */
 public interface EditTarget {
 
-    enum Kind { WORLD, PROFILE, RANK }
+    enum Kind { WORLD, PROFILE, TIER }
 
     /** @param from the profile name when the value is inherited, otherwise null */
     record Origin(Type type, String from) {
@@ -25,7 +25,7 @@ public interface EditTarget {
     /** The keys this target can edit, in {@code Settings.ALL} order. */
     List<Setting> settings();
 
-    /** The effective value, or null for a rank key the rank does not set. Numbers may be Integer, Long or Double: compare through Number. */
+    /** The effective value, or null for a tier key the tier does not set. Numbers may be Integer, Long or Double: compare through Number. */
     Object value(String key);
 
     Origin origin(String key);
@@ -50,7 +50,7 @@ public interface EditTarget {
     }
 
     /**
-     * Empty when the snapshot has no such world, profile or rank (files deleted by hand are gone after a reload), and for a
+     * Empty when the snapshot has no such world, profile or tier (files deleted by hand are gone after a reload), and for a
      * world whose file cannot be read: its last settings are kept for play, but nothing can be written to the file.
      */
     static Optional<EditTarget> find(File dataDir, ConfigStore.Loaded cfg, Kind kind, String name) {
@@ -58,7 +58,7 @@ public interface EditTarget {
             case WORLD -> cfg.brokenWorlds().contains(name) ? Optional.empty()
                     : Optional.ofNullable(cfg.worlds().get(name)).<EditTarget>map(w -> new WorldTarget(dataDir, w));
             case PROFILE -> Optional.ofNullable(cfg.profiles().get(name)).<EditTarget>map(l -> new ProfileTarget(dataDir, name, l));
-            case RANK -> Optional.ofNullable(cfg.ranks().get(name)).<EditTarget>map(r -> new RankTarget(dataDir, r));
+            case TIER -> Optional.ofNullable(cfg.tiers().get(name)).<EditTarget>map(r -> new TierTarget(dataDir, r));
         };
     }
 }

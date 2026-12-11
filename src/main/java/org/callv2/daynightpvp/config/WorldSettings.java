@@ -60,17 +60,17 @@ public final class WorldSettings {
         return ((Number) get(key)).intValue();
     }
 
-    /** The rank's value when it sets the key, otherwise the world's; rank may be null. */
-    public int integer(String key, Rank rank) {
-        return ((Number) get(key, rank)).intValue();
+    /** The tier's value when it sets the key, otherwise the world's; tier may be null. */
+    public int integer(String key, Tier tier) {
+        return ((Number) get(key, tier)).intValue();
     }
 
-    public boolean bool(String key, Rank rank) {
-        return (Boolean) get(key, rank);
+    public boolean bool(String key, Tier tier) {
+        return (Boolean) get(key, tier);
     }
 
-    private Object get(String key, Rank rank) {
-        return rank != null && rank.layer().containsKey(key) ? rank.layer().get(key) : get(key);
+    private Object get(String key, Tier tier) {
+        return tier != null && tier.layer().containsKey(key) ? tier.layer().get(key) : get(key);
     }
 
     public double dbl(String key) {
