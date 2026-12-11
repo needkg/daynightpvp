@@ -18,6 +18,18 @@ import java.util.List;
 /** /dnp (alias /daynightpvp): {@link Route} decides what each sender may do. */
 public final class DnpCommand implements CommandExecutor, TabCompleter {
 
+    private static final List<String> HELP_USAGE = List.of(
+            "/dnp help",
+            "/dnp status [world]",
+            "/dnp reload",
+            "/dnp pvp <world> always|never|auto [duration]",
+            "/dnp why [player]",
+            "/dnp top [week|all] [world]",
+            "/dnp top <player>",
+            "/dnp ranking reset <week|all> [world]",
+            "/dnp ranking remove <player>",
+            "/dnp ranking restore <player>");
+
     private final DayNightPvP plugin;
 
     public DnpCommand(DayNightPvP plugin) {
@@ -51,19 +63,9 @@ public final class DnpCommand implements CommandExecutor, TabCompleter {
 
     private void help(CommandSender sender) {
         say(sender, "commands.help.title");
-        line(sender, "/dnp help", "commands.help.help");
-        line(sender, "/dnp status [world]", "commands.help.status");
-        line(sender, "/dnp reload", "commands.help.reload");
-        line(sender, "/dnp pvp <world> always|never|auto [duration]", "commands.help.pvp");
-        line(sender, "/dnp why [player]", "commands.help.why");
-        line(sender, "/dnp top [week|all] [world] | <player>", "commands.help.top");
-        line(sender, "/dnp ranking reset|remove|restore", "commands.help.ranking");
+        for (String usage : HELP_USAGE) say(sender, "commands.help.line", usage);
         // only an administrator or the console reaches help, and the console has no menu to open
         if (sender instanceof Player) say(sender, "commands.help.menu");
-    }
-
-    private void line(CommandSender sender, String usage, String descKey) {
-        say(sender, "commands.help.line", usage, plugin.lang().get(descKey));
     }
 
     private void statusAll(CommandSender sender, String[] args) {

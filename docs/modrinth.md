@@ -33,6 +33,7 @@ DayNightPvP follows the in-game clock: players can fight at night and are safe b
 | Command | What it does |
 |---|---|
 | `/dnp` | Opens the menu (administrators), or shows the status of your world |
+| `/dnp help` | Lists the commands (administrators and the console) |
 | `/dnp status [world]` | Phase, combat state and time left |
 | `/dnp reload` | Reads the configuration again |
 | `/dnp pvp <world> always\|never\|auto [duration]` | Forces combat on or off for a while |
@@ -72,14 +73,3 @@ If one of them is missing, only that feature turns off.
 
 [<img src="https://bstats.org/signatures/bukkit/daynightpvp.svg">](https://bstats.org/plugin/bukkit/DayNightPvP/19067/)
 ```
-
-## Project settings to change on Modrinth
-
-| Field | Today | Change to |
-|---|---|---|
-| Issues link | `github.com/CallVDois/DayNightPvP/issues` | `https://github.com/needkg/DayNightPvP/issues` |
-| Wiki link | empty | `https://github.com/needkg/DayNightPvP/wiki` |
-| License | GPL-3.0-only | No change: it already matches the `LICENSE` file and the README |
-| Gallery | no images | Screenshots of the chest menu, the phase title and the boss bar; the first one featured |
-| Game versions | up to 1.21.4 | The 2.0 file must list 26.1 and newer, and no older version |
-| Loaders | bukkit, paper, purpur, spigot | `spigot` and `paper`; add `bukkit` only if you want it listed; `purpur` has not been tested |

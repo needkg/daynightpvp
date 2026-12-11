@@ -108,16 +108,9 @@ update:
 # Command output.
 commands:
   help:
-    title: "<prefix> &aThese are the commands you can use."
-    # {0} = command, {1} = what it does
-    line: "<prefix> &7Command: &e{0}\n&7Description: {1}"
-    help: "Shows this list of commands."
-    status: "Shows the phase, whether combat is allowed and the time left in every managed world. Type the name of a world after the command to see only that world."
-    reload: "Reads the configuration and language files again and applies them without restarting the server. Default files that were deleted are created again."
-    pvp: "Forces combat on or off in one world for a time you choose, or gives the world back to its normal rule with auto. Type the name of the world, then always, never or auto, then optionally how long it lasts, for example 30m, 2h or 1h30m."
-    why: "Turns on or off the monitor that shows in your chat the reason why each hit between players was blocked or allowed. Type the name of a player after the command to see only the hits of that player."
-    top: "Shows the leaderboard of kills and deaths between players. You can type week or all, and the name of a world to see only that world. Type the name of a player instead to see the kills and deaths of that player in each world."
-    ranking: "Manages the leaderboard. The word reset deletes the results of a week or of all time, the word remove deletes the results of a player and stops counting them, and the word restore counts that player again. Deleting asks you to type the word confirm at the end of the command."
+    title: "<prefix> &aThese are the commands you can use:"
+    # {0} = the command with its arguments
+    line: "&e{0}"
     menu: "<prefix> &7To open the menu where you manage worlds, profiles, tiers and the language, type &e/dnp&7."
   errors:
     not-found: "&8[&c&l!&8] &7That command &cwas not found&7. Please check what you typed."

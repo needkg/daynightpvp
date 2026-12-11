@@ -33,8 +33,8 @@ class TextRulesTest {
     private static final Pattern COLOR_CODE = Pattern.compile("&(?:#[0-9a-fA-F]{6}|[0-9a-fk-orA-FK-OR])");
     /** The prefix ends in dark gray, so the text after it must set its own color. */
     private static final Pattern PREFIXED_MESSAGE = Pattern.compile("<prefix> &(?:[0-9a-f]|#[0-9a-fA-F]{6}).*", Pattern.DOTALL);
-    /** Fragments inserted into commands.help.line, so they are not messages by themselves. */
-    private static final List<String> HELP_DESCRIPTIONS = List.of("commands.help.help", "commands.help.status", "commands.help.reload", "commands.help.pvp", "commands.help.why", "commands.help.top", "commands.help.ranking");
+    /** One line of the command list: only the title carries the prefix. */
+    private static final List<String> HELP_DESCRIPTIONS = List.of("commands.help.line");
     private static final List<String> PLAYER_GROUPS = List.of("phase", "pvp-blocked", "protection", "death", "placeholders", "sleep");
 
     private static String resourceText(String path) throws IOException {

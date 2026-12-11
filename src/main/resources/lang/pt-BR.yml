@@ -108,16 +108,9 @@ update:
 # Command output.
 commands:
   help:
-    title: "<prefix> &aEstes são os comandos que você pode usar."
-    # {0} = command, {1} = what it does
-    line: "<prefix> &7Comando: &e{0}\n&7Descrição: {1}"
-    help: "Mostra esta lista de comandos."
-    status: "Mostra a fase, se o combate é permitido e o tempo restante de todos os mundos gerenciados. Digite o nome de um mundo depois do comando para ver só esse mundo."
-    reload: "Lê de novo os arquivos de configuração e de idioma e aplica tudo sem reiniciar o servidor. Os arquivos padrão que foram apagados são criados de novo."
-    pvp: "Liga ou desliga o combate em um mundo pelo tempo que você escolher, ou devolve ao mundo a regra normal com auto. Digite o nome do mundo, depois always, never ou auto e, se quiser, quanto tempo dura, por exemplo 30m, 2h ou 1h30m."
-    why: "Liga ou desliga o monitor que mostra no seu chat o motivo de cada golpe entre jogadores, bloqueado ou liberado. Digite o nome de um jogador depois do comando para ver só os golpes dele."
-    top: "Mostra o ranking de abates e mortes entre jogadores. Você pode digitar week ou all e o nome de um mundo para ver só esse mundo. Digite o nome de um jogador no lugar para ver os abates e as mortes dele em cada mundo."
-    ranking: "Gerencia o ranking. A palavra reset apaga os resultados de uma semana ou de todo o período, a palavra remove apaga os resultados de um jogador e deixa de contá-lo, e a palavra restore volta a contar esse jogador. Para apagar, é preciso digitar a palavra confirm no fim do comando."
+    title: "<prefix> &aEstes são os comandos que você pode usar:"
+    # {0} = o comando com os seus argumentos
+    line: "&e{0}"
     menu: "<prefix> &7Para abrir o menu em que você gerencia mundos, perfis, tiers e o idioma, digite &e/dnp&7."
   errors:
     not-found: "&8[&c&l!&8] &7Esse comando &cnão foi encontrado&7. Por favor, confira o que você digitou."
