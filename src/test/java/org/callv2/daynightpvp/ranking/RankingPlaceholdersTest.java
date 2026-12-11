@@ -12,20 +12,20 @@ class RankingPlaceholdersTest {
 
     @Test
     void theGlobalFormats() {
-        assertEquals(Optional.of(new Request(Kind.TOP_NAME, "week", 1, null)), RankingPlaceholders.parse("top_week_1_name"));
-        assertEquals(Optional.of(new Request(Kind.TOP_KILLS, "all", 10, null)), RankingPlaceholders.parse("top_all_10_kills"));
-        assertEquals(Optional.of(new Request(Kind.STATS_KILLS, "all", 0, null)), RankingPlaceholders.parse("stats_kills"));
-        assertEquals(Optional.of(new Request(Kind.STATS_DEATHS, "all", 0, null)), RankingPlaceholders.parse("stats_deaths"));
-        assertEquals(Optional.of(new Request(Kind.STATS_KILLS, "week", 0, null)), RankingPlaceholders.parse("stats_kills_week"));
+        assertEquals(Optional.of(new Request(Kind.TOP_NAME, Period.WEEK,1, null)), RankingPlaceholders.parse("top_week_1_name"));
+        assertEquals(Optional.of(new Request(Kind.TOP_KILLS, Period.ALL,10, null)), RankingPlaceholders.parse("top_all_10_kills"));
+        assertEquals(Optional.of(new Request(Kind.STATS_KILLS, Period.ALL,0, null)), RankingPlaceholders.parse("stats_kills"));
+        assertEquals(Optional.of(new Request(Kind.STATS_DEATHS, Period.ALL,0, null)), RankingPlaceholders.parse("stats_deaths"));
+        assertEquals(Optional.of(new Request(Kind.STATS_KILLS, Period.WEEK,0, null)), RankingPlaceholders.parse("stats_kills_week"));
     }
 
     @Test
     void theWorldGoesAtTheEnd() {
-        assertEquals(Optional.of(new Request(Kind.TOP_NAME, "week", 1, "world_nether")),
+        assertEquals(Optional.of(new Request(Kind.TOP_NAME, Period.WEEK,1, "world_nether")),
                 RankingPlaceholders.parse("top_week_1_name_world:world_nether"));
-        assertEquals(Optional.of(new Request(Kind.STATS_KILLS, "all", 0, "w")), RankingPlaceholders.parse("stats_kills_world:w"));
-        assertEquals(Optional.of(new Request(Kind.STATS_DEATHS, "all", 0, "w")), RankingPlaceholders.parse("stats_deaths_world:w"));
-        assertEquals(Optional.of(new Request(Kind.STATS_KILLS, "week", 0, "w")), RankingPlaceholders.parse("stats_kills_week_world:w"));
+        assertEquals(Optional.of(new Request(Kind.STATS_KILLS, Period.ALL,0, "w")), RankingPlaceholders.parse("stats_kills_world:w"));
+        assertEquals(Optional.of(new Request(Kind.STATS_DEATHS, Period.ALL,0, "w")), RankingPlaceholders.parse("stats_deaths_world:w"));
+        assertEquals(Optional.of(new Request(Kind.STATS_KILLS, Period.WEEK,0, "w")), RankingPlaceholders.parse("stats_kills_week_world:w"));
     }
 
     @Test

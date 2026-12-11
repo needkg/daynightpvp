@@ -9,8 +9,8 @@ public final class RankingPlaceholders {
 
     public enum Kind { TOP_NAME, TOP_KILLS, STATS_KILLS, STATS_DEATHS }
 
-    /** @param period week or all; @param position 1 to 10 for a top entry, 0 for a player's stats */
-    public record Request(Kind kind, String period, int position, String worldOrNull) {
+    /** @param position 1 to 10 for a top entry, 0 for a player's stats */
+    public record Request(Kind kind, Period period, int position, String worldOrNull) {
     }
 
     private static final String WORLD_MARKER = "_world:";
@@ -21,6 +21,8 @@ public final class RankingPlaceholders {
 
     /** Empty when the text is not a leaderboard placeholder, so other expansions can try it. */
     public static Optional<Request> parse(String params) {
+        // PlaceholderAPI asks for every placeholder here first; answer the common non-ranking ones without a regex
+        if (!params.startsWith("top_") && !params.startsWith("stats_")) return Optional.empty();
         String base = params;
         String world = null;
         // the world name comes last and may hold '_' or ':' itself, so everything after the first marker is the name
@@ -32,11 +34,11 @@ public final class RankingPlaceholders {
         }
         switch (base) {
             case "stats_kills":
-                return Optional.of(new Request(Kind.STATS_KILLS, "all", 0, world));
+                return Optional.of(new Request(Kind.STATS_KILLS, Period.ALL, 0, world));
             case "stats_deaths":
-                return Optional.of(new Request(Kind.STATS_DEATHS, "all", 0, world));
+                return Optional.of(new Request(Kind.STATS_DEATHS, Period.ALL, 0, world));
             case "stats_kills_week":
-                return Optional.of(new Request(Kind.STATS_KILLS, "week", 0, world));
+                return Optional.of(new Request(Kind.STATS_KILLS, Period.WEEK, 0, world));
             default:
                 break;
         }
@@ -44,6 +46,6 @@ public final class RankingPlaceholders {
         if (!m.matches()) return Optional.empty();
         int n = Integer.parseInt(m.group(2));
         if (n < 1 || n > RankingService.TOP_SIZE) return Optional.empty();
-        return Optional.of(new Request(m.group(3).equals("name") ? Kind.TOP_NAME : Kind.TOP_KILLS, m.group(1), n, world));
+        return Optional.of(new Request(m.group(3).equals("name") ? Kind.TOP_NAME : Kind.TOP_KILLS, Period.parse(m.group(1)).orElseThrow(), n, world));
     }
 }

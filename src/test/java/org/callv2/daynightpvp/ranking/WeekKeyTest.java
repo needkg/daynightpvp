@@ -35,6 +35,28 @@ class WeekKeyTest {
     }
 
     @Test
+    void theWindowRunsFromMondayMidnightToTheNextOne() {
+        WeekKey.Window w = WeekKey.windowOf(Instant.parse("2026-12-09T15:00:00Z"), UTC);
+        assertEquals("2026-W50", w.key());
+        assertEquals(Instant.parse("2026-12-07T00:00:00Z").toEpochMilli(), w.fromMs());
+        assertEquals(Instant.parse("2026-12-14T00:00:00Z").toEpochMilli(), w.untilMs());
+        assertEquals(true, w.contains(w.fromMs()));
+        assertEquals(false, w.contains(w.untilMs()));
+    }
+
+    @Test
+    void theWindowFollowsTheZoneAndItsDaylightSavingChanges() {
+        ZoneId ny = ZoneId.of("America/New_York");
+        WeekKey.Window w = WeekKey.windowOf(Instant.parse("2026-11-03T12:00:00Z"), ny);
+        assertEquals(Instant.parse("2026-11-02T05:00:00Z").toEpochMilli(), w.fromMs());
+        assertEquals(Instant.parse("2026-11-09T05:00:00Z").toEpochMilli(), w.untilMs());
+        // the clocks go back on 2026-11-01, so this week starts at UTC-4 and ends at UTC-5
+        WeekKey.Window before =WeekKey.windowOf(Instant.parse("2026-10-29T12:00:00Z"), ny);
+        assertEquals(Instant.parse("2026-10-26T04:00:00Z").toEpochMilli(), before.fromMs());
+        assertEquals(Instant.parse("2026-11-02T05:00:00Z").toEpochMilli(), before.untilMs());
+    }
+
+    @Test
     void weekNumbersAreZeroPadded() {
         assertEquals("2026-W02", of("2026-01-05T00:00:00Z", UTC));
     }

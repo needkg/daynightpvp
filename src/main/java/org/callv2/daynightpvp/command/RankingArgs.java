@@ -1,6 +1,10 @@
 package org.callv2.daynightpvp.command;
 
+import org.callv2.daynightpvp.ranking.Period;
+
+import java.util.Arrays;
 import java.util.Locale;
+import java.util.Optional;
 
 /** Reads the arguments of /dnp top, /dnp stats and /dnp ranking (everything after the subcommand). */
 final class RankingArgs {
@@ -8,14 +12,14 @@ final class RankingArgs {
     sealed interface Parsed permits Top, Stats, Reset, Remove, Restore, Usage {
     }
 
-    /** @param period week or all; @param worldOrNull null for every world */
-    record Top(String period, String worldOrNull) implements Parsed {
+    /** @param worldOrNull null for every world */
+    record Top(Period period, String worldOrNull) implements Parsed {
     }
 
     record Stats(String player) implements Parsed {
     }
 
-    record Reset(String period, String worldOrNull, boolean confirmed) implements Parsed {
+    record Reset(Period period, String worldOrNull, boolean confirmed) implements Parsed {
     }
 
     record Remove(String player, boolean confirmed) implements Parsed {
@@ -32,20 +36,18 @@ final class RankingArgs {
     private RankingArgs() {
     }
 
-    private static boolean isPeriod(String s) {
-        return s.equalsIgnoreCase("week") || s.equalsIgnoreCase("all");
-    }
-
     /** The period and the world, in either order; week is the default. */
     static Parsed top(String[] args) {
-        String period = null, world = null;
+        Period period = null;
+        String world = null;
         for (String a : args) {
             if (a.equalsIgnoreCase(CONFIRM)) return new Usage();
-            if (isPeriod(a) && period == null) period = a.toLowerCase(Locale.ROOT);
-            else if (world == null && !isPeriod(a)) world = a;
+            Optional<Period> p = Period.parse(a);
+            if (p.isPresent() && period == null) period = p.get();
+            else if (world == null && p.isEmpty()) world = a;
             else return new Usage();
         }
-        return new Top(period == null ? "week" : period, world);
+        return new Top(period == null ? Period.WEEK : period, world);
     }
 
     static Parsed stats(String[] args) {
@@ -54,7 +56,7 @@ final class RankingArgs {
 
     static Parsed ranking(String[] args) {
         if (args.length == 0) return new Usage();
-        String[] rest = java.util.Arrays.copyOfRange(args, 1, args.length);
+        String[] rest = Arrays.copyOfRange(args, 1, args.length);
         return switch (args[0].toLowerCase(Locale.ROOT)) {
             case "reset" -> reset(rest);
             case "remove" -> remove(rest);
@@ -64,7 +66,8 @@ final class RankingArgs {
     }
 
     private static Parsed reset(String[] rest) {
-        if (rest.length == 0 || !isPeriod(rest[0])) return new Usage();
+        Optional<Period> period = rest.length == 0 ? Optional.empty() : Period.parse(rest[0]);
+        if (period.isEmpty()) return new Usage();
         String world = null;
         boolean confirmed = false;
         for (int i = 1; i < rest.length; i++) {
@@ -78,7 +81,7 @@ final class RankingArgs {
                 return new Usage();
             }
         }
-        return new Reset(rest[0].toLowerCase(Locale.ROOT), world, confirmed);
+        return new Reset(period.get(), world, confirmed);
     }
 
     private static Parsed remove(String[] rest) {
