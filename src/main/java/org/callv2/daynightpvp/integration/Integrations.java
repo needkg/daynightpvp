@@ -3,6 +3,7 @@ package org.callv2.daynightpvp.integration;
 import org.bukkit.Location;
 import org.bukkit.plugin.Plugin;
 import org.callv2.daynightpvp.DayNightPvP;
+import org.callv2.daynightpvp.metrics.Charts;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -64,10 +65,22 @@ public final class Integrations {
             }
         }
         try {
-            new org.bstats.bukkit.Metrics(plugin, 19067);
+            Charts.register(new org.bstats.bukkit.Metrics(plugin, 19067), plugin);
         } catch (Throwable t) {
             warn("bStats", "metrics are unavailable", t);
         }
+    }
+
+    public boolean hasWorldGuard() {
+        return worldGuard;
+    }
+
+    public boolean hasVault() {
+        return vault;
+    }
+
+    public boolean hasPlaceholderApi() {
+        return present("PlaceholderAPI");
     }
 
     /** Whether claim protection is running, so callers can skip reading locations that would not be asked about. */
