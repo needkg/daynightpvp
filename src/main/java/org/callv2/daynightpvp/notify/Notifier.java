@@ -1,5 +1,8 @@
 package org.callv2.daynightpvp.notify;
 
+import net.md_5.bungee.api.ChatMessageType;
+import net.md_5.bungee.api.chat.BaseComponent;
+import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.Difficulty;
 import org.bukkit.NamespacedKey;
@@ -124,6 +127,42 @@ public final class Notifier implements Listener {
                     : plugin.lang().get("override.announce.never-timed", StatusText.duration(plugin, leftOrNull));
         }
         world.getPlayers().forEach(pl -> pl.sendMessage(msg));
+    }
+
+    /** Told to a player who lies down where sleeping does not make the night pass. */
+    public void sleepRefused(Player player) {
+        player.sendMessage(plugin.lang().get("sleep.cannot-sleep"));
+    }
+
+    /** Tells the players of a world how many are asleep out of how many are needed, in the channels the world enables. */
+    public void sleepProgress(World world, WorldSettings s, int asleep, int needed) {
+        boolean chat = s.bool("sleep.progress.chat");
+        boolean bar = s.bool("sleep.progress.action-bar");
+        if (!chat && !bar) return;
+        String chatText = chat ? plugin.lang().get("sleep.count.chat", asleep, needed) : null;
+        BaseComponent[] barText = bar ? TextComponent.fromLegacyText(plugin.lang().get("sleep.count.action-bar", asleep, needed)) : null;
+        for (Player pl : world.getPlayers()) {
+            if (chat) pl.sendMessage(chatText);
+            if (bar) pl.spigot().sendMessage(ChatMessageType.ACTION_BAR, barText);
+        }
+    }
+
+    /** The title of a night that passes quickly, with the time of day it starts at; it stays up for the whole animation. */
+    public void sleepTitle(World world, WorldSettings s, int seconds, long timeOfDay) {
+        sendSleepTitle(world, s, timeOfDay, NotifyMath.ticks(s.dbl("notify.title.fade-in")), NotifyMath.ticks(seconds));
+    }
+
+    /** Shows the new time of day under the same title, without fading it in again. */
+    public void sleepClock(World world, WorldSettings s, long timeOfDay, int ticksLeft) {
+        sendSleepTitle(world, s, timeOfDay, 0, ticksLeft);
+    }
+
+    private void sendSleepTitle(World world, WorldSettings s, long timeOfDay, int fadeIn, int stay) {
+        if (!s.bool("notify.title.enabled")) return;
+        String title = plugin.lang().get("sleep.skip.title");
+        String subtitle = plugin.lang().get("sleep.skip.subtitle", NotifyMath.gameClock(timeOfDay, "12h".equals(s.string("sleep.animation.clock-format"))));
+        int fadeOut = NotifyMath.ticks(s.dbl("notify.title.fade-out"));
+        for (Player pl : world.getPlayers()) pl.sendTitle(title, subtitle, fadeIn, stay, fadeOut);
     }
 
     private void tick() {

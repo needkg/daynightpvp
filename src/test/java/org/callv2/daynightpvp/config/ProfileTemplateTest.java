@@ -40,7 +40,7 @@ class ProfileTemplateTest {
 
     @Test
     void topLevelSectionsFollowTheDocumentedOrder() {
-        assertEquals(List.of("time", "pvp", "protection", "difficulty", "notify", "death-penalty", "ranks", "ranking"),
+        assertEquals(List.of("time", "sleep", "pvp", "protection", "difficulty", "notify", "death-penalty", "ranks", "ranking"),
                 new ArrayList<>(parse(RENDERED).getKeys(false)));
     }
 

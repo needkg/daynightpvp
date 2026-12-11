@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class KeyUsageTest {
 
     /** Setting keys and lang keys share root names (protection), so a literal is fine if either file knows it. */
-    private static final Pattern KEY_LITERAL = Pattern.compile("\"((?:time|pvp|protection|difficulty|notify|death-penalty|ranks"
+    private static final Pattern KEY_LITERAL = Pattern.compile("\"((?:time|pvp|protection|difficulty|notify|death-penalty|ranks|sleep"
             + "|phase|pvp-blocked|death|status|placeholders|update|commands|gui|why|override)(?:\\.[a-z0-9-]+)+)\"");
     /** The menu builds these from Settings and Checks.Rejection; GuiLangCoverageTest checks that none is missing. */
     private static final Pattern BUILT_AT_RUNTIME = Pattern.compile("^gui\\.(?:settings|options|sections|reject)\\.");

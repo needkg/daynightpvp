@@ -14,6 +14,7 @@ public final class ProfileTemplate {
 
     private static final Map<String, String> TITLES = Map.of(
             "time", "TIME: when day and night happen",
+            "sleep", "SLEEP: whether sleeping makes the night pass, and how many players it takes",
             "pvp", "PVP: the basic rules",
             "protection", "PROTECTION: who cannot be hit, and where",
             "difficulty", "DIFFICULTY: changes with day and night",

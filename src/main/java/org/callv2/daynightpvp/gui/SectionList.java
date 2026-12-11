@@ -65,6 +65,7 @@ public final class SectionList extends TargetScreen {
     private static Material icon(String section) {
         return switch (section) {
             case "time" -> Material.CLOCK;
+            case "sleep" -> Material.RED_BED;
             case "pvp" -> Material.BOW;
             case "protection" -> Material.SHIELD;
             case "difficulty" -> Material.ZOMBIE_HEAD;

@@ -29,6 +29,63 @@ class PhaseMathTest {
     }
 
     @Test
+    void ticksToDawnIsTheDistanceToTheNextZero() {
+        assertEquals(12000, PhaseMath.ticksToDawn(12000));
+        assertEquals(1, PhaseMath.ticksToDawn(23999));
+        assertEquals(24000, PhaseMath.ticksToDawn(0));
+        assertEquals(18000, PhaseMath.ticksToDawn(30000));
+        assertEquals(1, PhaseMath.ticksToDawn(-1));
+    }
+
+    @Test
+    void animationRateSpreadsTheTicksOverTheSeconds() {
+        assertEquals(60.0, PhaseMath.animationRate(12000, 10), 1e-9);
+        assertEquals(0.05, PhaseMath.animationRate(1, 1), 1e-9);
+    }
+
+    @Test
+    void clockStepCarriesTheFraction() {
+        PhaseMath.Step half = PhaseMath.clockStep(0.0, 0.5, 100);
+        assertEquals(0, half.advance());
+        assertEquals(0.5, half.carry(), 1e-9);
+        PhaseMath.Step whole = PhaseMath.clockStep(0.5, 0.5, 100);
+        assertEquals(1, whole.advance());
+        assertEquals(0.0, whole.carry(), 1e-9);
+        assertEquals(2, PhaseMath.clockStep(0.0, 3.7, 2).advance());
+    }
+
+    @Test
+    void clockStepDropsWhatTheCapLeftOut() {
+        PhaseMath.Step capped = PhaseMath.clockStep(0.0, 3.7, 2);
+        assertEquals(2, capped.advance());
+        assertEquals(0.0, capped.carry(), 1e-9);
+        PhaseMath.Step free = PhaseMath.clockStep(0.0, 3.7, Long.MAX_VALUE);
+        assertEquals(3, free.advance());
+        assertEquals(0.7, free.carry(), 1e-9);
+    }
+
+    @Test
+    void animationEndsExactlyAtDawnWithoutOvershoot() {
+        for (long[] c : new long[][] {{12000, 10}, {10001, 7}, {1, 1}}) {
+            long left = c[0];
+            int seconds = (int) c[1];
+            double rate = PhaseMath.animationRate(left, seconds);
+            double carry = 0;
+            long total = 0;
+            int steps = 0;
+            while (left > 0) {
+                PhaseMath.Step s = PhaseMath.clockStep(carry, rate, left);
+                carry = s.carry();
+                left -= s.advance();
+                total += s.advance();
+                steps++;
+                assertTrue(steps <= seconds * 20 + 1, "stalled at " + c[0] + " ticks over " + seconds + " seconds");
+            }
+            assertEquals(c[0], total);
+        }
+    }
+
+    @Test
     void ticksToBoundaryWrapsAtMidnight() {
         assertEquals(12000, PhaseMath.ticksToBoundary(0, 12000));
         assertEquals(1, PhaseMath.ticksToBoundary(11999, 12000));

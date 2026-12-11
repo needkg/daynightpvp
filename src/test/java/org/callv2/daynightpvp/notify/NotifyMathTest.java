@@ -53,4 +53,28 @@ class NotifyMathTest {
         assertFalse(NotifyMath.announcesPhase(PvpMode.ALWAYS));
         assertFalse(NotifyMath.announcesPhase(PvpMode.NEVER));
     }
+
+    @Test
+    void gameClockStartsAtSixInTheMorning() {
+        assertEquals("06:00", NotifyMath.gameClock(0, false));
+        assertEquals("07:30", NotifyMath.gameClock(1500, false));
+        assertEquals("12:00", NotifyMath.gameClock(6000, false));
+        assertEquals("18:00", NotifyMath.gameClock(12000, false));
+        assertEquals("00:00", NotifyMath.gameClock(18000, false));
+        assertEquals("05:59", NotifyMath.gameClock(23999, false));
+        assertEquals("06:00", NotifyMath.gameClock(24000, false));
+        assertEquals("05:59", NotifyMath.gameClock(-1, false));
+    }
+
+    @Test
+    void gameClockCanUseTwelveHours() {
+        assertEquals("6:00 AM", NotifyMath.gameClock(0, true));
+        assertEquals("7:30 AM", NotifyMath.gameClock(1500, true));
+        assertEquals("12:00 PM", NotifyMath.gameClock(6000, true));
+        assertEquals("1:00 PM", NotifyMath.gameClock(7000, true));
+        assertEquals("6:00 PM", NotifyMath.gameClock(12000, true));
+        assertEquals("12:00 AM", NotifyMath.gameClock(18000, true));
+        assertEquals("12:30 AM", NotifyMath.gameClock(18500, true));
+        assertEquals("5:59 AM", NotifyMath.gameClock(23999, true));
+    }
 }

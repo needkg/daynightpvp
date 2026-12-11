@@ -43,6 +43,10 @@ public final class PhaseService implements Listener {
         final double dayRate;
         final double nightRate;
         double acc;
+        /** Set while a sleep is fast-forwarding the night; it replaces the normal rate until the sunrise. */
+        Forced forced;
+        /** A clock made only for one fast-forward, in a world that otherwise runs on the game's own time. */
+        boolean temporary;
 
         CustomClock(int dayEnd, double dayRate, double nightRate, double acc) {
             this.dayEnd = dayEnd;
@@ -50,6 +54,30 @@ public final class PhaseService implements Listener {
             this.nightRate = nightRate;
             this.acc = acc;
         }
+    }
+
+    private static final class Forced {
+        long left;
+        final double rate;
+        final Progress progress;
+        final Runnable onDone;
+
+        Forced(long left, double rate, Progress progress, Runnable onDone) {
+            this.left = left;
+            this.rate = rate;
+            this.progress = progress;
+            this.onDone = onDone;
+        }
+    }
+
+    /** Told how a fast-forwarded night is going: the time of day now, and how many server ticks the animation still takes. */
+    public interface Progress {
+        void step(long timeOfDay, int ticksLeft);
+    }
+
+    /** What {@link #skipNight} did: nothing, the night passed at once, or it is passing over the next few seconds. */
+    public enum Skip {
+        REFUSED, INSTANT, ANIMATED
     }
 
     private final Plugin plugin;
@@ -92,6 +120,7 @@ public final class PhaseService implements Listener {
     public void stop() {
         if (task != null) task.cancel();
         task = null;
+        clocks.values().forEach(c -> c.forced = null);
         for (String name : new ArrayList<>(state.getKeys(false))) {
             World w = Bukkit.getWorld(name);
             if (w != null) restore(w);
@@ -100,6 +129,40 @@ public final class PhaseService implements Listener {
 
     public boolean isManaged(World world) {
         return settings.containsKey(world.getName());
+    }
+
+    /** Whether the world is managed and ticks its own clock, so its night can be passed by sleeping. */
+    public boolean ownsClock(World world) {
+        String name = world.getName();
+        return settings.containsKey(name) && name.equals(leaders.get(name)) && hasClock(world);
+    }
+
+    public boolean isSkipping(World world) {
+        CustomClock c = clocks.get(world.getName());
+        return c != null && c.forced != null;
+    }
+
+    /**
+     * Passes the night up to the next sunrise and then runs {@code onDone}. With {@code animationSeconds} above 0 the
+     * clock runs fast for that long; a world on the game's own time gets a temporary clock, and advance_time is
+     * handed back when it ends. With 0 seconds, or without the game rule, the time is set at once.
+     */
+    public Skip skipNight(World world, int animationSeconds, Progress progress, Runnable onDone) {
+        if (!ownsClock(world) || isSkipping(world)) return Skip.REFUSED;
+        String name = world.getName();
+        long left = PhaseMath.ticksToDawn(world.getTime());
+        CustomClock clock = clocks.get(name);
+        if (animationSeconds <= 0 || clock == null && !GameRules.available()) {
+            jumpToDawn(world, left, onDone);
+            return Skip.INSTANT;
+        }
+        if (clock == null) {
+            clock = temporaryClock();
+            clocks.put(name, clock);
+            reconcile(world, true);
+        }
+        clock.forced = new Forced(left, PhaseMath.animationRate(left, animationSeconds), progress, onDone);
+        return Skip.ANIMATED;
     }
 
     /** What a hit needs to know about a world, read from the clock at the moment it is asked and never kept. */
@@ -218,7 +281,20 @@ public final class PhaseService implements Listener {
     private void onTick() {
         ticks++;
         for (Map.Entry<String, CustomClock> e : clocks.entrySet()) advance(e.getKey(), e.getValue());
+        // A temporary clock ends with its fast-forward and hands advance_time back to the world.
+        clocks.entrySet().removeIf(e -> {
+            if (!e.getValue().temporary || e.getValue().forced != null) return false;
+            World w = Bukkit.getWorld(e.getKey());
+            if (w != null) reconcile(w, false);
+            return true;
+        });
         if (ticks % 20 == 0) check();
+    }
+
+    private static CustomClock temporaryClock() {
+        CustomClock clock = new CustomClock(0, 0, 0, 0);
+        clock.temporary = true;
+        return clock;
     }
 
     /** Moves the clock by hand for time.custom-cycle.enabled, carrying the fractional ticks over to the next tick. */
@@ -226,16 +302,37 @@ public final class PhaseService implements Listener {
         World w = Bukkit.getWorld(name); // looked up each tick: an unloaded world must not be ticked
         if (w == null) return;
         long t = w.getTime();
-        c.acc += PhaseMath.phase(t, c.dayEnd) == PvpPhase.DAY ? c.dayRate : c.nightRate;
-        long whole = (long) c.acc;
-        c.acc -= whole;
-        if (whole > 0) {
+        Forced f = c.forced;
+        double rate = f != null ? f.rate : PhaseMath.phase(t, c.dayEnd) == PvpPhase.DAY ? c.dayRate : c.nightRate;
+        PhaseMath.Step step = PhaseMath.clockStep(c.acc, rate, f != null ? f.left : Long.MAX_VALUE);
+        c.acc = step.carry();
+        if (step.advance() > 0) {
             try {
-                w.setTime(t + whole);
+                w.setTime(t + step.advance());
+                if (f != null) f.left -= step.advance();
             } catch (IllegalArgumentException e) {
                 warnOnce("World '" + name + "' refused setTime (no clock?), time.custom-cycle.enabled cannot work there.");
+                if (f != null) f.left = 0; // finish now rather than retry forever
             }
         }
+        if (f == null) return;
+        if (f.left <= 0) {
+            c.forced = null;
+            f.onDone.run();
+        } else if ((ticks & 3) == 0) {
+            f.progress.step(w.getTime(), (int) Math.round(f.left / f.rate));
+        }
+    }
+
+    /** Ends a fast-forward that cannot continue (reload): the sunrise comes at once; nothing happens if the world is gone. */
+    private void finishNow(String name, Forced f) {
+        World w = Bukkit.getWorld(name);
+        if (w != null && hasClock(w)) jumpToDawn(w, f.left, f.onDone);
+    }
+
+    private static void jumpToDawn(World world, long ticksLeft, Runnable onDone) {
+        world.setTime(world.getTime() + ticksLeft);
+        onDone.run();
     }
 
     private void check() {
@@ -303,6 +400,23 @@ public final class PhaseService implements Listener {
             int dayEnd = dayEnd(s);
             CustomClock old = clocks.get(name);
             next.put(name, new CustomClock(dayEnd, customRate(s, PvpPhase.DAY), customRate(s, PvpPhase.NIGHT), old == null ? 0 : old.acc));
+        }
+        for (Map.Entry<String, CustomClock> e : clocks.entrySet()) {
+            Forced f = e.getValue().forced;
+            if (f == null) continue;
+            String name = e.getKey();
+            WorldSettings s = settings.get(name);
+            if (s == null || !s.bool("sleep.animation.enabled")) {
+                finishNow(name, f);
+                continue;
+            }
+            CustomClock target = next.get(name);
+            if (target == null && name.equals(leaders.get(name)) && Bukkit.getWorld(name) != null) {
+                target = temporaryClock();
+                next.put(name, target);
+            }
+            if (target != null) target.forced = f;
+            else finishNow(name, f);
         }
         clocks = next;
 

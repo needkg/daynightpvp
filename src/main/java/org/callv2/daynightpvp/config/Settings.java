@@ -37,6 +37,14 @@ public final class Settings {
         l.add(num("time.custom-cycle.day-seconds", Type.INT, 600, 1, 86400, "How many real seconds the day lasts when the custom cycle is enabled."));
         l.add(num("time.custom-cycle.night-seconds", Type.INT, 600, 1, 86400, "How many real seconds the night lasts when the custom cycle is enabled."));
 
+        l.add(bool("sleep.allowed", true, "When true, sleeping makes the night pass in this world when enough players are asleep. When false, players can still lie in a bed and set their respawn point, but the night does not pass. This only applies to worlds that have a clock of their own, so the Nether and worlds that follow another world are not affected."));
+        l.add(num("sleep.players-needed-percent", Type.INT, 100, 1, 100, "The percentage of the players in the world who must be asleep for the night to pass. For example, 50 means that half of the players must be asleep. Spectators are not counted."));
+        l.add(bool("sleep.animation.enabled", false, "When true, the night passes quickly in front of the players, with a title on the screen that shows the time of day, instead of jumping to the morning at once."));
+        l.add(num("sleep.animation.seconds", Type.INT, 10, 1, 120, "How many real seconds the night takes to pass when the animation is enabled."));
+        l.add(opt("sleep.animation.clock-format", "24h", List.of("24h", "12h"), "How the time of day is written in the animation title. The value 24h shows 18:30 and the value 12h shows 6:30 PM."));
+        l.add(bool("sleep.progress.chat", true, "When true, players in the world receive a chat message telling how many players are asleep and how many are needed for the night to pass."));
+        l.add(bool("sleep.progress.action-bar", false, "When true, the same information is shown above the hotbar of the players in the world."));
+
         l.add(opt("pvp.mode", "cycle", List.of("cycle", "always", "never"), "Sets when players can fight each other. The value cycle allows combat only at night, the value always allows it at any time and the value never forbids it."));
         l.add(num("pvp.keep.hotbar", Type.INT, 0, 0, 100, "The percentage of hotbar stacks a player keeps when killed by another player. The other stacks drop where the player died.").withScope(Scope.RANKABLE));
         l.add(num("pvp.keep.inventory", Type.INT, 0, 0, 100, "The percentage of main inventory stacks a player keeps when killed by another player. The other stacks drop where the player died.").withScope(Scope.RANKABLE));
