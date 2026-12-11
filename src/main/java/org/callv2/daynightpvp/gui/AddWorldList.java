@@ -56,9 +56,7 @@ public final class AddWorldList extends Screen {
         Pager pager = Pager.of(shown.size(), page);
         int control = pager.controlAt(slot);
         if (control >= 0) {
-            if (control == Pager.BACK) plugin.gui().open(who, new WorldList(plugin, 0));
-            else if (control == Pager.PREVIOUS && pager.page() > 0) plugin.gui().open(who, new AddWorldList(plugin, pager.page() - 1));
-            else if (control == Pager.NEXT && pager.page() < pager.pages() - 1) plugin.gui().open(who, new AddWorldList(plugin, pager.page() + 1));
+            Nav.handle(plugin, who, pager, control, () -> new WorldList(plugin, 0), p -> new AddWorldList(plugin, p));
             return;
         }
         int index = pager.itemAt(slot);

@@ -41,9 +41,8 @@ public final class IntListScreen extends TargetScreen {
             inv.setItem(i - pager.from(), Items.button(Material.CLOCK, lang.get("gui.lore.list-entry", entries.get(i)),
                     List.of(lang.get("gui.lore.click-remove"))));
         }
-        int row = inv.getSize() - 9;
-        inv.setItem(row + Pager.ACTION, Items.button(Material.LIME_DYE, lang.get("gui.buttons.add"), List.of()));
-        inv.setItem(row + RESTORE, Items.button(Material.REDSTONE_TORCH, lang.get("gui.buttons.restore-default"), List.of()));
+        Items.actionButton(inv, lang.get("gui.buttons.add"));
+        inv.setItem(inv.getSize() - 9 + RESTORE, Items.button(Material.REDSTONE_TORCH, lang.get("gui.buttons.restore-default"), List.of()));
         Items.navigation(inv, lang, pager);
         return inv;
     }
@@ -54,20 +53,12 @@ public final class IntListScreen extends TargetScreen {
         List<Integer> entries = entries(target);
         Pager pager = Pager.of(entries.size(), page);
         int control = pager.controlAt(slot);
-        switch (control) {
-            case Pager.BACK -> plugin.gui().open(who, back);
-            case Pager.PREVIOUS -> {
-                if (pager.page() > 0) plugin.gui().open(who, new IntListScreen(plugin, ref, list, pager.page() - 1, back));
-            }
-            case Pager.NEXT -> {
-                if (pager.page() < pager.pages() - 1) plugin.gui().open(who, new IntListScreen(plugin, ref, list, pager.page() + 1, back));
-            }
-            case Pager.ACTION -> ask(who);
-            case RESTORE -> restore(who, target);
-            default -> {
-                int index = pager.itemAt(slot);
-                if (index >= 0) remove(who, target, entries, entries.get(index));
-            }
+        if (control < 0) {
+            int index = pager.itemAt(slot);
+            if (index >= 0) remove(who, target, entries, entries.get(index));
+        } else if (!Nav.handle(plugin, who, pager, control, () -> back, p -> new IntListScreen(plugin, ref, list, p, back))) {
+            if (control == Pager.ACTION) ask(who);
+            else if (control == RESTORE) restore(who, target);
         }
     }
 
@@ -76,11 +67,7 @@ public final class IntListScreen extends TargetScreen {
     }
 
     private void restore(Player who, EditTarget target) {
-        if (target.origin(list.key()).type() != EditTarget.Origin.Type.OWN) return;
-        Edit.apply(plugin, who, () -> {
-            target.restore(list.key());
-            Edit.restored(plugin, who, list, target.kind());
-        }, this);
+        Edit.restore(plugin, who, target, list, this);
     }
 
     private void ask(Player who) {

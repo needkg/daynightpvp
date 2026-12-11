@@ -38,7 +38,7 @@ public final class ProfileList extends Screen {
             inv.setItem(i - pager.from(), Items.button(Material.BOOK, "§e" + name, ProfileLore.listing(lang, users)));
         }
         Items.navigation(inv, lang, pager);
-        inv.setItem(inv.getSize() - 9 + Pager.ACTION, Items.button(Material.LIME_DYE, lang.get("gui.buttons.new-profile"), List.of()));
+        Items.actionButton(inv, lang.get("gui.buttons.new-profile"));
         return inv;
     }
 
@@ -48,10 +48,7 @@ public final class ProfileList extends Screen {
         Pager pager = Pager.of(shown.size(), page);
         int control = pager.controlAt(slot);
         if (control >= 0) {
-            if (control == Pager.BACK) plugin.gui().open(who, new MainMenu(plugin));
-            else if (control == Pager.PREVIOUS && pager.page() > 0) plugin.gui().open(who, new ProfileList(plugin, pager.page() - 1));
-            else if (control == Pager.NEXT && pager.page() < pager.pages() - 1) plugin.gui().open(who, new ProfileList(plugin, pager.page() + 1));
-            else if (control == Pager.ACTION) create(who);
+            if (!Nav.handle(plugin, who, pager, control, () -> new MainMenu(plugin), p -> new ProfileList(plugin, p)) && control == Pager.ACTION) create(who);
             return;
         }
         int index = pager.itemAt(slot);

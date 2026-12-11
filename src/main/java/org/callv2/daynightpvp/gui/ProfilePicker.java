@@ -50,9 +50,7 @@ public final class ProfilePicker extends TargetScreen {
         Pager pager = Pager.of(shown.size(), page);
         int control = pager.controlAt(slot);
         if (control >= 0) {
-            if (control == Pager.BACK) plugin.gui().open(who, back);
-            else if (control == Pager.PREVIOUS && pager.page() > 0) plugin.gui().open(who, new ProfilePicker(plugin, ref.name(), pager.page() - 1));
-            else if (control == Pager.NEXT && pager.page() < pager.pages() - 1) plugin.gui().open(who, new ProfilePicker(plugin, ref.name(), pager.page() + 1));
+            Nav.handle(plugin, who, pager, control, () -> back, p -> new ProfilePicker(plugin, ref.name(), p));
             return;
         }
         int index = pager.itemAt(slot);

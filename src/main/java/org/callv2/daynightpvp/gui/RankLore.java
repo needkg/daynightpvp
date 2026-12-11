@@ -19,24 +19,24 @@ final class RankLore {
     }
 
     static List<String> priorityItem(Lang lang, int priority) {
-        return Lore.of(List.of(Wrap.lines(lang.get("gui.lore.priority-help"), Items.LORE_WIDTH),
+        return Lore.of(List.of(Lore.wrapped(lang, "gui.lore.priority-help"),
                 List.of(lang.get("gui.lore.priority", priority), lang.get("gui.lore.minimum", RankPriority.MIN),
                         lang.get("gui.lore.maximum", RankPriority.MAX)),
                 List.of(lang.get("gui.lore.click-change"))));
     }
 
     static List<String> permissionItem(Lang lang, String rank) {
-        return Lore.of(List.of(Wrap.lines(lang.get("gui.lore.permission-help"), Items.LORE_WIDTH),
+        return Lore.of(List.of(Lore.wrapped(lang, "gui.lore.permission-help"),
                 List.of(lang.get("gui.lore.permission", Rank.permission(rank)))));
     }
 
     static List<String> settingsButton(Lang lang) {
-        return Lore.of(List.of(Wrap.lines(lang.get("gui.lore.rank-settings-help"), Items.LORE_WIDTH),
+        return Lore.of(List.of(Lore.wrapped(lang, "gui.lore.rank-settings-help"),
                 List.of(lang.get("gui.lore.click-open"))));
     }
 
     static List<String> duplicateButton(Lang lang) {
-        return Lore.of(List.of(Wrap.lines(lang.get("gui.lore.duplicate-rank"), Items.LORE_WIDTH),
+        return Lore.of(List.of(Lore.wrapped(lang, "gui.lore.duplicate-rank"),
                 List.of(lang.get("gui.lore.click-duplicate-rank"))));
     }
 
@@ -46,6 +46,6 @@ final class RankLore {
 
     /** What deleting does, for the button and for the confirmation. */
     static List<String> deleteQuestion(Lang lang) {
-        return Wrap.lines(lang.get("gui.lore.delete-rank"), Items.LORE_WIDTH);
+        return Lore.wrapped(lang, "gui.lore.delete-rank");
     }
 }

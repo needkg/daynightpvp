@@ -4,7 +4,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.Sound;
-import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.callv2.daynightpvp.DayNightPvP;
 import org.callv2.daynightpvp.config.Checks;
@@ -14,7 +13,6 @@ import org.callv2.daynightpvp.lang.Lang;
 import org.callv2.daynightpvp.time.PhaseService;
 
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.logging.Level;
 
@@ -60,7 +58,7 @@ public final class Edit {
         Screen next = done;
         try {
             write.run();
-            plugin.reloadAll();
+            plugin.reloadConfig();
         } catch (TargetGone e) {
             // failed finds the target gone and says so
             next = failed;
@@ -77,18 +75,12 @@ public final class Edit {
 
     /** What only the running server knows, for checking text typed for {@code selfWorld} (empty when no world is being edited). */
     public static Checks.Context context(DayNightPvP plugin, String selfWorld) {
-        Map<String, String> follow = new HashMap<>();
-        Map<String, Boolean> clock = new HashMap<>();
-        for (Map.Entry<String, WorldSettings> e : plugin.config().worlds().entrySet()) {
-            follow.put(e.getKey(), e.getValue().string("time.follow-world"));
-            World w = Bukkit.getWorld(e.getKey());
-            if (w != null) clock.put(e.getKey(), PhaseService.hasClock(w));
-        }
+        Map<String, WorldSettings> worlds = plugin.config().worlds();
         Registry<Sound> sounds = Bukkit.getRegistry(Sound.class);
         return new Checks.Context(key -> {
             NamespacedKey nk = NamespacedKey.fromString(key);
             return nk != null && sounds.get(nk) != null;
-        }, Checks.followable(selfWorld, follow, clock));
+        }, Checks.followable(selfWorld, PhaseService.followMap(worlds), PhaseService.clockMap(worlds)));
     }
 
     /** The target as it is now, for writes that happen after a delay (a typed answer, a confirmed number). */
@@ -104,5 +96,20 @@ public final class Edit {
     static void restored(DayNightPvP plugin, Player who, Setting s, EditTarget.Kind kind) {
         String key = kind == EditTarget.Kind.RANK ? "gui.feedback.restored-rank" : "gui.feedback.restored";
         who.sendMessage(plugin.lang().get(key, SettingLore.label(plugin.lang(), s)));
+    }
+
+    /** Gives a setting back its inherited value, when the target sets one of its own, and shows {@code reopen} again. */
+    static void restore(DayNightPvP plugin, Player who, EditTarget target, Setting s, Screen reopen) {
+        if (target.origin(s.key()).type() != EditTarget.Origin.Type.OWN) return;
+        apply(plugin, who, () -> {
+            target.restore(s.key());
+            restored(plugin, who, s, target.kind());
+        }, reopen);
+    }
+
+    /** Closes the chest and then sends the message: chat stays hidden behind an open chest. */
+    static void tell(Player who, String message) {
+        who.closeInventory();
+        who.sendMessage(message);
     }
 }

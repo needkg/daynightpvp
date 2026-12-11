@@ -51,9 +51,7 @@ public final class LanguageList extends Screen {
         Pager pager = Pager.of(shown.size(), page);
         int control = pager.controlAt(slot);
         if (control >= 0) {
-            if (control == Pager.BACK) plugin.gui().open(who, new MainMenu(plugin));
-            else if (control == Pager.PREVIOUS && pager.page() > 0) plugin.gui().open(who, new LanguageList(plugin, pager.page() - 1));
-            else if (control == Pager.NEXT && pager.page() < pager.pages() - 1) plugin.gui().open(who, new LanguageList(plugin, pager.page() + 1));
+            Nav.handle(plugin, who, pager, control, () -> new MainMenu(plugin), p -> new LanguageList(plugin, p));
             return;
         }
         int index = pager.itemAt(slot);

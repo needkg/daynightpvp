@@ -68,9 +68,7 @@ public final class RankScreen extends TargetScreen {
             // a typed or stepped priority is always in range, so this only guards against a screen that offers a wrong one
             Optional<String> refused = RankPriority.refusal(plugin.lang(), n);
             if (refused.isPresent()) {
-                // chat stays hidden behind an open chest, so the chest closes to let the message be read
-                who.closeInventory();
-                who.sendMessage(refused.get());
+                Edit.tell(who, refused.get());
                 throw new Edit.Refused();
             }
             rank.setPriority(n.intValue());

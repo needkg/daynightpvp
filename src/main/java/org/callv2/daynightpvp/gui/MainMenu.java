@@ -9,8 +9,6 @@ import org.callv2.daynightpvp.DayNightPvP;
 import org.callv2.daynightpvp.command.ReloadAction;
 import org.callv2.daynightpvp.lang.Lang;
 
-import java.util.List;
-
 public final class MainMenu extends Screen {
 
     private static final int WORLDS = 11;
@@ -27,21 +25,16 @@ public final class MainMenu extends Screen {
     public Inventory build() {
         Lang lang = plugin.lang();
         Inventory inv = Bukkit.createInventory(this, 27, lang.get("gui.titles.main"));
-        inv.setItem(WORLDS, Items.button(Material.GRASS_BLOCK, lang.get("gui.buttons.worlds.name"), Lore.of(List.of(
-                Wrap.lines(lang.get("gui.buttons.worlds.description"), Items.LORE_WIDTH),
-                List.of(lang.get("gui.lore.click-open"))))));
-        inv.setItem(PROFILES, Items.button(Material.BOOKSHELF, lang.get("gui.buttons.profiles.name"), Lore.of(List.of(
-                Wrap.lines(lang.get("gui.buttons.profiles.description"), Items.LORE_WIDTH),
-                List.of(lang.get("gui.lore.click-open"))))));
-        inv.setItem(RANKS, Items.button(Material.NAME_TAG, lang.get("gui.buttons.ranks.name"), Lore.of(List.of(
-                Wrap.lines(lang.get("gui.buttons.ranks.description"), Items.LORE_WIDTH),
-                List.of(lang.get("gui.lore.click-open"))))));
-        inv.setItem(LANGUAGE, Items.button(Material.OAK_SIGN, lang.get("gui.buttons.language.name"), Lore.of(List.of(
-                Wrap.lines(lang.get("gui.buttons.language.description"), Items.LORE_WIDTH),
-                List.of(lang.get("gui.lore.click-open"))))));
-        inv.setItem(RELOAD, Items.button(Material.REDSTONE, lang.get("gui.buttons.reload.name"), Lore.of(List.of(
-                Wrap.lines(lang.get("gui.buttons.reload.description"), Items.LORE_WIDTH),
-                List.of(lang.get("gui.buttons.reload.action"))))));
+        inv.setItem(WORLDS, Items.button(Material.GRASS_BLOCK, lang.get("gui.buttons.worlds.name"),
+                Lore.described(lang, "gui.buttons.worlds.description", "gui.lore.click-open")));
+        inv.setItem(PROFILES, Items.button(Material.BOOKSHELF, lang.get("gui.buttons.profiles.name"),
+                Lore.described(lang, "gui.buttons.profiles.description", "gui.lore.click-open")));
+        inv.setItem(RANKS, Items.button(Material.NAME_TAG, lang.get("gui.buttons.ranks.name"),
+                Lore.described(lang, "gui.buttons.ranks.description", "gui.lore.click-open")));
+        inv.setItem(LANGUAGE, Items.button(Material.OAK_SIGN, lang.get("gui.buttons.language.name"),
+                Lore.described(lang, "gui.buttons.language.description", "gui.lore.click-open")));
+        inv.setItem(RELOAD, Items.button(Material.REDSTONE, lang.get("gui.buttons.reload.name"),
+                Lore.described(lang, "gui.buttons.reload.description", "gui.buttons.reload.action")));
         Items.fillEmpty(inv);
         return inv;
     }

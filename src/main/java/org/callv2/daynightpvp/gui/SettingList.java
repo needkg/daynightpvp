@@ -37,7 +37,7 @@ public final class SettingList extends TargetScreen {
             case ENUM -> Material.COMPARATOR;
             case INT, DOUBLE -> Material.REPEATER;
             case INT_LIST -> Material.WRITABLE_BOOK;
-            case STRING, STRING_LIST -> SettingLore.isSoundName(s.key()) ? Material.NOTE_BLOCK : Material.NAME_TAG;
+            case STRING -> s.format() == Setting.Format.SOUND_NAME ? Material.NOTE_BLOCK : Material.NAME_TAG;
         };
     }
 
@@ -65,10 +65,7 @@ public final class SettingList extends TargetScreen {
         Pager pager = Pager.of(settings.size(), page);
         int control = pager.controlAt(slot);
         if (control >= 0) {
-            if (type != ClickType.LEFT) return;
-            if (control == Pager.BACK) plugin.gui().open(who, back);
-            else if (control == Pager.PREVIOUS && pager.page() > 0) plugin.gui().open(who, new SettingList(plugin, ref, section, pager.page() - 1, back));
-            else if (control == Pager.NEXT && pager.page() < pager.pages() - 1) plugin.gui().open(who, new SettingList(plugin, ref, section, pager.page() + 1, back));
+            if (type == ClickType.LEFT) Nav.handle(plugin, who, pager, control, () -> back, p -> new SettingList(plugin, ref, section, p, back));
             return;
         }
         int index = pager.itemAt(slot);
@@ -88,7 +85,6 @@ public final class SettingList extends TargetScreen {
             case INT, DOUBLE -> plugin.gui().open(who, new NumberScreen(plugin, numberSpec(who, s, (Number) current), this));
             case STRING -> askText(who, target, s);
             case INT_LIST -> plugin.gui().open(who, new IntListScreen(plugin, ref, s, 0, this));
-            case STRING_LIST -> { }
         }
     }
 
@@ -100,11 +96,7 @@ public final class SettingList extends TargetScreen {
     }
 
     private void restore(Player who, EditTarget target, Setting s) {
-        if (target.origin(s.key()).type() != EditTarget.Origin.Type.OWN) return;
-        Edit.apply(plugin, who, () -> {
-            target.restore(s.key());
-            Edit.restored(plugin, who, s, target.kind());
-        }, this);
+        Edit.restore(plugin, who, target, s, this);
     }
 
     private NumberScreen.Spec numberSpec(Player who, Setting s, Number current) {
@@ -121,17 +113,15 @@ public final class SettingList extends TargetScreen {
         Lang lang = plugin.lang();
         String self = target.kind() == EditTarget.Kind.WORLD ? target.name() : "";
         List<String> messages = new ArrayList<>();
-        if (s.key().equals("time.follow-world")) {
+        if (s.format() == Setting.Format.WORLD_REF) {
             Set<String> worlds = Edit.context(plugin, self).followable();
             if (worlds.isEmpty()) {
-                // chat is not shown over an open chest, so the chest closes to let the message be read
-                who.closeInventory();
-                who.sendMessage(lang.get("gui.input.follow-world.none"));
+                Edit.tell(who, lang.get("gui.input.follow-world.none"));
                 return;
             }
             messages.add(lang.get("gui.input.follow-world.what", self));
             worlds.forEach(w -> messages.add(lang.get("gui.input.follow-world.world", w)));
-        } else if (SettingLore.isSoundName(s.key())) {
+        } else if (s.format() == Setting.Format.SOUND_NAME) {
             messages.add(lang.get("gui.input.sound.what", SettingLore.label(lang, s)));
             messages.add(lang.get("gui.input.sound.example"));
             messages.add(lang.get("gui.input.sound.list"));
