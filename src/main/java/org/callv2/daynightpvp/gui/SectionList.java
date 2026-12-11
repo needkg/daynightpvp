@@ -71,6 +71,7 @@ public final class SectionList extends TargetScreen {
             case "notify" -> Material.BELL;
             case "death-penalty" -> Material.GOLD_INGOT;
             case "ranks" -> Material.NAME_TAG;
+            case "ranking" -> Material.PLAYER_HEAD;
             default -> Material.BOOK;
         };
     }

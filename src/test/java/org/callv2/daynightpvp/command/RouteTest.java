@@ -82,4 +82,33 @@ class RouteTest {
         assertEquals(Action.CANCEL, Route.of(true, true, true, args("CANCEL")));
         assertEquals(Action.STATUS_OWN, Route.of(true, false, true, args("STATUS")));
     }
+
+    @Test
+    void adminToolsAreForAdministratorsIncludingTheConsole() {
+        for (String cmd : new String[]{"why", "pvp", "stats", "ranking"}) {
+            Action expected = Action.valueOf(cmd.toUpperCase());
+            assertEquals(expected, Route.of(true, true, true, true, args(cmd)));
+            assertEquals(expected, Route.of(false, true, true, true, args(cmd)));
+            assertEquals(Action.DENIED, Route.of(true, false, true, true, args(cmd)));
+            assertEquals(Action.DENIED, Route.of(true, false, false, false, args(cmd)));
+        }
+    }
+
+    @Test
+    void topFollowsItsOwnPermission() {
+        assertEquals(Action.TOP, Route.of(true, false, false, true, args("top")));
+        assertEquals(Action.TOP, Route.of(false, true, true, true, args("top", "all")));
+        assertEquals(Action.DENIED, Route.of(true, false, true, false, args("top")));
+    }
+
+    @Test
+    void theFourArgumentFormGivesAdministratorsTheTopPermission() {
+        assertEquals(Action.TOP, Route.of(true, true, true, args("top")));
+        assertEquals(Action.DENIED, Route.of(true, false, true, args("top")));
+    }
+
+    @Test
+    void cancelIsStillHiddenFromTheConsole() {
+        assertEquals(Action.NOT_FOUND, Route.of(false, true, true, true, args("cancel")));
+    }
 }

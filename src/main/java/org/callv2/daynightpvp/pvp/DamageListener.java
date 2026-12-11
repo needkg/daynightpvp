@@ -41,9 +41,12 @@ public final class DamageListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDamage(EntityDamageByEntityEvent e) {
         if (!(e.getEntity() instanceof Player victim)) return;
-        Player attacker = attacker(e.getDamager());
+        Player attacker = attackerOf(e.getDamager());
         if (attacker == null || attacker.equals(victim)) return;
-        if (blocked(attacker, victim)) e.setCancelled(true);
+        if (blocked(attacker, victim)) {
+            plugin.why().markOwnCancel(e);
+            e.setCancelled(true);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -69,10 +72,11 @@ public final class DamageListener implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         lastMessage.remove(e.getPlayer().getUniqueId());
+        plugin.why().remove(e.getPlayer().getUniqueId());
     }
 
     /** The player who caused the damage: direct, shooter, pet owner or TNT igniter; null otherwise. */
-    private static Player attacker(Entity damager) {
+    static Player attackerOf(Entity damager) {
         if (damager instanceof Player p) return p;
         if (damager instanceof Projectile proj && proj.getShooter() instanceof Player p) return p;
         if (damager instanceof Tameable pet && pet.isTamed() && pet.getOwner() instanceof Player p) return p;
@@ -91,11 +95,15 @@ public final class DamageListener implements Listener {
             if (r == PvpRules.Result.ALLOW) plugin.protection().end(attacker);
             return false;
         }
-        notifyBlocked(attacker, victim, r);
+        BlockCause cause = BlockCause.of(r, plugin.phases().effectiveMode(victim.getWorld()));
+        if (plugin.why().active()) {
+            plugin.why().report(attacker, victim, cause, plugin.protection().remainingSeconds(victim), System.currentTimeMillis());
+        }
+        notifyBlocked(attacker, victim, r, cause);
         return true;
     }
 
-    private void notifyBlocked(Player attacker, Player victim, PvpRules.Result r) {
+    private void notifyBlocked(Player attacker, Player victim, PvpRules.Result r, BlockCause cause) {
         if (r == PvpRules.Result.BLOCK_WORLD) {
             WorldSettings s = plugin.settings(victim.getWorld());
             if (s == null || !s.bool("notify.chat.pvp-blocked")) return;
@@ -104,6 +112,6 @@ public final class DamageListener implements Listener {
         Long last = lastMessage.get(attacker.getUniqueId());
         if (last != null && now - last < MESSAGE_COOLDOWN_MS) return;
         lastMessage.put(attacker.getUniqueId(), now);
-        attacker.sendMessage(plugin.lang().get(r.messageKey()));
+        attacker.sendMessage(plugin.lang().get(cause.attackerKey()));
     }
 }

@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.OptionalInt;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class NotifyMathTest {
 
@@ -41,5 +43,12 @@ class NotifyMathTest {
         assertEquals("59:59", NotifyMath.clock(Duration.ofSeconds(3599)));
         assertEquals("1:00:00", NotifyMath.clock(Duration.ofHours(1)));
         assertEquals("2:03:04", NotifyMath.clock(Duration.ofSeconds(2 * 3600 + 3 * 60 + 4)));
+    }
+
+    @Test
+    void phaseAnnouncementsOnlyMakeSenseWhenCombatFollowsTheClock() {
+        assertTrue(NotifyMath.announcesPhase("cycle"));
+        assertFalse(NotifyMath.announcesPhase("always"));
+        assertFalse(NotifyMath.announcesPhase("never"));
     }
 }

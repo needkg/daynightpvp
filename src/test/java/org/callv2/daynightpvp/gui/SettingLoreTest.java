@@ -245,18 +245,14 @@ class SettingLoreTest {
     }
 
     @Test
-    void savedAndRestoredMessagesPutEachDetailOnItsOwnLine() {
+    void savedAndRestoredMessagesFitOnOneLineWithTheirValues() {
         for (Lang lang : List.of(EN, PT)) {
-            String[] saved = lang.get("gui.feedback.saved", "Label", "§aOn").split("\n");
-            assertEquals(3, saved.length);
-            assertTrue(saved[1].startsWith("§7") && saved[1].contains("Label"), saved[1]);
-            assertTrue(saved[2].startsWith("§7") && saved[2].endsWith("§aOn"), saved[2]);
-            String[] restored = lang.get("gui.feedback.restored", "Label").split("\n");
-            assertEquals(2, restored.length);
-            assertTrue(restored[1].startsWith("§7") && restored[1].contains("Label"), restored[1]);
-            String[] restoredRank = lang.get("gui.feedback.restored-rank", "Label").split("\n");
-            assertEquals(2, restoredRank.length);
-            assertTrue(restoredRank[1].startsWith("§7") && restoredRank[1].contains("Label"), restoredRank[1]);
+            for (String key : List.of("saved", "restored", "restored-rank")) {
+                String text = lang.get("gui.feedback." + key, "Label", "§aOn");
+                assertFalse(text.contains("\n"), text);
+                assertTrue(text.contains("Label"), text);
+            }
+            assertTrue(lang.get("gui.feedback.saved", "Label", "§aOn").contains("§aOn"));
         }
     }
 }

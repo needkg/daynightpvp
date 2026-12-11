@@ -76,6 +76,8 @@ public final class Settings {
 
         l.add(bool("ranks.enabled", true, "When true, players who have the permission of a rank (dnp.rank.<name>) receive its benefits in this world. When false, ranks are ignored here and every player uses the values of the world itself."));
 
+        l.add(num("ranking.repeat-kill-minutes", Type.INT, 10, 0, 1440, "How many minutes must pass before the same player killing the same player again counts for the leaderboard. This stops two players from taking turns killing each other to climb the leaderboard. Use 0 to count every kill."));
+
         ALL = List.copyOf(l);
         for (Setting s : ALL) {
             BY_KEY.put(s.key(), s);

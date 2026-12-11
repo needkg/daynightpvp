@@ -17,6 +17,7 @@ import org.callv2.daynightpvp.DayNightPvP;
 import org.callv2.daynightpvp.api.PvpPhase;
 import org.callv2.daynightpvp.api.PvpPhaseChangeEvent;
 import org.callv2.daynightpvp.config.WorldSettings;
+import org.callv2.daynightpvp.time.PvpOverrides;
 
 import java.time.Duration;
 import java.util.HashMap;
@@ -59,7 +60,7 @@ public final class Notifier implements Listener {
         announced.remove(world.getName());
         applyDifficulty(world, s, e.getTo());
         if (e.getCause() == PvpPhaseChangeEvent.Cause.LOAD || e.getFrom() == e.getTo()) return;
-        notifyPlayers(world, s, e.getTo());
+        if (NotifyMath.announcesPhase(plugin.phases().effectiveMode(world))) notifyPlayers(world, s, e.getTo());
     }
 
     /** Sets every managed world to the difficulty of its current phase; used after a reload, when no phase event fires. */
@@ -103,7 +104,28 @@ public final class Notifier implements Listener {
         return found;
     }
 
+    /**
+     * Tells the players of a world that combat was forced on or off, or that it went back to the normal rule.
+     *
+     * @param modeOrNull null when the change ended
+     * @param leftOrNull null when the change has no end
+     */
+    public void announceOverride(World world, PvpOverrides.Mode modeOrNull, Duration leftOrNull) {
+        String msg;
+        if (modeOrNull == null) {
+            msg = plugin.lang().get("override.announce.ended");
+        } else if (modeOrNull == PvpOverrides.Mode.ALWAYS) {
+            msg = leftOrNull == null ? plugin.lang().get("override.announce.always-open")
+                    : plugin.lang().get("override.announce.always-timed", StatusText.duration(plugin, leftOrNull));
+        } else {
+            msg = leftOrNull == null ? plugin.lang().get("override.announce.never-open")
+                    : plugin.lang().get("override.announce.never-timed", StatusText.duration(plugin, leftOrNull));
+        }
+        world.getPlayers().forEach(pl -> pl.sendMessage(msg));
+    }
+
     private void tick() {
+        plugin.phases().expireOverrides().forEach(w -> announceOverride(w, null, null));
         Set<String> live = new HashSet<>();
         for (Map.Entry<String, WorldSettings> en : plugin.config().worlds().entrySet()) {
             World world = Bukkit.getWorld(en.getKey());
@@ -111,6 +133,7 @@ public final class Notifier implements Listener {
             WorldSettings s = en.getValue();
             boolean countdown = s.bool("notify.countdown.enabled"), bar = s.bool("notify.boss-bar.enabled");
             if (!countdown && !bar) continue;
+            if (!NotifyMath.announcesPhase(plugin.phases().effectiveMode(world))) continue;
             Optional<Duration> left = plugin.phases().timeUntilChange(world);
             if (left.isEmpty()) continue; // paused or clockless: nothing to count down
             PvpPhase phase = plugin.phases().phase(world);

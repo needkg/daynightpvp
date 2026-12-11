@@ -30,6 +30,7 @@ phase:
 # Told to the player whose hit was cancelled.
 pvp-blocked:
   daytime: "&8[&c&l!&8] &7Combate &cnão é permitido &7durante o dia"
+  disabled: "&8[&c&l!&8] &7Combate &cnão é permitido &7neste mundo"
   claim: "&8[&c&l!&8] &7Combate &cnão é permitido &7em terreno protegido"
   target-immune: "&8[&c&l!&8] &7Este jogador está &cimune &7ao combate"
   self-immune: "&8[&c&l!&8] &7Você está &cimune &7ao combate"
@@ -38,15 +39,15 @@ pvp-blocked:
 # Newbie and respawn protection.
 protection:
   # {0} = seconds
-  started: "&8[&a&l!&8] &7Você está protegido contra combate.\n&7Duração em segundos: &e{0}"
+  started: "&8[&a&l!&8] &7Você está protegido contra combate. Duração em segundos: &e{0}"
   ended: "&8[&e&l!&8] &7Sua proteção de combate &eacabou"
 
 # Money lost or won when a player kills another.
 death:
   # {0} = killer, {1} = amount lost
-  lose-money: "&8[&c&l!&8] &7Você foi &cderrotado &7por &b{0}.\n&7Dinheiro perdido: &e${1}"
+  lose-money: "&8[&c&l!&8] &7Você foi &cderrotado &7por &b{0}&7 e perdeu &e${1}&7."
   # {0} = victim, {1} = amount won
-  win-money: "&8[&a&l!&8] &7Você &aderrotou &b{0}.\n&7Dinheiro ganho: &e${1}"
+  win-money: "&8[&a&l!&8] &7Você &aderrotou &b{0}&7 e ganhou &e${1}&7."
 
 # /dnp status for administrators and the console.
 status:
@@ -54,6 +55,10 @@ status:
   # {0} = world, {1} = phase, {2} = PvP state, {3} = time left
   world: "<prefix> &7Mundo: &e{0}\n&7Fase: {1}\n&7Combate: {2}\n&7Tempo restante: &e{3}"
   none: "<prefix> &7Nenhum mundo é gerenciado ainda. Para adicionar algum, um administrador pode digitar &e/dnp&7 no jogo para abrir o menu e clicar em &fMundos&7."
+  # {0} = mundo, {1} = o que o combate foi definido como, {2} = tempo restante
+  override-timed: "<prefix> &7O combate em &e{0} &7foi definido por um administrador como {1}&7. Tempo restante: &e{2}&7."
+  # {0} = mundo, {1} = o que o combate foi definido como
+  override-open: "<prefix> &7O combate em &e{0} &7foi definido por um administrador como {1}&7. A mudança vale até um administrador removê-la."
   # What a player without administrator permission sees: only the world they are in.
   player:
     # {0} = the phase, colored
@@ -74,6 +79,8 @@ placeholders:
     night: "&cNoite"
   time-paused: "&7Pausado"
   world-unmanaged: "&7Não disponível"
+  ranking:
+    empty: "&7-"
 
 # Update notice shown to admins when they join.
 update:
@@ -93,6 +100,11 @@ commands:
     help: "Mostra esta lista de comandos."
     status: "Mostra a fase, se o combate é permitido e o tempo restante de todos os mundos gerenciados. Digite o nome de um mundo depois do comando para ver só esse mundo."
     reload: "Lê de novo os arquivos de configuração e de idioma e aplica tudo sem reiniciar o servidor. Os arquivos padrão que foram apagados são criados de novo."
+    pvp: "Liga ou desliga o combate em um mundo pelo tempo que você escolher, ou devolve ao mundo a regra normal com auto. Digite o nome do mundo, depois always, never ou auto e, se quiser, quanto tempo dura, por exemplo 30m, 2h ou 1h30m."
+    why: "Liga ou desliga o monitor que mostra no seu chat o motivo de cada golpe bloqueado entre jogadores. Digite o nome de um jogador depois do comando para ver só os golpes dele."
+    top: "Mostra o ranking de abates e mortes entre jogadores. Você pode digitar week ou all e o nome de um mundo para ver só esse mundo."
+    stats: "Mostra os abates e as mortes de um jogador em cada mundo. Digite o nome do jogador depois do comando."
+    ranking: "Gerencia o ranking. A palavra reset apaga os resultados de uma semana ou de todo o período, a palavra remove apaga os resultados de um jogador e deixa de contá-lo, e a palavra restore volta a contar esse jogador. Para apagar, é preciso digitar a palavra confirm no fim do comando."
     menu: "<prefix> &7Para abrir o menu em que você gerencia mundos, perfis, ranks e o idioma, digite &e/dnp&7."
   errors:
     not-found: "&8[&c&l!&8] &7Esse comando &cnão foi encontrado&7. Por favor, confira o que você digitou."
@@ -105,6 +117,108 @@ commands:
   world:
     # {0} = world
     not-configured: "<prefix> &7Mundo &e{0} &7não está &cconfigurado&7."
+
+# Mensagens do monitor de golpes bloqueados, /dnp why.
+why:
+  enabled: "<prefix> &7O monitor de golpes bloqueados agora está &aligado&7. Digite &e/dnp why&7 de novo para desligá-lo."
+  # {0} = jogador
+  enabled-filter: "<prefix> &7O monitor de golpes bloqueados agora está &aligado &7e mostra só os golpes de &b{0}&7. Digite &e/dnp why&7 de novo para desligá-lo."
+  disabled: "<prefix> &7O monitor de golpes bloqueados agora está &cdesligado&7."
+  console-only: "<prefix> &7O monitor de golpes bloqueados só pode ser usado dentro do jogo."
+  # {0} = o nome que foi digitado
+  player-not-found: "<prefix> &7O jogador &b{0} &7não está online."
+  # {0} = atacante, {1} = alvo, {2} = segundos de proteção restantes
+  cause:
+    self-immune: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi bloqueado porque &b{0} &ctem imunidade a combate e não pode atacar&7."
+    target-immune: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi bloqueado porque &b{1} &ctem imunidade a combate entre jogadores&7."
+    target-protected: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi bloqueado porque &b{1} &cestá protegido contra combate&7. Segundos restantes: &e{2}&7."
+    world-day-only: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi bloqueado porque &co combate só é permitido à noite neste mundo&7."
+    world-disabled: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi bloqueado porque &co combate está desativado neste mundo&7."
+    claim: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi bloqueado porque &cum dos dois está em um terreno protegido pelo GriefPrevention&7."
+    worldguard: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi bloqueado porque &co WorldGuard não permite combate neste local&7."
+    other-plugin: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi bloqueado por &coutro plugin&7, que não foi possível identificar."
+
+# Ligar ou desligar o combate por um tempo, /dnp pvp.
+override:
+  usage: "<prefix> &7Para usar este comando, digite &e/dnp pvp <mundo> always|never|auto&7 e, se quiser, quanto tempo dura, por exemplo &e30m&7, &e2h&7 ou &e1h30m&7. O tempo pode ser de um minuto a sete dias."
+  bad-duration: "<prefix> &7Esse tempo não é válido. Digite horas e minutos, por exemplo &e30m&7, &e2h&7 ou &e1h30m&7, de um minuto a sete dias."
+  # {0} = o nome que foi digitado
+  not-managed: "<prefix> &7O mundo &e{0} &7não é gerenciado, então o combate dele não pode ser alterado."
+  # {0} = mundo
+  none-to-clear: "<prefix> &7O mundo &e{0} &7não tem nenhuma mudança de combate para remover."
+  # {0} = mundo
+  cleared: "<prefix> &7A mudança de combate no mundo &e{0} &7foi removida. A regra normal do mundo voltou a valer."
+  # {0} = mundo, {1} = o que o combate foi definido como, {2} = quanto tempo dura
+  set-timed: "<prefix> &7O combate no mundo &e{0} &7agora está {1} &7por &e{2}&7."
+  # {0} = mundo
+  set-open: "<prefix> &7O combate no mundo &e{0} &7agora está {1}&7. Para remover esta mudança, digite &e/dnp pvp {0} auto&7."
+  state:
+    always: "&cpermitido o tempo todo"
+    never: "&aproibido"
+  units:
+    hour: "hora"
+    hours: "horas"
+    minute: "minuto"
+    minutes: "minutos"
+    and: "e"
+  # Dito aos jogadores do mundo.
+  announce:
+    # {0} = quanto tempo dura
+    always-timed: "&8[&c&l!&8] &7O combate agora está &cpermitido &7neste mundo por &e{0}&7."
+    always-open: "&8[&c&l!&8] &7O combate agora está &cpermitido &7neste mundo até um administrador remover esta mudança."
+    never-timed: "&8[&a&l!&8] &7O combate agora está &aproibido &7neste mundo por &e{0}&7."
+    never-open: "&8[&a&l!&8] &7O combate agora está &aproibido &7neste mundo até um administrador remover esta mudança."
+    ended: "&8[&e&l!&8] &7O combate neste mundo voltou a seguir a regra normal."
+
+# O ranking de abates e mortes, /dnp top, /dnp stats e /dnp ranking.
+ranking:
+  # Dito aos administradores.
+  disabled: "<prefix> &7O ranking está desligado. Para ligá-lo, mude &eenabled&7 para &etrue&7 na seção &eranking&7 do arquivo &econfig.yml&7 e digite &e/dnp reload&7."
+  unavailable: "<prefix> &7O ranking não está disponível agora. Veja o motivo no console do servidor e tente de novo mais tarde."
+  error: "<prefix> &cO ranking não conseguiu concluir esse comando&7. Veja o motivo no console do servidor."
+  usage: "<prefix> &7Para gerenciar o ranking, digite &e/dnp ranking reset <week|all> [mundo]&7, &e/dnp ranking remove <jogador>&7 ou &e/dnp ranking restore <jogador>&7."
+  stats-usage: "<prefix> &7Para ver os resultados de um jogador, digite &e/dnp stats <jogador>&7."
+  # {0} = jogador
+  player-unknown: "<prefix> &7Nenhum jogador chamado &b{0} &7está no ranking."
+  scope:
+    all: "todos os mundos"
+  period:
+    week: "esta semana"
+    all: "todo o período"
+  # Dito a jogadores e administradores.
+  top:
+    disabled: "&7O ranking está desligado neste servidor."
+    unavailable: "&7O ranking não está disponível agora. Tente de novo mais tarde."
+    empty: "&7Ainda não há ninguém no ranking."
+    # {0} = mundo
+    world-unknown: "&7O mundo &e{0} &7não tem ranking."
+    # {0} = escopo, {1} = período
+    header: "&8[&e&l!&8] &7Ranking de &e{0}&7, &e{1}&7:"
+    # {0} = posição, {1} = jogador, {2} = abates, {3} = mortes
+    line: "&e{0}. &b{1} &8- &7Abates: &e{2} &7Mortes: &e{3}"
+  top-usage: "&7Para ver o ranking, digite &e/dnp top&7 e, se quiser, a palavra &eweek&7 ou &eall&7 e o nome de um mundo."
+  stats:
+    # {0} = jogador
+    header: "<prefix> &7Estes são os resultados de &b{0}&7."
+    # {0} = jogador
+    none: "<prefix> &b{0} &7ainda não tem resultados no ranking."
+    # {0} = mundo, {1} = abates, {2} = mortes
+    world-line: "&7Mundo: &e{0} &7Abates: &e{1} &7Mortes: &e{2}"
+    # {0} = abates, {1} = mortes
+    total-line: "&7Total em todos os mundos. Abates: &e{0} &7Mortes: &e{1}"
+  reset:
+    # {0} = escopo, {1} = período, {2} = o comando a digitar de novo
+    confirm-needed: "<prefix> &7Isto apaga os resultados de &e{0}&7 em &e{1}&7 e não pode ser desfeito. Para confirmar, digite &e{2}&7."
+    # {0} = quantidade de registros apagados
+    done: "<prefix> &aOs resultados foram apagados&7. Registros apagados: &e{0}&7."
+  remove:
+    # {0} = jogador, {1} = o comando a digitar de novo
+    confirm-needed: "<prefix> &7Isto apaga todos os resultados de &b{0}&7 e deixa de contá-lo, e não pode ser desfeito. Para confirmar, digite &e{1}&7."
+    # {0} = jogador
+    done: "<prefix> &aOs resultados de &b{0} &aforam apagados&7. Eles não serão contados até você digitar &e/dnp ranking restore {0}&7."
+  restore:
+    # {0} = jogador
+    done: "<prefix> &b{0} &7voltará a ser contado no ranking. Os resultados que foram apagados não voltam."
 
 # Settings menu opened by /dnp.
 gui:
@@ -131,6 +245,9 @@ gui:
     ranks:
       label: "Ranks"
       description: "&7Permite que os jogadores que têm a permissão de um rank recebam as vantagens dele neste mundo."
+    ranking:
+      label: "Ranking de abates"
+      description: "&7Define como os abates e as mortes entre jogadores são contados no ranking neste mundo."
 
   # One entry per setting. "zero" says what a value of 0 means, where 0 is special.
   # Descriptions are gray; quantities in them are yellow and return to gray.
@@ -278,6 +395,11 @@ gui:
       enabled:
         label: "Ranks neste mundo"
         description: "&7Quando ativado, os jogadores que têm a permissão de um rank recebem as vantagens dele neste mundo. Quando desativado, os ranks são ignorados aqui e todos os jogadores usam os valores do próprio mundo."
+    ranking:
+      repeat-kill-minutes:
+        label: "Minutos entre mortes da mesma dupla"
+        description: "&7Quantos minutos precisam passar para que o mesmo jogador matando o mesmo jogador de novo conte no ranking. Isso impede que dois jogadores se matem em turnos para subir no ranking."
+        zero: "Todas as mortes contam"
 
   # Names of the choices offered by settings with a list of options.
   options:
@@ -532,32 +654,32 @@ gui:
   feedback:
     permission-lost: "<prefix> &7Você não tem mais &cpermissão &7para usar este menu."
     # {0} = setting, {1} = new value
-    saved: "<prefix> &aA alteração foi salva.\n&7Configuração: &f{0}\n&7Valor: {1}"
+    saved: "<prefix> &aA alteração foi salva. &f{0} &7agora é {1}&7."
     # {0} = setting
-    restored: "<prefix> &aA configuração foi restaurada ao padrão.\n&7Configuração: &f{0}"
+    restored: "<prefix> &aA configuração &f{0}&a foi restaurada ao padrão."
     # {0} = setting
-    restored-rank: "<prefix> &aO rank deixou de definir este valor, então os jogadores com ele voltam a usar o valor do mundo.\n&7Configuração: &f{0}"
+    restored-rank: "<prefix> &aO rank deixou de definir &f{0}&a, então os jogadores com ele voltam a usar o valor do mundo."
     save-failed: "<prefix> &cNão foi possível salvar a alteração&7, então nada foi mudado. Por favor, confira se o arquivo é válido e se o servidor consegue gravá-lo, e tente novamente. O console do servidor tem os detalhes."
     target-gone: "<prefix> &7O mundo, perfil ou rank que você estava editando &cnão existe mais&7, então nada foi alterado. Você voltou ao menu."
     # {0} = world, {1} = profile
-    world-added: "<prefix> &aO mundo foi adicionado.\n&7Mundo: &e{0}\n&7Perfil: &e{1}"
+    world-added: "<prefix> &aO mundo &e{0} &afoi adicionado com o perfil &e{1}&a."
     # {0} = world
-    world-removed: "<prefix> &aO mundo foi removido.\n&7Mundo: &e{0}\n&7O arquivo dele foi movido para a pasta &eworlds/.removed&7, e você pode restaurá-lo manualmente."
+    world-removed: "<prefix> &aO mundo &e{0} &afoi removido. &7O arquivo dele foi movido para a pasta &eworlds/.removed&7, e você pode restaurá-lo manualmente."
     # {0} = world, {1} = profile
-    profile-changed: "<prefix> &aO perfil do mundo foi alterado.\n&7Mundo: &e{0}\n&7Perfil: &e{1}"
+    profile-changed: "<prefix> &aO perfil do mundo &e{0} &afoi alterado para &e{1}&a."
     # {0} = world
     world-unreadable: "<prefix> &7O arquivo do mundo &e{0}&7 &cnão pôde ser lido&7, então o mundo não pode ser alterado. Por favor, corrija o arquivo e recarregue o plugin, ou remova o mundo na lista de mundos."
     # {0} = world
     world-already-removed: "<prefix> &7O arquivo do mundo &e{0}&7 &cnão existe mais&7, então não havia nada para remover. A lista de mundos foi atualizada."
     # {0} = profile
-    profile-created: "<prefix> &aO perfil foi criado.\n&7Perfil: &e{0}\n&7Para usá-lo, abra um mundo e escolha este perfil."
+    profile-created: "<prefix> &aO perfil &e{0} &afoi criado. &7Para usá-lo, abra um mundo e escolha este perfil."
     # {0} = original profile, {1} = copy
-    duplicated: "<prefix> &aO perfil foi duplicado.\n&7Original: &e{0}\n&7Cópia: &e{1}"
+    duplicated: "<prefix> &aO perfil &e{0} &afoi duplicado como &e{1}&a."
     # {0} = profile
-    deleted: "<prefix> &aO perfil foi excluído.\n&7Perfil: &e{0}\n&7O arquivo dele foi movido para a pasta &eprofiles/.removed&7, e você pode restaurá-lo manualmente."
+    deleted: "<prefix> &aO perfil &e{0} &afoi excluído. &7O arquivo dele foi movido para a pasta &eprofiles/.removed&7, e você pode restaurá-lo manualmente."
     delete-blocked-default: "<prefix> &7O perfil &edefault&7 &cnão pode ser excluído&7. Ele é o perfil com que os mundos novos começam. Digite &e/dnp&7 para abrir o menu de novo."
     # {0} = profile, {1} = the worlds that use it, one per line
-    delete-blocked-in-use: "<prefix> &7Este perfil &cnão pode ser excluído&7 enquanto mundos o usam.\n&7Perfil: &e{0}\n&7Usado por:\n{1}\n&7Por favor, troque primeiro o perfil desses mundos e tente novamente. Digite &e/dnp&7 para abrir o menu de novo."
+    delete-blocked-in-use: "<prefix> &7O perfil &e{0}&7 &cnão pode ser excluído&7 enquanto estes mundos o usam:\n{1}\n&7Por favor, troque primeiro o perfil desses mundos e tente novamente. Digite &e/dnp&7 para abrir o menu de novo."
     # {0} = profile
     profile-file-gone: "<prefix> &7O arquivo do perfil &e{0}&7 &cnão existe mais&7, então nada foi alterado. A lista de perfis foi atualizada."
     # Written for any kind of name, so the names of ranks can use it too
@@ -565,12 +687,12 @@ gui:
     # {0} = the name typed
     name-taken: "<prefix> &7O nome &e{0}&7 &cjá está em uso&7. Por favor, digite um nome diferente."
     # {0} = rank
-    rank-created: "<prefix> &aO rank foi criado.\n&7Rank: &e{0}\n&7Por favor, defina a prioridade e os valores dele na tela que foi aberta e conceda aos jogadores a permissão mostrada nela."
+    rank-created: "<prefix> &aO rank &e{0} &afoi criado. &7Por favor, defina a prioridade e os valores dele na tela que foi aberta e conceda aos jogadores a permissão mostrada nela."
     # {0} = original rank, {1} = copy
-    rank-duplicated: "<prefix> &aO rank foi duplicado.\n&7Original: &e{0}\n&7Cópia: &e{1}\n&7A cópia começa com a mesma prioridade do original."
+    rank-duplicated: "<prefix> &aO rank &e{0} &afoi duplicado como &e{1}&a. &7A cópia começa com a mesma prioridade do original."
     # {0} = rank
-    rank-deleted: "<prefix> &aO rank foi excluído.\n&7Rank: &e{0}\n&7O arquivo dele foi movido para a pasta &eranks/.removed&7, e você pode restaurá-lo manualmente."
+    rank-deleted: "<prefix> &aO rank &e{0} &afoi excluído. &7O arquivo dele foi movido para a pasta &eranks/.removed&7, e você pode restaurá-lo manualmente."
     # {0} = language code
-    language-changed: "<prefix> &aO idioma foi alterado.\n&7Idioma: &e{0}"
+    language-changed: "<prefix> &aO idioma foi alterado para &e{0}&a."
     # {0} = language code
     language-file-gone: "<prefix> &7O arquivo do idioma &e{0}&7 &cnão existe mais&7, então nada foi alterado. A lista de idiomas foi atualizada."

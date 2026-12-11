@@ -19,6 +19,7 @@ public final class Integrations {
     private Predicate<Location> claims = l -> false;
     private Predicate<Location> dayFlag = l -> false;
     private boolean vault;
+    private boolean worldGuard;
 
     public Integrations(DayNightPvP plugin) {
         this.plugin = plugin;
@@ -30,6 +31,7 @@ public final class Integrations {
         try {
             WorldGuardHook.registerFlag();
             dayFlag = new WorldGuardHook();
+            worldGuard = true;
         } catch (Throwable t) {
             warn("WorldGuard", "the allow-pvp-on-day flag is unavailable", t);
         }
@@ -74,6 +76,18 @@ public final class Integrations {
 
     public boolean dayFlagAllows(Location location) {
         return guarded("WorldGuard", "the allow-pvp-on-day flag is unavailable", dayFlag, location);
+    }
+
+    /** Whether a WorldGuard region forbids combat here; false when WorldGuard is missing or fails. */
+    public boolean pvpFlagDenies(Location location) {
+        if (!worldGuard) return false;
+        try {
+            return WorldGuardHook.pvpDenied(location);
+        } catch (Throwable t) {
+            worldGuard = false;
+            warn("WorldGuard", "the pvp flag lookup is unavailable", t);
+            return false;
+        }
     }
 
     private boolean guarded(String name, String effect, Predicate<Location> hook, Location location) {

@@ -35,7 +35,7 @@ public final class ConfigStore {
      */
     public record Loaded(String language, boolean updateChecker, Map<String, WorldSettings> worlds,
                          Set<String> brokenWorlds, List<String> warnings, Map<String, Rank> ranks,
-                         Map<String, Map<String, Object>> profiles) {
+                         Map<String, Map<String, Object>> profiles, RankingConfig ranking) {
     }
 
     private ConfigStore() {
@@ -54,6 +54,7 @@ public final class ConfigStore {
 
         String language = "en-US";
         boolean updateChecker = true;
+        RankingConfig ranking = RankingConfig.defaults();
         File configFile = new File(dir, "config.yml");
         if (configFile.isFile()) {
             YamlConfiguration y = read(configFile, warnings);
@@ -69,6 +70,7 @@ public final class ConfigStore {
                 } else if (y.contains("update-checker")) {
                     warnings.add("config.yml: update-checker must be true or false, using true");
                 }
+                ranking = RankingConfig.read(y, warnings);
             }
         }
 
@@ -110,7 +112,7 @@ public final class ConfigStore {
             }
         }
         return new Loaded(language, updateChecker, worlds, broken, warnings, loadRanks(dir, previous, warnings),
-                Map.copyOf(profiles));
+                Map.copyOf(profiles), ranking);
     }
 
     private static Map<String, Rank> loadRanks(File dir, Loaded previous, List<String> warnings) {

@@ -26,6 +26,11 @@ public final class NotifyMath {
         return (d.toMillis() + 999) / 1000;
     }
 
+    /** Phase notices say whether combat turns on or off, which is only true while combat follows the clock. */
+    public static boolean announcesPhase(String effectiveMode) {
+        return effectiveMode.equals("cycle");
+    }
+
     public static int ticks(double seconds) {
         return (int) Math.round(seconds * 20);
     }

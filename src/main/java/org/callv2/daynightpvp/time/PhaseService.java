@@ -61,6 +61,7 @@ public final class PhaseService implements Listener {
     private Map<String, WorldSettings> settings = Map.of();
     private Map<String, String> leaders = Map.of();
     private Map<String, CustomClock> clocks = Map.of();
+    private final PvpOverrides overrides = new PvpOverrides();
     private BukkitTask task;
     private long ticks;
 
@@ -80,6 +81,7 @@ public final class PhaseService implements Listener {
     /** Applies a freshly loaded configuration; worlds that stay managed keep their phase and are not renotified. */
     public void reload(Map<String, WorldSettings> worlds) {
         settings = worlds;
+        overrides.retainOnly(worlds.keySet());
         warned.clear();
         refresh();
         check();
@@ -107,11 +109,50 @@ public final class PhaseService implements Listener {
         return PhaseMath.phase(src.getTime(), dayEnd(settings.get(src.getName())));
     }
 
+    /** The pvp mode that rules the world right now: cycle, always or never. */
+    public String effectiveMode(World world) {
+        WorldSettings s = settings.get(world.getName());
+        if (s == null) return "always";
+        return overrides.get(world.getName(), System.currentTimeMillis())
+                .map(e -> e.mode() == PvpOverrides.Mode.ALWAYS ? "always" : "never")
+                .orElseGet(() -> s.string("pvp.mode"));
+    }
+
+    /** Forces combat on or off in a managed world until {@code forOrNull} has passed, or until it is cleared when null. */
+    public void setOverride(World world, PvpOverrides.Mode mode, Duration forOrNull) {
+        long now = System.currentTimeMillis();
+        overrides.set(world.getName(), mode, forOrNull == null ? 0 : now + forOrNull.toMillis());
+    }
+
+    public boolean clearOverride(World world) {
+        return overrides.clear(world.getName());
+    }
+
+    public Optional<PvpOverrides.Entry> override(World world) {
+        return overrides.get(world.getName(), System.currentTimeMillis());
+    }
+
+    /** Time until the override of the world ends; empty when there is none or it has no end. */
+    public Optional<Duration> overrideTimeLeft(World world) {
+        long ms = overrides.remainingMs(world.getName(), System.currentTimeMillis());
+        return ms > 0 ? Optional.of(Duration.ofMillis(ms)) : Optional.empty();
+    }
+
+    /** Worlds whose override ended since the last call. */
+    public List<World> expireOverrides() {
+        List<World> ended = new ArrayList<>();
+        for (String name : overrides.expire(System.currentTimeMillis())) {
+            World w = Bukkit.getWorld(name);
+            if (w != null) ended.add(w);
+        }
+        return ended;
+    }
+
     /** Whether the world rules allow PvP right now (zones, protections and plugins are not considered). */
     public boolean pvpAllowed(World world) {
         WorldSettings s = settings.get(world.getName());
         if (s == null) return true;
-        String mode = s.string("pvp.mode");
+        String mode = effectiveMode(world);
         if (source(world) == null) return !mode.equals("never"); // no clock to cycle on
         return PhaseMath.allowed(mode, phase(world));
     }
@@ -141,6 +182,7 @@ public final class PhaseService implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onWorldUnload(WorldUnloadEvent e) {
+        overrides.clear(e.getWorld().getName());
         later();
     }
 

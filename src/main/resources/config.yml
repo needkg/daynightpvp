@@ -9,3 +9,29 @@ update-checker: true
 
 # The language of the plugin's messages. Use en-US, pt-BR or the name of any file you add to lang/<code>.yml.
 language: en-US
+
+# The leaderboard of kills and deaths between players. Use /dnp top to see it.
+ranking:
+  # When true, kills and deaths between players are counted for the leaderboard. Set it to false to turn the leaderboard off.
+  enabled: true
+  # The time zone that decides when each week of the leaderboard starts and ends, for example UTC or America/Sao_Paulo.
+  timezone: UTC
+  # How many weeks of weekly results are kept. The results of all time are always kept.
+  retention-weeks: 12
+
+# Where the leaderboard is stored. These settings only matter when the leaderboard is enabled.
+database:
+  # The kind of database: sqlite, mysql or mariadb. The value sqlite needs no setup and stores the leaderboard in the file data/dnp.db inside the plugin folder.
+  type: sqlite
+  # The address of the database server. It is only used when the type is mysql or mariadb.
+  host: localhost
+  # The port of the database server. It is only used when the type is mysql or mariadb.
+  port: 3306
+  # The name of the database. It is only used when the type is mysql or mariadb.
+  name: daynightpvp
+  # The user that connects to the database. It is only used when the type is mysql or mariadb.
+  user: root
+  # The password of that user. It is only used when the type is mysql or mariadb.
+  password: ""
+  # Text placed before the name of every table, so that several servers can share one database.
+  table-prefix: dnp_

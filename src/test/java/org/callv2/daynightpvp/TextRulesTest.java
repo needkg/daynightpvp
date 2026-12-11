@@ -34,7 +34,7 @@ class TextRulesTest {
     /** The prefix ends in dark gray, so the text after it must set its own color. */
     private static final Pattern PREFIXED_MESSAGE = Pattern.compile("<prefix> &(?:[0-9a-f]|#[0-9a-fA-F]{6}).*", Pattern.DOTALL);
     /** Fragments inserted into commands.help.line, so they are not messages by themselves. */
-    private static final List<String> HELP_DESCRIPTIONS = List.of("commands.help.help", "commands.help.status", "commands.help.reload");
+    private static final List<String> HELP_DESCRIPTIONS = List.of("commands.help.help", "commands.help.status", "commands.help.reload", "commands.help.pvp", "commands.help.why", "commands.help.top", "commands.help.stats", "commands.help.ranking");
     private static final List<String> PLAYER_GROUPS = List.of("phase", "pvp-blocked", "protection", "death", "placeholders");
 
     private static String resourceText(String path) throws IOException {
@@ -120,7 +120,7 @@ class TextRulesTest {
         for (String code : CODES) {
             YamlConfiguration y = lang(code);
             for (String key : y.getKeys(true)) {
-                if (y.isString(key) && y.getString(key).contains("&b{") && !key.startsWith("death.")) {
+                if (y.isString(key) && y.getString(key).contains("&b{") && !key.startsWith("death.") && !key.startsWith("why.") && !key.startsWith("ranking.")) {
                     bad.add(code + ": " + key + " colors a value aqua, which is reserved for player names");
                 }
             }

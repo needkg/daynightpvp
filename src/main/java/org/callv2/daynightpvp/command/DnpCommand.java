@@ -13,7 +13,6 @@ import org.callv2.daynightpvp.time.PhaseService;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /** /dnp (alias /daynightpvp): {@link Route} decides what each sender may do. */
 public final class DnpCommand implements CommandExecutor, TabCompleter {
@@ -28,8 +27,10 @@ public final class DnpCommand implements CommandExecutor, TabCompleter {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         boolean admin = sender.hasPermission("dnp.admin");
         boolean status = admin || sender.hasPermission("dnp.status");
+        boolean top = admin || sender.hasPermission("dnp.top");
         // Route only answers with a player action (menu, own status, cancel) for a Player
-        switch (Route.of(sender instanceof Player, admin, status, args)) {
+        Route.Action action = Route.of(sender instanceof Player, admin, status, top, args);
+        switch (action) {
             case HELP -> help(sender);
             case STATUS_ALL -> statusAll(sender, args);
             case STATUS_OWN -> statusOwn((Player) sender);
@@ -38,6 +39,9 @@ public final class DnpCommand implements CommandExecutor, TabCompleter {
             case CANCEL -> {
                 if (!plugin.gui().prompt().cancel((Player) sender)) say(sender, "commands.errors.not-found");
             }
+            case WHY -> WhyCommand.run(plugin, sender, args);
+            case PVP -> PvpCommand.run(plugin, sender, args);
+            case TOP, STATS, RANKING -> RankingCommands.run(plugin, sender, action, args);
             case DENIED -> say(sender, "commands.errors.no-permission");
             case NOT_FOUND -> say(sender, "commands.errors.not-found");
         }
@@ -49,6 +53,11 @@ public final class DnpCommand implements CommandExecutor, TabCompleter {
         line(sender, "/dnp help", "commands.help.help");
         line(sender, "/dnp status [world]", "commands.help.status");
         line(sender, "/dnp reload", "commands.help.reload");
+        line(sender, "/dnp pvp <world> always|never|auto [duration]", "commands.help.pvp");
+        line(sender, "/dnp why [player]", "commands.help.why");
+        line(sender, "/dnp top [week|all] [world]", "commands.help.top");
+        line(sender, "/dnp stats <player>", "commands.help.stats");
+        line(sender, "/dnp ranking reset|remove|restore", "commands.help.ranking");
         // only an administrator or the console reaches help, and the console has no menu to open
         if (sender instanceof Player) say(sender, "commands.help.menu");
     }
@@ -77,6 +86,7 @@ public final class DnpCommand implements CommandExecutor, TabCompleter {
         say(sender, "status.header");
         for (World w : worlds) {
             say(sender, "status.world", w.getName(), StatusText.phase(plugin, w), StatusText.pvp(plugin, w), StatusText.timeLeft(plugin, w));
+            StatusText.override(plugin, w).ifPresent(sender::sendMessage);
         }
     }
 
@@ -101,12 +111,22 @@ public final class DnpCommand implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             if (admin) options.add("help");
             if (admin || sender.hasPermission("dnp.status")) options.add("status");
-            if (admin) options.add("reload");
+            if (admin) options.addAll(List.of("reload", "pvp", "why", "stats", "ranking"));
+            if (admin || sender.hasPermission("dnp.top")) options.add("top");
         } else if (args.length == 2 && admin && args[0].equalsIgnoreCase("status")) {
             options.addAll(plugin.config().worlds().keySet());
+        } else if (args.length >= 2 && (admin || sender.hasPermission("dnp.top")) && args[0].equalsIgnoreCase("top")) {
+            return RankingCommands.tab(plugin, Route.Action.TOP, args);
+        } else if (args.length >= 2 && admin && args[0].equalsIgnoreCase("stats")) {
+            return RankingCommands.tab(plugin, Route.Action.STATS, args);
+        } else if (args.length >= 2 && admin && args[0].equalsIgnoreCase("ranking")) {
+            return RankingCommands.tab(plugin, Route.Action.RANKING, args);
+        } else if (args.length >= 2 && admin && args[0].equalsIgnoreCase("pvp")) {
+            return PvpCommand.tab(plugin, args);
+        } else if (args.length == 2 && admin && args[0].equalsIgnoreCase("why")) {
+            options.addAll(CommandText.onlinePlayers());
         }
-        String typed = args.length == 0 ? "" : args[args.length - 1].toLowerCase(Locale.ROOT);
-        return options.stream().filter(o -> o.toLowerCase(Locale.ROOT).startsWith(typed)).toList();
+        return CommandText.matching(options, args.length == 0 ? "" : args[args.length - 1]);
     }
 
     private void say(CommandSender sender, String key, Object... args) {

@@ -58,6 +58,11 @@ public final class Protection implements Listener {
         return respawn.containsKey(p.getUniqueId()) || newbie.containsKey(p.getUniqueId());
     }
 
+    /** Seconds left of the longer of the player's protections; 0 when they have none. */
+    public int remainingSeconds(Player p) {
+        return Math.max(respawn.getOrDefault(p.getUniqueId(), 0), newbie.getOrDefault(p.getUniqueId(), 0));
+    }
+
     /** Ends the player's protection early (they attacked); tells them only if they had any. */
     public void end(Player p) {
         boolean had = respawn.remove(p.getUniqueId()) != null;
