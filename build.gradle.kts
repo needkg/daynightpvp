@@ -5,6 +5,16 @@ plugins {
 
 group = "org.callv2"
 
+// pluginVersion (gradle.properties) is the release number. A build is a snapshot unless -Pver=vX.Y.Z asks for
+// that release; CI appends its run number (or -PbuildNumber=<n>) so each uploaded jar can be told apart.
+val ver = findProperty("ver") as String?
+val buildNumber = (findProperty("buildNumber") as String?) ?: System.getenv("GITHUB_RUN_NUMBER")
+version = when {
+    ver != null && ver.startsWith("v") -> ver.drop(1)
+    ver != null -> "${ver.replace('/', '-')}-SNAPSHOT"
+    else -> "${property("pluginVersion")}-SNAPSHOT" + (buildNumber?.let { "-$it" } ?: "")
+}
+
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(25)
 }
