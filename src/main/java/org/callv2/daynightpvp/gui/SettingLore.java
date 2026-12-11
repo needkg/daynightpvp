@@ -95,6 +95,7 @@ final class SettingLore {
             String zero = zeroText(lang, s);
             if (zero != null) details.add(lang.get("gui.lore.when-zero", zero));
         }
+        details.add(lang.get("gui.lore.file-name", s.key()));
 
         List<String> options = new ArrayList<>();
         if (s.type() == Setting.Type.ENUM) {

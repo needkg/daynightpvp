@@ -327,6 +327,9 @@ gui:
       mode:
         label: "Modo de PvP"
         description: "&7Define quando os jogadores podem lutar entre si neste mundo. 'Segue o dia e a noite' permite combate só à noite, 'Sempre ligado' permite a qualquer hora e 'Sempre desligado' nunca permite."
+      block-traps:
+        label: "Proteção contra dispensers"
+        description: "&7Quando ligado, uma poção, uma flecha ou uma bola de fogo lançada por um dispenser não machuca os jogadores enquanto o combate está desligado neste mundo, e nunca machuca um jogador protegido ou imune. Quando desligado, os dispensers sempre machucam. Jogadores que atiram uns nos outros não são afetados por esta configuração."
       keep:
         hotbar:
           label: "Itens mantidos na barra de atalhos (porcentagem)"
@@ -650,6 +653,8 @@ gui:
     no-worlds-to-add: "&7Não há mais mundos carregados para adicionar."
     # {0} = number of worlds a change to the profile reaches
     affects-worlds: "&7Mundos afetados: &e{0}"
+    # {0} = a configuração como escrita nos arquivos, por exemplo pvp.block-traps
+    file-name: "&7Nome no arquivo: &e{0}"
     duplicate-profile: "&7Cria uma cópia deste perfil com todos os valores dele. O nome da cópia será pedido no chat."
     click-duplicate: "&7Clique para duplicar este perfil."
     delete-profile: "&7Exclui este perfil e move o arquivo dele para a pasta &eprofiles/.removed&7, e você pode restaurá-lo manualmente."

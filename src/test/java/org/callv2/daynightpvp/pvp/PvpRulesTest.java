@@ -54,4 +54,15 @@ class PvpRulesTest {
         assertTrue(Result.ALLOW_FLAG.allowed());
         assertFalse(Result.BLOCK_CLAIM.allowed());
     }
+
+    /** A dispenser has no attacker, so the attacker facts are all false and only the victim's side counts. */
+    @Test
+    void aDispenserIsHeldToTheVictimsProtectionOnly() {
+        assertEquals(Result.BLOCK_WORLD, with(false, false, false, false, false, false, false));
+        assertEquals(Result.ALLOW_FLAG, with(false, false, false, false, true, false, false));
+        assertEquals(Result.BLOCK_VICTIM_PROTECTED, with(false, false, true, false, false, true, false));
+        assertEquals(Result.BLOCK_VICTIM_IMMUNE, with(false, true, false, false, false, true, false));
+        assertEquals(Result.BLOCK_CLAIM, with(false, false, false, false, false, true, true));
+        assertEquals(Result.ALLOW, PvpRules.decide(NIGHT));
+    }
 }

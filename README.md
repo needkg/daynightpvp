@@ -68,6 +68,8 @@ Install only that jar, never the one that ends in `-plain.jar`. The 1.x code liv
 
 ## Metrics
 
+DayNightPvP sends anonymous usage statistics to [bStats](https://bstats.org/plugin/bukkit/DayNightPvP/19067/). Besides the data bStats collects for every plugin, it reports only how many worlds are managed, how many worlds use each combat mode, which features are turned on in at least one world, how many tiers exist, whether the language is one of the bundled ones, and which of WorldGuard, GriefPrevention, Vault and PlaceholderAPI are running. It never sends names of worlds, profiles, tiers or players. To turn it off, set `enabled` to `false` in `plugins/bStats/config.yml`.
+
 [<img src="https://bstats.org/signatures/bukkit/daynightpvp.svg">](https://bstats.org/plugin/bukkit/DayNightPvP/19067/)
 
 ## Support

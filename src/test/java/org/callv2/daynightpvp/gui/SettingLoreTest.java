@@ -62,6 +62,24 @@ class SettingLoreTest {
     }
 
     @Test
+    void everySettingShowsItsNameInTheFile() {
+        EditTarget t = world(Map.of(), Map.of());
+        for (Setting s : Settings.ALL) {
+            assertTrue(plain(SettingLore.lore(EN, s, t)).contains("Name in the file: " + s.key()), s.key());
+            assertTrue(plain(SettingLore.lore(PT, s, t)).contains("Nome no arquivo: " + s.key()), s.key());
+        }
+    }
+
+    @Test
+    void theNameInTheFileIsYellowAndComesAfterTheOtherDetails() {
+        List<String> lore = SettingLore.lore(EN, Settings.get("protection.newbie-seconds"), world(Map.of(), Map.of()));
+        int name = lore.indexOf("§7Name in the file: §eprotection.newbie-seconds");
+        assertTrue(name > 0);
+        assertTrue(plain(lore).get(name - 1).startsWith("When zero"), "after the other details");
+        assertEquals(Lore.SEPARATOR, lore.get(name + 1));
+    }
+
+    @Test
     void blocksAreDescriptionDetailsAndClickHints() {
         EditTarget t = world(Map.of("pvp.keep.split-stacks", true), Map.of());
         List<String> lore = SettingLore.lore(EN, Settings.get("pvp.keep.split-stacks"), t);
