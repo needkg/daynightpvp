@@ -73,6 +73,17 @@ public final class ConfigFiles {
         return target;
     }
 
+    /** The parsed YAML file, or null when it cannot be read or is not valid YAML. */
+    public static YamlConfiguration tryLoad(File file) {
+        YamlConfiguration y = new YamlConfiguration();
+        try {
+            y.load(file);
+            return y;
+        } catch (IOException | InvalidConfigurationException e) {
+            return null;
+        }
+    }
+
     public static void set(File dataDir, Folder folder, String name, String key, Object value) throws IOException {
         setIn(file(dataDir, folder, name), key, value);
     }

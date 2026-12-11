@@ -1,6 +1,5 @@
 package org.callv2.daynightpvp.config;
 
-import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -69,13 +68,8 @@ public final class Bootstrap {
     static boolean is1x(File dir) {
         File f = new File(dir, "config.yml");
         if (!f.isFile()) return false;
-        YamlConfiguration y = new YamlConfiguration();
-        try {
-            y.load(f);
-        } catch (IOException | InvalidConfigurationException e) {
-            return false;
-        }
-        return y.contains("version") && !y.contains("config-version");
+        YamlConfiguration y = ConfigFiles.tryLoad(f);
+        return y != null && y.contains("version") && !y.contains("config-version");
     }
 
     /** Moves config.yml and lang/ into backup-1.x (or backup-1.x-2, ...: an existing backup is never touched). */

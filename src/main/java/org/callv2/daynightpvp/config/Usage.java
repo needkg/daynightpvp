@@ -27,9 +27,4 @@ public final class Usage {
                         .thenComparing(p -> p.toLowerCase(Locale.ROOT)).thenComparing(Comparator.naturalOrder()))
                 .toList();
     }
-
-    /** The first {@code max} names; the caller computes "and N more" from {@code names.size() - max}. */
-    public static List<String> limit(List<String> names, int max) {
-        return names.subList(0, Math.min(max, names.size()));
-    }
 }
