@@ -174,9 +174,14 @@ override:
   units:
     hour: "hour"
     hours: "hours"
+    # Used after 2 to 4 only when three-forms is true, as in Russian.
+    hours-few: "hours"
     minute: "minute"
     minutes: "minutes"
+    minutes-few: "minutes"
     and: "and"
+    # "true" when the language has a different word after 1, after 2 to 4 and after 5 or more, as Russian does.
+    three-forms: "false"
   # Told to the players of the world.
   announce:
     # {0} = how long it lasts

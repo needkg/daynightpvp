@@ -39,7 +39,7 @@ class ServerStatsTest {
 
     @Test
     void aLanguageTheAdministratorMadeIsNeverSent() {
-        Set<String> bundled = Set.of("en-US", "pt-BR");
+        Set<String> bundled = Set.of("en-US", "pt-BR", "es-ES", "ru-RU");
         assertEquals("pt-BR", ServerStats.language("pt-BR", bundled::contains));
         assertEquals("custom", ServerStats.language("my-own-language", bundled::contains));
     }

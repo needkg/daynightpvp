@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Texts admins and players read are written for them, not for whoever debugs the plugin. */
 class TextRulesTest {
 
-    private static final List<String> CODES = List.of("en-US", "pt-BR");
+    private static final List<String> CODES = List.of("en-US", "pt-BR", "es-ES", "ru-RU");
     /** Distributed files outside lang/ and the generated default profile. */
     private static final List<String> STATIC_FILES = List.of("config.yml", "worlds/world.yml", "tiers/vip.yml", "plugin.yml");
     private static final Pattern IMPLEMENTATION_TERM = Pattern.compile(

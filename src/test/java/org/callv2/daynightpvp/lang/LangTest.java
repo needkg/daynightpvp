@@ -46,7 +46,7 @@ class LangTest {
     @Test
     void everyBundledLanguageIsValidAndOnlyUsesKeysKnownToEnglish() throws IOException {
         Set<String> en = keys("en-US");
-        assertEquals(en, keys("pt-BR"), "pt-BR must have exactly the keys of en-US");
+        for (String code : List.of("pt-BR", "es-ES", "ru-RU")) assertEquals(en, keys(code), code + " must have exactly the keys of en-US");
         assertTrue(en.contains("pvp-blocked.daytime"));
         assertTrue(en.contains("placeholders.pvp.disabled"));
     }

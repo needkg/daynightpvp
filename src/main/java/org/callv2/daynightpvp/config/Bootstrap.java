@@ -13,7 +13,7 @@ import java.util.List;
 /** Default-file work: archive a 1.x configuration on first start, and create any default file that is missing (also on reload). */
 public final class Bootstrap {
 
-    public static final List<String> BUNDLED_LANGS = List.of("en-US", "pt-BR");
+    public static final List<String> BUNDLED_LANGS = List.of("en-US", "pt-BR", "es-ES", "ru-RU");
     private static final String DEFAULT_PROFILE_FILE = "profiles/" + ConfigStore.DEFAULT_PROFILE + ".yml";
 
     private Bootstrap() {

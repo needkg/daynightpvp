@@ -31,7 +31,9 @@ public final class StatusText {
     public static String duration(DayNightPvP plugin, Duration d) {
         var lang = plugin.lang();
         return DurationText.format(d, new DurationText.Units(lang.get("override.units.hour"), lang.get("override.units.hours"),
-                lang.get("override.units.minute"), lang.get("override.units.minutes"), lang.get("override.units.and")));
+                lang.get("override.units.hours-few"), lang.get("override.units.minute"), lang.get("override.units.minutes"),
+                lang.get("override.units.minutes-few"), lang.get("override.units.and"),
+                Boolean.parseBoolean(lang.get("override.units.three-forms"))));
     }
 
     /** The status line about a combat change an administrator made in the world, when there is one. */

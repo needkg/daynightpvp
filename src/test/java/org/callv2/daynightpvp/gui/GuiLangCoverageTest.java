@@ -25,8 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The menu builds these keys from Settings and Checks at run time, so no code literal ties them to the lang files. */
 class GuiLangCoverageTest {
 
-    private static final List<String> CODES = List.of("en-US", "pt-BR");
-    private static final Map<String, YamlConfiguration> LANGS = Map.of("en-US", load("en-US"), "pt-BR", load("pt-BR"));
+    private static final List<String> CODES = List.of("en-US", "pt-BR", "es-ES", "ru-RU");
+    private static final Map<String, YamlConfiguration> LANGS = Map.of("en-US", load("en-US"), "pt-BR", load("pt-BR"),
+            "es-ES", load("es-ES"), "ru-RU", load("ru-RU"));
     /** Admin chat messages start with the prefix, which ends in dark gray, so they must set their own color. */
     private static final Pattern ADMIN_MESSAGE = Pattern.compile("<prefix> &(?:[0-9a-f]|#[0-9a-fA-F]{6}).*", Pattern.DOTALL);
     /** Settings where 0 means something other than "zero" and the menu says so. */
