@@ -58,6 +58,63 @@ class WorldFilesTest {
     }
 
     @Test
+    void aWorldWithASlashInItsNameCanBeAddedAndRemovedEvenWhenItsFileIsBroken() throws IOException {
+        WorldFiles.create(data(), "dim/sub", "default", Map.of());
+        Files.writeString(dir.resolve("worlds/dim%2Fsub.yml"), "pvp: [unclosed\n");
+        assertTrue(ConfigStore.load(data()).brokenWorlds().contains("dim/sub"));
+        assertEquals(".removed", WorldFiles.remove(data(), "dim/sub").getParentFile().getName());
+        assertTrue(ConfigStore.load(data()).brokenWorlds().isEmpty());
+    }
+
+    @Test
+    void ownProfileIsWhatTheFileSaysEvenWhenTheLoaderFallsBackToDefault() throws IOException {
+        Files.createDirectories(dir.resolve("worlds"));
+        Files.writeString(dir.resolve("worlds/typo.yml"), "profile: defualt\n");
+        Files.writeString(dir.resolve("worlds/none.yml"), "pvp:\n  mode: always\n");
+        WorldFiles.create(data(), "dim/sub", "extra", Map.of());
+        assertEquals("defualt", WorldFiles.ownProfile(data(), "typo"));
+        assertEquals("default", ConfigStore.load(data()).worlds().get("typo").profile());
+        assertNull(WorldFiles.ownProfile(data(), "none"));
+        assertEquals("extra", WorldFiles.ownProfile(data(), "dim/sub"));
+        assertNull(WorldFiles.ownProfile(data(), "missing"));
+        Files.writeString(dir.resolve("worlds/dim%2Fsub.yml"), "profile: [unclosed\n");
+        assertNull(WorldFiles.ownProfile(data(), "dim/sub"));
+    }
+
+    @Test
+    void pickingDefaultRewritesAMisspelledProfile() throws IOException {
+        Files.createDirectories(dir.resolve("worlds"));
+        Files.writeString(dir.resolve("worlds/typo.yml"), "profile: defualt\n");
+        WorldFiles.setProfile(data(), "typo", "default");
+        assertEquals("default", WorldFiles.ownProfile(data(), "typo"));
+    }
+
+    @Test
+    void aFileDeletedByHandLeavesNoFileAndNoWorldAfterTheNextLoad() throws IOException {
+        WorldFiles.create(data(), "dim/sub", "default", Map.of());
+        Files.writeString(dir.resolve("worlds/dim%2Fsub.yml"), "pvp: [unclosed\n");
+        ConfigStore.Loaded before = ConfigStore.load(data());
+        assertTrue(before.brokenWorlds().contains("dim/sub"));
+        assertTrue(Files.deleteIfExists(dir.resolve("worlds/dim%2Fsub.yml")));
+        assertNull(WorldFiles.find(data(), "dim/sub"));
+        ConfigStore.Loaded after = ConfigStore.load(data(), before);
+        assertFalse(after.worlds().containsKey("dim/sub"));
+        assertTrue(after.brokenWorlds().isEmpty());
+        assertThrows(IOException.class, () -> WorldFiles.remove(data(), "dim/sub"));
+    }
+
+    @Test
+    void setProfileRewritesOnlyTheProfileKey() throws IOException {
+        WorldFiles.create(data(), "dim/sub", "default", Map.of("pvp.mode", "always"));
+        ConfigFiles.createProfile(data(), "extra");
+        WorldFiles.setProfile(data(), "dim/sub", "extra");
+        WorldSettings ws = ConfigStore.load(data()).worlds().get("dim/sub");
+        assertEquals("extra", ws.profile());
+        assertEquals("always", ws.string("pvp.mode"));
+        assertThrows(IOException.class, () -> WorldFiles.setProfile(data(), "missing", "extra"));
+    }
+
+    @Test
     void findHandlesEncodedNamesAndTheWorldKey() throws IOException {
         WorldFiles.create(data(), "dim/sub", "default", Map.of());
         assertNotNull(WorldFiles.find(data(), "dim/sub"));

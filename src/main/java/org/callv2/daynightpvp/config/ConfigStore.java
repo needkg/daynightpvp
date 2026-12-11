@@ -29,9 +29,13 @@ public final class ConfigStore {
     }
     private static final String INVALID_FILE_CHARS = "/\\:*?\"<>|%";
 
-    /** @param brokenWorlds worlds whose file exists but could not be parsed (callers keep the last good settings). */
+    /**
+     * @param brokenWorlds worlds whose file exists but could not be parsed (callers keep the last good settings).
+     * @param profiles     validated layer of every profile file by name, used or not; always has "default".
+     */
     public record Loaded(String language, boolean updateChecker, Map<String, WorldSettings> worlds,
-                         Set<String> brokenWorlds, List<String> warnings, Map<String, Rank> ranks) {
+                         Set<String> brokenWorlds, List<String> warnings, Map<String, Rank> ranks,
+                         Map<String, Map<String, Object>> profiles) {
     }
 
     private ConfigStore() {
@@ -105,7 +109,8 @@ public final class ConfigStore {
                 if (old != null) worlds.put(name, old);
             }
         }
-        return new Loaded(language, updateChecker, worlds, broken, warnings, loadRanks(dir, previous, warnings));
+        return new Loaded(language, updateChecker, worlds, broken, warnings, loadRanks(dir, previous, warnings),
+                Map.copyOf(profiles));
     }
 
     private static Map<String, Rank> loadRanks(File dir, Loaded previous, List<String> warnings) {
@@ -115,6 +120,12 @@ public final class ConfigStore {
             String name = stripExt(f.getName()).toLowerCase(Locale.ROOT);
             if (!RANK_NAME.matcher(name).matches()) {
                 warnings.add(rel + ": rank names may only use letters, digits, '_' and '-' (ignored)");
+                continue;
+            }
+            // the menu and the permission use the lowercase name, so a file named otherwise could not be found again to be edited
+            if (!f.getName().equals(name + ".yml")) {
+                warnings.add(rel + ": the file name of a rank must be in lowercase, so this rank was ignored. Please rename the file to "
+                        + name + ".yml and reload the plugin.");
                 continue;
             }
             if (ranks.containsKey(name)) {

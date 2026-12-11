@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * One configurable key: its type, default and accepted range.
- * Single source of truth for validation, defaults, editworld and the generated default profile.
+ * Single source of truth for validation, defaults, the menu and the generated default profile.
  */
 public record Setting(String key, Type type, Object def, Number min, Number max, List<String> options, String description) {
 
@@ -15,7 +15,7 @@ public record Setting(String key, Type type, Object def, Number min, Number max,
         return type != Type.STRING_LIST && type != Type.INT_LIST;
     }
 
-    /** Validates and normalizes a raw YAML value (or command text); throws with a user-facing reason. */
+    /** Validates and normalizes a raw YAML value (or text typed in the menu); throws with a user-facing reason. */
     public Object check(Object raw) {
         if (raw == null) {
             throw new IllegalArgumentException("missing value");

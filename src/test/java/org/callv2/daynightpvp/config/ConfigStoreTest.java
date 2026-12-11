@@ -39,15 +39,15 @@ class ConfigStoreTest {
 
     @Test
     void worldOverridesProfileWhichOverridesDefault() throws IOException {
-        write("profiles/default.yml", "time:\n  night-starts-at: 6000\nnotify:\n  title: { stay: 40 }\n");
+        write("profiles/default.yml", "time:\n  night-starts-at: 6000\nnotify:\n  title: { stay: 4 }\n");
         write("worlds/world.yml", "profile: default\ntime:\n  night-starts-at: 9000\n");
         ConfigStore.Loaded l = ConfigStore.load(dir.toFile());
         WorldSettings w = l.worlds().get("world");
         assertEquals(9000, w.integer("time.night-starts-at"));
         assertEquals(WorldSettings.Source.WORLD, w.source("time.night-starts-at"));
-        assertEquals(40, w.integer("notify.title.stay"));
+        assertEquals(4.0, w.dbl("notify.title.stay"));
         assertEquals(WorldSettings.Source.PROFILE, w.source("notify.title.stay"));
-        assertEquals(20, w.integer("notify.title.fade-in"));
+        assertEquals(1.0, w.dbl("notify.title.fade-in"));
         assertEquals(WorldSettings.Source.DEFAULT, w.source("notify.title.fade-in"));
         assertTrue(l.warnings().isEmpty(), l.warnings().toString());
     }
@@ -167,7 +167,8 @@ class ConfigStoreTest {
         assertTrue(l.warnings().isEmpty(), l.warnings().toString());
         WorldSettings w = l.worlds().get("world");
         for (Setting s : Settings.ALL) {
-            assertEquals(WorldSettings.Source.PROFILE, w.source(s.key()), "profiles/default.yml must list " + s.key());
+            WorldSettings.Source expected = Settings.WORLD_ONLY.contains(s.key()) ? WorldSettings.Source.DEFAULT : WorldSettings.Source.PROFILE;
+            assertEquals(expected, w.source(s.key()), "profiles/default.yml must list " + s.key() + " unless only worlds set it");
             assertEquals(s.check(s.def()), w.get(s.key()), s.key());
         }
     }
@@ -175,9 +176,10 @@ class ConfigStoreTest {
     @Test
     void generatedProfileDocumentsEachSettingWithItsRange() {
         String text = ProfileTemplate.render();
-        assertTrue(text.contains("# Difficulty during the day (PEACEFUL | EASY | NORMAL | HARD)"), text);
-        assertTrue(text.contains("# Real seconds the day lasts (1 to 86400)"), text);
-        assertTrue(text.contains("# Maximum amount lost per death (0 = no limit) (0.0 or more)"), text);
+        assertTrue(text.contains("# The difficulty the world uses during the day. It only applies when the difficulty change is enabled."), text);
+        assertTrue(text.contains("# Accepted values: PEACEFUL, EASY, NORMAL, HARD"), text);
+        assertTrue(text.contains("# Accepted values: 1 to 86400"), text);
+        assertTrue(text.contains("# Accepted values: 0.0 or more"), text);
         assertTrue(text.startsWith("# Default profile."), text);
     }
 
@@ -227,12 +229,25 @@ class ConfigStoreTest {
     }
 
     @Test
-    void rankNameIsLowercasedAndInvalidNamesAreSkipped() throws IOException {
-        write("ranks/VIP.yml", "priority: 1\n");
+    void invalidRankFileNamesAreSkippedWithAWarning() throws IOException {
         write("ranks/meu rank.yml", "priority: 1\n");
+        write("ranks/vip.yml", "priority: 1\n");
         ConfigStore.Loaded l = ConfigStore.load(dir.toFile());
         assertEquals(java.util.Set.of("vip"), l.ranks().keySet());
         assertTrue(l.warnings().stream().anyMatch(w -> w.contains("meu rank.yml")), l.warnings().toString());
+    }
+
+    @Test
+    void aRankFileWithUppercaseLettersIsSkippedWithAWarningThatSaysWhatToDo() throws IOException {
+        write("ranks/VIP.yml", "priority: 1\n");
+        write("ranks/Gold.yml", "priority: 2\n");
+        write("ranks/silver.yml", "priority: 3\n");
+        ConfigStore.Loaded l = ConfigStore.load(dir.toFile());
+        assertEquals(java.util.Set.of("silver"), l.ranks().keySet());
+        java.util.List<String> own = l.warnings().stream().filter(w -> w.startsWith("ranks/")).toList();
+        assertEquals(2, own.size(), own.toString());
+        assertTrue(own.stream().anyMatch(w -> w.startsWith("ranks/VIP.yml: ") && w.contains("rename the file to vip.yml")), own.toString());
+        assertTrue(own.stream().anyMatch(w -> w.startsWith("ranks/Gold.yml: ") && w.contains("rename the file to gold.yml")), own.toString());
     }
 
     @Test
@@ -244,5 +259,14 @@ class ConfigStoreTest {
         assertEquals(10, kept.ranks().get("vip").priority());
         assertFalse(kept.warnings().isEmpty());
         assertTrue(ConfigStore.load(dir.toFile()).ranks().isEmpty());
+    }
+
+    @Test
+    void profilesAreExposedIncludingUnusedOnes() throws IOException {
+        write("profiles/extra.yml", "pvp:\n  mode: never\n");
+        ConfigStore.Loaded l = ConfigStore.load(dir.toFile());
+        assertTrue(l.profiles().containsKey("extra"));
+        assertEquals("never", l.profiles().get("extra").get("pvp.mode"));
+        assertTrue(l.profiles().containsKey("default"));
     }
 }

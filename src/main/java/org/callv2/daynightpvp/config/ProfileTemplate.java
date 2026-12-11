@@ -29,8 +29,9 @@ public final class ProfileTemplate {
         // Bukkit renders a null comment line as a blank line
         String prevTop = null, prevGroup = null;
         for (Setting s : Settings.ALL) {
+            if (Settings.WORLD_ONLY.contains(s.key())) continue;
             y.set(s.key(), s.def());
-            y.setComments(s.key(), List.of(describe(s)));
+            y.setComments(s.key(), describe(s));
             String[] parts = s.key().split("\\.");
             String top = parts[0];
             String group = parts.length > 2 ? top + "." + parts[1] : null;
@@ -45,16 +46,16 @@ public final class ProfileTemplate {
         return y.saveToString();
     }
 
-    /** The description plus what the setting accepts: the options of an enum, or the range of a number. */
-    static String describe(Setting s) {
+    /** The description, then on its own line what the setting accepts: the options of an enum, or the range of a number. */
+    static List<String> describe(Setting s) {
         String accepts = "";
         if (!s.options().isEmpty()) {
-            accepts = String.join(" | ", s.options());
+            accepts = String.join(", ", s.options());
         } else if (s.min() != null && s.max() != null) {
             accepts = s.min() + " to " + s.max();
         } else if (s.min() != null) {
             accepts = s.min() + " or more";
         }
-        return accepts.isEmpty() ? s.description() : s.description() + " (" + accepts + ")";
+        return accepts.isEmpty() ? List.of(s.description()) : List.of(s.description(), "Accepted values: " + accepts);
     }
 }

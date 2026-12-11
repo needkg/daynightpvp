@@ -43,6 +43,7 @@ dependency-reduced-pom.xml
 .vscode
 
 # Servidor de desenvolvimento
+run/
 *.bat
 *.sh
 server/
@@ -68,7 +69,10 @@ commands.yml
 permissions.yml
 help.yml
 
+# Documentação não finalizada
 /*-out/
-
+/docs
+/.*
+!.github
 *.md
 !README.md
