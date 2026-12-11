@@ -76,12 +76,7 @@ public final class NumberScreen extends Screen {
 
     @Override
     public void click(Player who, int slot, ClickType type) {
-        // a quick second click arrives as DOUBLE_CLICK and must still add its step; only the step buttons accept it
-        if (type == ClickType.DOUBLE_CLICK) {
-            stepButton(slot);
-            return;
-        }
-        if (type != ClickType.LEFT) return;
+        if (!pressesButton(type)) return;
         switch (slot) {
             case CANCEL -> plugin.gui().open(who, back);
             case TYPE_VALUE -> ask(who);
@@ -93,6 +88,11 @@ public final class NumberScreen extends Screen {
             }
             default -> stepButton(slot);
         }
+    }
+
+    /** A fast second click on a button also sends a DOUBLE_CLICK for the same click, which must not count twice. */
+    static boolean pressesButton(ClickType type) {
+        return type == ClickType.LEFT;
     }
 
     private void stepButton(int slot) {
