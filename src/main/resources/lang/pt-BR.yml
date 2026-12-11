@@ -115,7 +115,7 @@ commands:
     status: "Mostra a fase, se o combate é permitido e o tempo restante de todos os mundos gerenciados. Digite o nome de um mundo depois do comando para ver só esse mundo."
     reload: "Lê de novo os arquivos de configuração e de idioma e aplica tudo sem reiniciar o servidor. Os arquivos padrão que foram apagados são criados de novo."
     pvp: "Liga ou desliga o combate em um mundo pelo tempo que você escolher, ou devolve ao mundo a regra normal com auto. Digite o nome do mundo, depois always, never ou auto e, se quiser, quanto tempo dura, por exemplo 30m, 2h ou 1h30m."
-    why: "Liga ou desliga o monitor que mostra no seu chat o motivo de cada golpe bloqueado entre jogadores. Digite o nome de um jogador depois do comando para ver só os golpes dele."
+    why: "Liga ou desliga o monitor que mostra no seu chat o motivo de cada golpe entre jogadores, bloqueado ou liberado. Digite o nome de um jogador depois do comando para ver só os golpes dele."
     top: "Mostra o ranking de abates e mortes entre jogadores. Você pode digitar week ou all e o nome de um mundo para ver só esse mundo."
     stats: "Mostra os abates e as mortes de um jogador em cada mundo. Digite o nome do jogador depois do comando."
     ranking: "Gerencia o ranking. A palavra reset apaga os resultados de uma semana ou de todo o período, a palavra remove apaga os resultados de um jogador e deixa de contá-lo, e a palavra restore volta a contar esse jogador. Para apagar, é preciso digitar a palavra confirm no fim do comando."
@@ -132,13 +132,13 @@ commands:
     # {0} = world
     not-configured: "<prefix> &7Mundo &e{0} &7não está &cconfigurado&7."
 
-# Mensagens do monitor de golpes bloqueados, /dnp why.
+# Mensagens do monitor de golpes, /dnp why.
 why:
-  enabled: "<prefix> &7O monitor de golpes bloqueados agora está &aligado&7. Digite &e/dnp why&7 de novo para desligá-lo."
+  enabled: "<prefix> &7O monitor de golpes agora está &aligado&7. Digite &e/dnp why&7 de novo para desligá-lo."
   # {0} = jogador
-  enabled-filter: "<prefix> &7O monitor de golpes bloqueados agora está &aligado &7e mostra só os golpes de &b{0}&7. Digite &e/dnp why&7 de novo para desligá-lo."
-  disabled: "<prefix> &7O monitor de golpes bloqueados agora está &cdesligado&7."
-  console-only: "<prefix> &7O monitor de golpes bloqueados só pode ser usado dentro do jogo."
+  enabled-filter: "<prefix> &7O monitor de golpes agora está &aligado &7e mostra só os golpes de &b{0}&7. Digite &e/dnp why&7 de novo para desligá-lo."
+  disabled: "<prefix> &7O monitor de golpes agora está &cdesligado&7."
+  console-only: "<prefix> &7O monitor de golpes só pode ser usado dentro do jogo."
   # {0} = o nome que foi digitado
   player-not-found: "<prefix> &7O jogador &b{0} &7não está online."
   # {0} = atacante, {1} = alvo, {2} = segundos de proteção restantes
@@ -150,7 +150,13 @@ why:
     world-disabled: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi bloqueado porque &co combate está desativado neste mundo&7."
     claim: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi bloqueado porque &cum dos dois está em um terreno protegido pelo GriefPrevention&7."
     worldguard: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi bloqueado porque &co WorldGuard não permite combate neste local&7."
+    griefprevention: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi bloqueado porque &co GriefPrevention não permite combate dentro deste terreno protegido&7."
     other-plugin: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi bloqueado por &coutro plugin&7, que não foi possível identificar."
+    allowed-bypass: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi liberado porque &b{0} &atem a permissão &ednp.bypass&7."
+    allowed-day-flag: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi liberado porque &aa flag &eallow-pvp-on-day &ado WorldGuard está ligada para os dois&7."
+    allowed-night: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi liberado porque &ao combate é permitido à noite neste mundo&7."
+    allowed-always: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi liberado porque &ao combate está ligado neste mundo&7."
+    allowed-by-other-plugin: "<prefix> &7O golpe de &b{0} &7em &b{1} &7foi liberado por &aoutro plugin&7, que não foi possível identificar, depois de ter sido bloqueado."
 
 # Ligar ou desligar o combate por um tempo, /dnp pvp.
 override:

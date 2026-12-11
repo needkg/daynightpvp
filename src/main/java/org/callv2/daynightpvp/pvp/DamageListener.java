@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.TNTPrimed;
 import org.bukkit.entity.Tameable;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -42,10 +43,7 @@ public final class DamageListener implements Listener {
         if (!(e.getEntity() instanceof Player victim)) return;
         Player attacker = attackerOf(e.getDamager());
         if (attacker == null || attacker.equals(victim)) return;
-        if (blocked(attacker, victim)) {
-            if (plugin.why().active()) plugin.why().markOwnCancel(e);
-            e.setCancelled(true);
-        }
+        if (!evaluate(attacker, victim, e).allowed()) e.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -88,25 +86,31 @@ public final class DamageListener implements Listener {
     }
 
     private boolean blocks(Player attacker, Entity target) {
-        return target instanceof Player victim && !victim.equals(attacker) && blocked(attacker, victim);
+        return target instanceof Player victim && !victim.equals(attacker) && !evaluate(attacker, victim, null).allowed();
     }
 
-    private boolean blocked(Player attacker, Player victim) {
+    /**
+     * Runs the rules and what follows from the outcome: a plain allowed hit ends the attacker's protection, a block is
+     * told to the monitor and to the attacker. The caller cancels the damage.
+     *
+     * @param source the damage event to remember the decision for, or null when there is none (potions and clouds)
+     */
+    private PvpRules.Result evaluate(Player attacker, Player victim, Event source) {
         PvpRules.Result r = gate.check(attacker, victim);
-        if (r.allowed()) {
-            // a plain allowed hit by a protected player ends their protection
-            if (r == PvpRules.Result.ALLOW) plugin.protection().end(attacker);
-            return false;
-        }
-        BlockCause cause = BlockCause.of(r, plugin.phases().effectiveMode(victim.getWorld()));
-        if (plugin.why().active()) {
-            plugin.why().report(attacker, victim, cause, plugin.protection().remainingSeconds(victim), System.currentTimeMillis());
-        }
+        // a plain allowed hit by a protected player ends their protection
+        if (r == PvpRules.Result.ALLOW) plugin.protection().end(attacker);
+        var why = plugin.why();
+        boolean watched = why.active();
+        if (r.allowed() && !watched) return r;
+        HitCause cause = HitCause.of(r, plugin.phases().effectiveMode(victim.getWorld()));
+        if (watched && source != null) why.decided(source, cause);
+        if (r.allowed()) return r;
+        if (watched) why.report(attacker, victim, cause, plugin.protection().remainingSeconds(victim), System.currentTimeMillis());
         notifyBlocked(attacker, victim, r, cause);
-        return true;
+        return r;
     }
 
-    private void notifyBlocked(Player attacker, Player victim, PvpRules.Result r, BlockCause cause) {
+    private void notifyBlocked(Player attacker, Player victim, PvpRules.Result r, HitCause cause) {
         if (r == PvpRules.Result.BLOCK_WORLD) {
             WorldSettings s = plugin.settings(victim.getWorld());
             if (s == null || !s.bool("notify.chat.pvp-blocked")) return;

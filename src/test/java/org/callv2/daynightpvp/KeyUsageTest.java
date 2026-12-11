@@ -2,6 +2,7 @@ package org.callv2.daynightpvp;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.callv2.daynightpvp.config.Settings;
+import org.callv2.daynightpvp.pvp.HitCause;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -11,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -72,9 +74,7 @@ class KeyUsageTest {
     private static List<String> dynamicLangKeys() {
         return Stream.concat(
                 Stream.of("day", "night").flatMap(p -> Stream.of("chat", "title", "subtitle").map(x -> "phase." + p + "." + x)),
-                // BlockCause#monitorKey builds these from the enum names
-                Stream.of("self-immune", "target-immune", "target-protected", "world-day-only", "world-disabled", "claim",
-                        "worldguard", "other-plugin").map(x -> "why.cause." + x)).toList();
+                Arrays.stream(HitCause.values()).map(HitCause::monitorKey)).toList();
     }
 
     @Test

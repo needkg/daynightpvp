@@ -34,7 +34,7 @@ DayNightPvP turns PvP on and off by itself as the in-game clock moves between da
 - **Partial keep** of items when killed by a player, and **money loss** on death.
 - **Ranks:** perks for VIPs and other groups.
 - **Leaderboard** of kills and deaths, by world, by week and for all time.
-- **Temporary combat changes** with `/dnp pvp`, and a live monitor of blocked hits with `/dnp why`.
+- **Temporary combat changes** with `/dnp pvp`, and a live monitor of why each hit between players was blocked or allowed with `/dnp why`.
 - **Public API and events** for other plugins.
 
 ## Quick start

@@ -115,7 +115,7 @@ commands:
     status: "Shows the phase, whether combat is allowed and the time left in every managed world. Type the name of a world after the command to see only that world."
     reload: "Reads the configuration and language files again and applies them without restarting the server. Default files that were deleted are created again."
     pvp: "Forces combat on or off in one world for a time you choose, or gives the world back to its normal rule with auto. Type the name of the world, then always, never or auto, then optionally how long it lasts, for example 30m, 2h or 1h30m."
-    why: "Turns on or off the monitor that shows in your chat the reason why each hit between players was blocked. Type the name of a player after the command to see only the hits of that player."
+    why: "Turns on or off the monitor that shows in your chat the reason why each hit between players was blocked or allowed. Type the name of a player after the command to see only the hits of that player."
     top: "Shows the leaderboard of kills and deaths between players. You can type week or all, and the name of a world to see only that world."
     stats: "Shows the kills and deaths of a player in each world. Type the name of the player after the command."
     ranking: "Manages the leaderboard. The word reset deletes the results of a week or of all time, the word remove deletes the results of a player and stops counting them, and the word restore counts that player again. Deleting asks you to type the word confirm at the end of the command."
@@ -132,13 +132,13 @@ commands:
     # {0} = world
     not-configured: "<prefix> &7World &e{0} &7is &cnot configured&7."
 
-# Messages of the blocked-hit monitor, /dnp why.
+# Messages of the hit monitor, /dnp why.
 why:
-  enabled: "<prefix> &7The blocked-hit monitor is now &aon&7. Type &e/dnp why&7 again to turn it off."
+  enabled: "<prefix> &7The hit monitor is now &aon&7. Type &e/dnp why&7 again to turn it off."
   # {0} = player
-  enabled-filter: "<prefix> &7The blocked-hit monitor is now &aon &7and shows only the hits of &b{0}&7. Type &e/dnp why&7 again to turn it off."
-  disabled: "<prefix> &7The blocked-hit monitor is now &coff&7."
-  console-only: "<prefix> &7The blocked-hit monitor can only be used inside the game."
+  enabled-filter: "<prefix> &7The hit monitor is now &aon &7and shows only the hits of &b{0}&7. Type &e/dnp why&7 again to turn it off."
+  disabled: "<prefix> &7The hit monitor is now &coff&7."
+  console-only: "<prefix> &7The hit monitor can only be used inside the game."
   # {0} = the name that was typed
   player-not-found: "<prefix> &7The player &b{0} &7is not online."
   # {0} = attacker, {1} = victim, {2} = seconds of protection left
@@ -150,7 +150,13 @@ why:
     world-disabled: "<prefix> &7The hit of &b{0} &7on &b{1} &7was blocked because &ccombat is turned off in this world&7."
     claim: "<prefix> &7The hit of &b{0} &7on &b{1} &7was blocked because &cone of them is inside land protected by GriefPrevention&7."
     worldguard: "<prefix> &7The hit of &b{0} &7on &b{1} &7was blocked because &cWorldGuard does not allow combat at this place&7."
+    griefprevention: "<prefix> &7The hit of &b{0} &7on &b{1} &7was blocked because &cGriefPrevention does not allow combat inside this protected land&7."
     other-plugin: "<prefix> &7The hit of &b{0} &7on &b{1} &7was blocked by &canother plugin&7, which could not be identified."
+    allowed-bypass: "<prefix> &7The hit of &b{0} &7on &b{1} &7was allowed because &b{0} &ahas the permission &ednp.bypass&7."
+    allowed-day-flag: "<prefix> &7The hit of &b{0} &7on &b{1} &7was allowed because &athe WorldGuard flag &eallow-pvp-on-day &ais turned on for both of them&7."
+    allowed-night: "<prefix> &7The hit of &b{0} &7on &b{1} &7was allowed because &acombat is allowed at night in this world&7."
+    allowed-always: "<prefix> &7The hit of &b{0} &7on &b{1} &7was allowed because &acombat is turned on in this world&7."
+    allowed-by-other-plugin: "<prefix> &7The hit of &b{0} &7on &b{1} &7was allowed by &aanother plugin&7, which could not be identified, after it had been blocked."
 
 # Forcing combat on or off for a while, /dnp pvp.
 override:

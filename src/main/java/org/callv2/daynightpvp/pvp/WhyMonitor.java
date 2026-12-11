@@ -6,20 +6,27 @@ import org.bukkit.event.Event;
 import org.callv2.daynightpvp.DayNightPvP;
 
 import java.util.HashMap;
-import java.util.List;
+import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Administrators who asked to see every blocked hit between players as it happens. Main thread only. */
+/** Administrators who asked to see why each hit between players was blocked or allowed, as it happens. Main thread only. */
 public final class WhyMonitor {
 
     static final long GROUP_MS = 3000;
+    static final long ALLOWED_GROUP_MS = 30_000;
+    private static final long PRUNE_MS = 60_000;
+
+    private record GroupKey(UUID attacker, UUID victim, HitCause cause) {
+    }
 
     private final DayNightPvP plugin;
     // administrator -> the player they follow, or null for everyone
     private final Map<UUID, UUID> watchers = new HashMap<>();
-    private final Cooldown<List<UUID>> grouped = new Cooldown<>();
-    private Event ownCancel;
+    private final Cooldown<GroupKey> grouped = new Cooldown<>();
+    // by identity: another plugin's nested damage() call runs the same handlers for a different event
+    private final Map<Event, HitCause> decisions = new IdentityHashMap<>();
+    private long lastPrune;
 
     public WhyMonitor(DayNightPvP plugin) {
         this.plugin = plugin;
@@ -48,7 +55,7 @@ public final class WhyMonitor {
         watchers.remove(admin);
         if (watchers.isEmpty()) {
             grouped.clear();
-            ownCancel = null; // otherwise the last cancelled hit, and the players it names, stays reachable
+            decisions.clear();
         }
     }
 
@@ -56,21 +63,32 @@ public final class WhyMonitor {
         return filterOrNull == null || filterOrNull.equals(attacker) || filterOrNull.equals(victim);
     }
 
-    /** Remembers the event this plugin cancelled, so the MONITOR listener can tell it from another plugin's cancel. */
-    public void markOwnCancel(Event e) {
-        ownCancel = e;
+    /** Remembers why this plugin decided {@code e} that way, for the MONITOR listener to compare with how the hit ended. */
+    public void decided(Event e, HitCause cause) {
+        decisions.put(e, cause);
     }
 
-    public boolean isOwnCancel(Event e) {
-        return ownCancel == e;
+    /** What {@link #decided} remembered for {@code e}, forgetting it; null when this plugin did not decide that event. */
+    public HitCause take(Event e) {
+        return decisions.remove(e);
     }
 
-    public void report(Player attacker, Player victim, BlockCause cause, int detailSeconds, long nowMs) {
-        grouped.prune(nowMs, 60_000);
-        if (!grouped.tryAcquire(List.of(attacker.getUniqueId(), victim.getUniqueId()), nowMs, GROUP_MS)) return;
+    /** Allowed hits are the normal case in a fight, so each pair hears about them less often than about blocks. */
+    static long windowMs(HitCause cause) {
+        return cause.allowed() ? ALLOWED_GROUP_MS : GROUP_MS;
+    }
+
+    public void report(Player attacker, Player victim, HitCause cause, int detailSeconds, long nowMs) {
+        UUID a = attacker.getUniqueId(), v = victim.getUniqueId();
+        if (watchers.values().stream().noneMatch(filter -> matches(filter, a, v))) return;
+        if (nowMs - lastPrune >= PRUNE_MS) {
+            grouped.prune(nowMs, PRUNE_MS);
+            lastPrune = nowMs;
+        }
+        if (!grouped.tryAcquire(new GroupKey(a, v, cause), nowMs, windowMs(cause))) return;
         String text = plugin.lang().get(cause.monitorKey(), attacker.getName(), victim.getName(), detailSeconds);
         for (Map.Entry<UUID, UUID> w : watchers.entrySet()) {
-            if (!matches(w.getValue(), attacker.getUniqueId(), victim.getUniqueId())) continue;
+            if (!matches(w.getValue(), a, v)) continue;
             Player admin = Bukkit.getPlayer(w.getKey());
             if (admin != null) admin.sendMessage(text);
         }

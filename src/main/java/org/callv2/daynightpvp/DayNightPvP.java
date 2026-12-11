@@ -19,7 +19,7 @@ import org.callv2.daynightpvp.lang.Lang;
 import org.callv2.daynightpvp.notify.Notifier;
 import org.callv2.daynightpvp.pvp.DamageListener;
 import org.callv2.daynightpvp.pvp.DeathListener;
-import org.callv2.daynightpvp.pvp.ExternalBlockListener;
+import org.callv2.daynightpvp.pvp.HitOutcomeListener;
 import org.callv2.daynightpvp.pvp.Protection;
 import org.callv2.daynightpvp.pvp.PvpGate;
 import org.callv2.daynightpvp.pvp.WhyMonitor;
@@ -79,7 +79,7 @@ public final class DayNightPvP extends JavaPlugin {
         why = new WhyMonitor(this);
         PvpGate gate = new PvpGate(this);
         getServer().getPluginManager().registerEvents(new DamageListener(this, gate), this);
-        getServer().getPluginManager().registerEvents(new ExternalBlockListener(this), this);
+        getServer().getPluginManager().registerEvents(new HitOutcomeListener(this), this);
         getServer().getServicesManager().register(DayNightPvPApi.class, new ApiImpl(this, gate), this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(new DeathListener(this), this);
         getServer().getPluginManager().registerEvents(new RankingListener(this), this);
