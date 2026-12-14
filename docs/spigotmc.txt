@@ -1,0 +1,152 @@
+[CENTER][B][SIZE=7]DayNightPvP[/SIZE][/B]
+
+[B][SIZE=4]PvP that turns on at night and off during the day, in each world you choose.[/SIZE][/B]
+
+[URL='https://github.com/needkg/DayNightPvP/wiki']Wiki[/URL]  |  [URL='https://discord.gg/GCtT4wEXBu']Discord[/URL]  |  [URL='https://github.com/needkg/DayNightPvP']Source code[/URL]  |  [URL='https://github.com/needkg/DayNightPvP/issues']Issues[/URL][/CENTER]
+
+DayNightPvP follows the in-game clock: players can fight at night and stay safe during the day. Everyone is notified when the phase changes, and new and respawning players receive protection. Every rule is configurable through an in-game menu, so you never need to edit a file.
+
+[B]Requirements:[/B]
+[LIST]
+[*]Minecraft 26.1 or newer
+[*]Spigot, Paper or Purpur
+[*]Java 25
+[/LIST]
+
+[B][SIZE=5]Highly configurable[/SIZE][/B]
+
+Type [ICODE]/dnp[/ICODE] in-game to open a chest menu where you can manage every setting. All values are validated before being saved.
+
+[LIST]
+[*][B]Per server, per world or per profile:[/B] set a rule once for the entire server, give individual worlds their own settings, or share a profile across multiple worlds.
+[*][B]Your own day and night:[/B] make each phase last any number of real seconds.
+[*][B]Your own rules:[/B] choose how sleeping works, what players keep when they die, which notifications they receive, and what each tier provides.
+[*][B]Your own language:[/B] English, Portuguese (Brazil), Spanish and Russian are included, and you can add more.
+[/LIST]
+
+[B][SIZE=5]Features[/SIZE][/B]
+
+[LIST]
+[*][B]Automatic PvP[/B] for each world: follows the day and night cycle, stays always on, or stays always off.
+[*][B]Sleeping:[/B] choose whether sleeping advances the night, how many players must be asleep, and whether the night passes quickly under a title that displays the time of day.
+[*][B]Notifications:[/B] chat messages, titles, sounds, a countdown before phase changes, and a boss bar showing the remaining time.
+[*][B]Protections:[/B] new-player and respawn protection, plus claim protection against PvP at night.
+[*][B]Fair damage rules:[/B] melee attacks, arrows, potions, tamed pets and TNT all count, with each hit credited to the actual attacker.
+[*][B]Partial keep:[/B] players retain a percentage of their items when killed by another player, and can lose money on death.
+[*][B]Tiers:[/B] perks for VIPs and other permission groups.
+[*][B]Leaderboard:[/B] tracks kills and deaths by world, by week and across all time.
+[*][B]Temporary combat changes:[/B] turn combat on or off in a specific world for a chosen duration.
+[*][B]Developer API and events:[/B] integrate DayNightPvP with other plugins.
+[/LIST]
+
+[B][SIZE=5]Screenshots[/SIZE][/B]
+
+[CENTER][B]Chest menu[/B]
+[IMG]https://cdn.modrinth.com/data/ACncQvh8/images/a0e2ab0e21618bf1d0bcdc73bf2d1035bd1f3e29.png[/IMG]
+
+[B]Profile settings in the menu[/B][/CENTER]
+[IMG]https://cdn.modrinth.com/data/ACncQvh8/images/a6786d98ad86273bc919eae0cb0fee7cb857f31a.png[/IMG]
+[CENTER]
+[B]Title at day and night[/B]
+[IMG]https://cdn.modrinth.com/data/ACncQvh8/images/f7d327010223d2d0f44e6e5db10c603a233971c1.png[/IMG]
+
+[B]Boss bar with the time left[/B]
+[IMG]https://cdn.modrinth.com/data/ACncQvh8/images/61e5c890925ee3f30fade5e742e87611988d97c1.png[/IMG]
+
+[B]Countdown in chat[/B]
+[IMG]https://cdn.modrinth.com/data/ACncQvh8/images/8ebc70857b28b2dd57c16901b723fdc5e4b97fc3.png[/IMG]
+
+[B]Sleep animation[/B]
+[IMG]https://cdn.modrinth.com/data/ACncQvh8/images/99a14ae665f2529028fd9770d8456ec724d7848e.gif[/IMG]
+
+[B]Custom day and night lengths[/B]
+[IMG]https://cdn.modrinth.com/data/ACncQvh8/images/7d367e646cae96b34af1ac2163165ce8fc299795.gif[/IMG][/CENTER]
+
+[B][SIZE=5]Installation[/SIZE][/B]
+
+[LIST=1]
+[*]Download the latest version.
+[*]Place the downloaded file in your server's [ICODE]plugins[/ICODE] folder.
+[*]Start the server. The plugin creates its files on the first startup.
+[*]Type [ICODE]/dnp[/ICODE] in-game to configure which worlds follow the day and night PvP cycle.
+[/LIST]
+
+[SPOILER="Commands"]
+[LIST]
+[*][ICODE]/dnp[/ICODE]: opens the menu (administrators), or shows the status of your current world.
+[*][ICODE]/dnp help[/ICODE]: lists the available commands (administrators and the console).
+[*][ICODE]/dnp status [world][/ICODE]: shows the current phase, combat state and remaining time.
+[*][ICODE]/dnp reload[/ICODE]: reloads the configuration.
+[*][ICODE]/dnp pvp <world> always|never|auto [duration][/ICODE]: forces combat on or off for a specified duration.
+[*][ICODE]/dnp why [player][/ICODE]: explains why hits between players are allowed or blocked.
+[*][ICODE]/dnp top [week|all] [world][/ICODE]: displays the leaderboard.
+[*][ICODE]/dnp top <player>[/ICODE]: shows a player's kills and deaths.
+[*][ICODE]/dnp ranking reset <week|all> [world][/ICODE]: resets leaderboard results after confirmation.
+[*][ICODE]/dnp ranking remove|restore <player>[/ICODE]: removes a player from the leaderboard or restores their ranking.
+[/LIST]
+[/SPOILER]
+
+[SPOILER="Permissions"]
+[LIST]
+[*][ICODE]dnp.admin[/ICODE] (default: op): opens the menu and allows access to all commands.
+[*][ICODE]dnp.status[/ICODE] (default: everyone): shows the status of the world the player is in.
+[*][ICODE]dnp.top[/ICODE] (default: everyone): allows access to the leaderboard.
+[*][ICODE]dnp.bypass[/ICODE] (default: nobody): can hit any player who is not immune or protected.
+[*][ICODE]dnp.immune[/ICODE] (default: nobody): cannot hit or be hit by other players.
+[*][ICODE]dnp.losemoney.<1-100>[/ICODE] (default: nobody): sets the percentage of money lost on death.
+[*][ICODE]dnp.tier.<name>[/ICODE] (default: nobody, except operators): applies a tier.
+[/LIST]
+[/SPOILER]
+
+[B][SIZE=5]Integrations (all optional)[/SIZE][/B]
+
+[LIST]
+[*][B]PlaceholderAPI:[/B] display the current phase, combat state and remaining time on scoreboards or tab lists.
+[*][B]WorldGuard:[/B] the [ICODE]allow-pvp-on-day[/ICODE] flag allows PvP in a region during the day.
+[*][B]GriefPrevention:[/B] keep claims protected from PvP at night.
+[*][B]Vault:[/B] handle money lost on death and paid to the killer.
+[/LIST]
+
+If a dependency is missing, only the features that rely on it are disabled.
+
+[SPOILER="Placeholders"]
+Replace [ICODE]<N>[/ICODE] with a position from 1 to 10 and [ICODE]<world>[/ICODE] with the name of a world. Leaderboard placeholders show [ICODE]-[/ICODE] when there is nothing to show or the leaderboard is turned off.
+[LIST]
+[*][ICODE]%dnp_pvp_status_current_world%[/ICODE]: whether PvP is on or off in the world of the player.
+[*][ICODE]%dnp_phase_current_world%[/ICODE]: the current phase in the world of the player.
+[*][ICODE]%dnp_time_left_current_world%[/ICODE]: the time left in the current phase in the world of the player.
+[*][ICODE]%dnp_pvp_status_world:<world>%[/ICODE]: whether PvP is on or off in that world.
+[*][ICODE]%dnp_phase_world:<world>%[/ICODE]: the current phase in that world.
+[*][ICODE]%dnp_time_left_world:<world>%[/ICODE]: the time left in the current phase in that world.
+[*][ICODE]%dnp_top_week_<N>_name%[/ICODE]: the player in that position of the week.
+[*][ICODE]%dnp_top_week_<N>_kills%[/ICODE]: the kills of that player this week.
+[*][ICODE]%dnp_top_all_<N>_name%[/ICODE]: the player in that position of all time.
+[*][ICODE]%dnp_top_all_<N>_kills%[/ICODE]: the kills of that player of all time.
+[*][ICODE]%dnp_stats_kills%[/ICODE]: the kills of the player who sees the text, all time.
+[*][ICODE]%dnp_stats_deaths%[/ICODE]: the deaths of the player who sees the text, all time.
+[*][ICODE]%dnp_stats_kills_week%[/ICODE]: the kills of the player who sees the text this week.
+[/LIST]
+Add [ICODE]_world:<world>[/ICODE] at the end of any leaderboard placeholder to count one world only, for example [ICODE]%dnp_top_week_1_name_world:<world>%[/ICODE]. The [ICODE]stats[/ICODE] placeholders need a player who sees the text, so they do not work on a hologram without a viewer.
+[/SPOILER]
+
+[B][SIZE=5]Frequently asked questions[/SIZE][/B]
+
+[B]Does it work on Folia?[/B]
+No. DayNightPvP supports Spigot, Paper and Purpur only.
+
+[B]Can PvP behave differently in each world?[/B]
+Yes. Each world can follow the day and night cycle, keep PvP always on, or keep it always off.
+
+[B]Can I allow PvP in a specific area during the day?[/B]
+Yes. Use the WorldGuard [ICODE]allow-pvp-on-day[/ICODE] flag.
+
+[B][SIZE=5]Documentation and support[/SIZE][/B]
+
+[LIST]
+[*][URL='https://github.com/needkg/DayNightPvP/wiki']Wiki[/URL]: installation, settings, commands, placeholders and API documentation.
+[*][URL='https://github.com/needkg/DayNightPvP/wiki/Upgrading-from-1.x']Upgrading from 1.x[/URL]: settings from version 1.x are not automatically converted.
+[*][URL='https://github.com/needkg/DayNightPvP']Source code and issues[/URL]
+[*][URL='https://discord.gg/GCtT4wEXBu']Discord[/URL]
+[/LIST]
+
+[CENTER][URL='https://bstats.org/plugin/bukkit/DayNightPvP/19067/'][IMG]https://bstats.org/signatures/bukkit/daynightpvp.svg[/IMG][/URL][/CENTER]
